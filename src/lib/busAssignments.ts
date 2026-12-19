@@ -11,6 +11,13 @@ import {
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from './firebase';
 import { toEnglishDigits } from './voucherValidation';
+import { addAuditLogToTransaction } from './auditLog';
+
+export interface BusAuditActor {
+  uid: string;
+  name: string;
+  role: string;
+}
 
 export type BusAssignmentStatus = 'active' | 'released';
 export type BusReleaseReason = 'archived' | 'cancelled' | 'edited';
@@ -208,6 +215,7 @@ export async function archiveVouchersAtomically(
   vouchers: any[],
   options: {
     archivedBy: string;
+    actor?: BusAuditActor;
     extraVoucherFields?: Record<string, unknown>;
   }
 ): Promise<{ archivedVouchersCount: number; releasedBusesCount: number }> {
@@ -309,6 +317,24 @@ export async function archiveVouchersAtomically(
             releasedBusSet.add(busNum);
           }
         }
+
+        if (options.actor?.uid) {
+          const singleVoucher = chunk.length === 1 ? chunk[0] : null;
+          addAuditLogToTransaction(transaction, {
+            action: 'voucher_archive',
+            targetPath: singleVoucher ? `vouchers/${singleVoucher.id}` : 'vouchers',
+            summary: singleVoucher
+              ? `أرشفة السند #${singleVoucher.voucherNumber ?? singleVoucher.id} (${singleVoucher.organization || ''}) وتحرير حافلاته`
+              : `أرشفة دفعة مكونة من ${chunk.length} سند وتحرير حافلاتها`,
+            metadata: {
+              vouchersCount: chunk.length,
+              busesCount: chunkBusNumbers.length,
+            },
+            performedByUid: options.actor.uid,
+            performedByName: options.actor.name || options.archivedBy || 'المستخدم',
+            performedByRole: options.actor.role || 'supervisor',
+          });
+        }
       });
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, 'vouchers+busAssignments(archive)');
@@ -325,7 +351,10 @@ export async function archiveVouchersAtomically(
  * Restores an archived voucher ONLY if none of its buses are currently reserved ("active") in another voucher.
  * Re-reserves all its buses inside the same transaction.
  */
-export async function unarchiveVoucherAtomically(voucher: any): Promise<void> {
+export async function unarchiveVoucherAtomically(
+  voucher: any,
+  actor?: BusAuditActor
+): Promise<void> {
   const busNumbers = extractVoucherBusNumbers(voucher);
   const voucherRef = doc(db, 'vouchers', voucher.id);
 
@@ -398,6 +427,21 @@ export async function unarchiveVoucherAtomically(voucher: any): Promise<void> {
         releaseReason: null,
       });
     }
+
+    if (actor?.uid) {
+      addAuditLogToTransaction(transaction, {
+        action: 'voucher_unarchive',
+        targetPath: `vouchers/${voucher.id}`,
+        summary: `استرجاع السند #${vNumber} من الأرشيف وإعادة حجز ${busNumbers.length} حافلة`,
+        metadata: {
+          voucherNumber: vNumber,
+          busesCount: busNumbers.length,
+        },
+        performedByUid: actor.uid,
+        performedByName: actor.name || 'المستخدم',
+        performedByRole: actor.role || 'supervisor',
+      });
+    }
   });
 }
 
@@ -416,7 +460,8 @@ export async function updateVoucherWithBusSyncAtomically(
     busType?: string;
     driverPhone?: string;
     notes?: string;
-  }>
+  }>,
+  actor?: BusAuditActor
 ): Promise<void> {
   const oldBusNumbers = extractVoucherBusNumbers(originalVoucher);
   const sanitizedBuses = nextBusesList
@@ -564,15 +609,37 @@ export async function updateVoucherWithBusSyncAtomically(
         }
       }
     }
+
+    if (actor?.uid) {
+      const vNum = existingVoucher.voucherNumber ?? originalVoucher.voucherNumber ?? '';
+      addAuditLogToTransaction(transaction, {
+        action: 'voucher_edit',
+        targetPath: `vouchers/${originalVoucher.id}`,
+        summary: `تعديل السند #${vNum} (إضافة ${addedBusNumbers.length} / إزالة ${removedBusNumbers.length} حافلة)`,
+        metadata: {
+          voucherNumber: Number(vNum) || 0,
+          busesCount: newBusNumbers.length,
+          addedBusesCount: addedBusNumbers.length,
+          removedBusesCount: removedBusNumbers.length,
+        },
+        performedByUid: actor.uid,
+        performedByName: actor.name || 'المستخدم',
+        performedByRole: actor.role || 'supervisor',
+      });
+    }
   });
 }
 
 /**
- * Deletes (cancels) a voucher and releases all its active busAssignments inside the same transaction.
+ * Cancels a voucher (soft-cancel preserving audit trail & respecting delete:false) and releases all its active busAssignments inside the same transaction.
  */
-export async function deleteVoucherWithBusReleaseAtomically(voucher: any): Promise<void> {
+export async function deleteVoucherWithBusReleaseAtomically(
+  voucher: any,
+  actor?: BusAuditActor
+): Promise<void> {
   const busNumbers = extractVoucherBusNumbers(voucher);
   const voucherRef = doc(db, 'vouchers', voucher.id);
+  const nowIso = new Date().toISOString();
 
   try {
     await runTransaction(db, async (transaction) => {
@@ -580,8 +647,15 @@ export async function deleteVoucherWithBusReleaseAtomically(voucher: any): Promi
       const busRefs = busNumbers.map((b) => doc(db, 'busAssignments', b));
       const busSnaps = await Promise.all(busRefs.map((ref) => transaction.get(ref)));
 
+      let releasedCount = 0;
       if (voucherSnap.exists()) {
-        transaction.delete(voucherRef);
+        transaction.update(voucherRef, {
+          status: 'cancelled',
+          cancelled: true,
+          cancelledAt: nowIso,
+          cancelledBy: actor?.name || 'المسؤول',
+          updatedAt: nowIso,
+        });
       }
 
       for (let i = 0; i < busNumbers.length; i++) {
@@ -594,12 +668,28 @@ export async function deleteVoucherWithBusReleaseAtomically(voucher: any): Promi
               releasedAt: serverTimestamp(),
               releaseReason: 'cancelled',
             });
+            releasedCount++;
           }
         }
       }
+
+      if (actor?.uid) {
+        addAuditLogToTransaction(transaction, {
+          action: 'voucher_cancel',
+          targetPath: `vouchers/${voucher.id}`,
+          summary: `إلغاء السند #${voucher.voucherNumber ?? voucher.id} وتحرير ${releasedCount} حافلة`,
+          metadata: {
+            voucherNumber: Number(voucher.voucherNumber) || 0,
+            releasedBusesCount: releasedCount,
+          },
+          performedByUid: actor.uid,
+          performedByName: actor.name || 'المسؤول',
+          performedByRole: actor.role || 'supervisor',
+        });
+      }
     });
   } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, `vouchers/${voucher.id}`);
+    handleFirestoreError(error, OperationType.UPDATE, `vouchers/${voucher.id}`);
   }
 }
 

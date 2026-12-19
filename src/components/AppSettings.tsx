@@ -838,46 +838,59 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
     setIsSaving(true);
     try {
       const changes = buildSettingsAuditChanges(savedSnapshot, nextSnapshot);
+      const nowIso = new Date().toISOString();
 
-      await setDoc(
-        doc(db, 'settings', 'app'),
-        {
-          activeSeason: cleanSeason,
-          activeSeasonName: `موسم حج ${cleanSeason} هـ`,
-          hijriOffsetDays: cleanHijriOffset,
-          companyAddress: cleanCompanyAddress,
-          companyWebsite: cleanCompanyWebsite,
-          companyPhone: cleanCompanyPhone,
-          welcomeTitle: cleanWelcomeTitle,
-          welcomeMessage: cleanWelcomeMessage,
-          welcomeEnabled: cleanWelcomeEnabled,
-          welcomeExpiresAt: cleanWelcomeExpires,
-          welcomeVersion: nextWelcomeVersion,
-          printCopies: cleanCopies,
-          printCopyLabels: cleanCopyLabels,
-          pdfMargins: cleanMargins,
-          sloganHeightMm: cleanSloganH,
-          logoUrl,
-          sloganUrl,
-          idleTimeoutMinutes: cleanIdleTimeout,
-          updatedAt: new Date().toISOString(),
-          updatedByUid: actorUid,
-          updatedByName: actorName,
-        },
-        { merge: true }
-      );
+      await runTransaction(db, async (transaction) => {
+        transaction.set(
+          doc(db, 'settings', 'app'),
+          {
+            activeSeason: cleanSeason,
+            activeSeasonName: `موسم حج ${cleanSeason} هـ`,
+            hijriOffsetDays: cleanHijriOffset,
+            companyAddress: cleanCompanyAddress,
+            companyWebsite: cleanCompanyWebsite,
+            companyPhone: cleanCompanyPhone,
+            welcomeTitle: cleanWelcomeTitle,
+            welcomeMessage: cleanWelcomeMessage,
+            welcomeEnabled: cleanWelcomeEnabled,
+            welcomeExpiresAt: cleanWelcomeExpires,
+            welcomeVersion: nextWelcomeVersion,
+            printCopies: cleanCopies,
+            printCopyLabels: cleanCopyLabels,
+            pdfMargins: cleanMargins,
+            sloganHeightMm: cleanSloganH,
+            logoUrl,
+            sloganUrl,
+            idleTimeoutMinutes: cleanIdleTimeout,
+            updatedAt: nowIso,
+            updatedByUid: actorUid,
+            updatedByName: actorName,
+          },
+          { merge: true }
+        );
 
-      if (changes.length > 0 && actorUid) {
-        await createAuditLogEntry({
-          action: 'settings_update',
-          targetPath: 'settings/app',
-          summary: `تعديل إعدادات التطبيق (${changes.map((c) => c.label).join('، ')})`,
-          changes,
-          performedByUid: actorUid,
-          performedByName: actorName,
-          performedByRole: actorRole,
-        });
-      }
+        transaction.set(
+          doc(db, 'settings', 'branding'),
+          {
+            logoUrl,
+            updatedAt: nowIso,
+            updatedByUid: actorUid,
+          },
+          { merge: true }
+        );
+
+        if (changes.length > 0 && actorUid) {
+          addAuditLogToTransaction(transaction, {
+            action: 'settings_update',
+            targetPath: 'settings/app',
+            summary: `تعديل إعدادات التطبيق (${changes.map((c) => c.label).join('، ')})`,
+            changes,
+            performedByUid: actorUid,
+            performedByName: actorName,
+            performedByRole: actorRole,
+          });
+        }
+      });
 
       setSavedWelcomeVersion(nextWelcomeVersion);
       setSavedSnapshot(nextSnapshot);

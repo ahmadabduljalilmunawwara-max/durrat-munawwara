@@ -19,6 +19,12 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isGoogleSignedIn() {
+      return isSignedIn()
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true;
+    }
+
     function isValidId(id) {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
@@ -32,46 +38,38 @@ service cloud.firestore {
     }
 
     function isGoogleAdmin() {
-      return isSignedIn()
-        && request.auth.token.email == 'ahmad.abduljalilmunawwara@gmail.com'
-        && request.auth.token.email_verified == true;
+      return isGoogleSignedIn()
+        && request.auth.token.email == 'ahmad.abduljalilmunawwara@gmail.com';
     }
 
     function isEnabledGoogleUser() {
-      return isSignedIn()
-        && request.auth.token.firebase.sign_in_provider != 'anonymous'
-        && request.auth.token.email_verified == true
+      return isGoogleSignedIn()
         && exists(/databases/$(database)/documents/app_users/$(request.auth.uid))
-        && isEnabledRole(get(/databases/$(database)/documents/app_users/$(request.auth.uid)).data.role);
-    }
-
-    function isEnabledCustomUser() {
-      return isSignedIn()
-        && request.auth.token.firebase.sign_in_provider == 'anonymous'
-        && exists(/databases/$(database)/documents/active_sessions/$(request.auth.uid))
-        && exists(/databases/$(database)/documents/app_users/$(get(/databases/$(database)/documents/active_sessions/$(request.auth.uid)).data.username))
-        && isEnabledRole(get(/databases/$(database)/documents/app_users/$(get(/databases/$(database)/documents/active_sessions/$(request.auth.uid)).data.username)).data.role);
+        && isEnabledRole(get(/databases/$(database)/documents/app_users/$(request.auth.uid)).data.role)
+        && get(/databases/$(database)/documents/app_users/$(request.auth.uid)).data.get('active', true) != false;
     }
 
     function isEnabledUser() {
-      return isGoogleAdmin() || isEnabledGoogleUser() || isEnabledCustomUser();
+      return isGoogleAdmin() || isEnabledGoogleUser();
     }
 
     function isAppAdmin() {
       return isGoogleAdmin()
         || (
-          isSignedIn()
-          && request.auth.token.firebase.sign_in_provider != 'anonymous'
-          && request.auth.token.email_verified == true
+          isGoogleSignedIn()
           && exists(/databases/$(database)/documents/app_users/$(request.auth.uid))
           && get(/databases/$(database)/documents/app_users/$(request.auth.uid)).data.role in ['general_manager', 'admin']
-        )
+          && get(/databases/$(database)/documents/app_users/$(request.auth.uid)).data.get('active', true) != false
+        );
+    }
+
+    function isManagerOrSupervisor() {
+      return isGoogleAdmin()
         || (
-          isSignedIn()
-          && request.auth.token.firebase.sign_in_provider == 'anonymous'
-          && exists(/databases/$(database)/documents/active_sessions/$(request.auth.uid))
-          && exists(/databases/$(database)/documents/app_users/$(get(/databases/$(database)/documents/active_sessions/$(request.auth.uid)).data.username))
-          && get(/databases/$(database)/documents/app_users/$(get(/databases/$(database)/documents/active_sessions/$(request.auth.uid)).data.username)).data.role in ['general_manager', 'admin']
+          isGoogleSignedIn()
+          && exists(/databases/$(database)/documents/app_users/$(request.auth.uid))
+          && get(/databases/$(database)/documents/app_users/$(request.auth.uid)).data.role in ['general_manager', 'admin', 'supervisor']
+          && get(/databases/$(database)/documents/app_users/$(request.auth.uid)).data.get('active', true) != false
         );
     }
 
@@ -82,19 +80,9 @@ service cloud.firestore {
     }
 
     function canIssueWorkerVouchers() {
-      return (
-        isSignedIn()
-        && request.auth.token.firebase.sign_in_provider != 'anonymous'
-        && request.auth.token.email_verified == true
+      return isGoogleSignedIn()
         && exists(/databases/$(database)/documents/app_users/$(request.auth.uid))
-        && hasWorkerVoucherAccessOnDoc(get(/databases/$(database)/documents/app_users/$(request.auth.uid)).data)
-      ) || (
-        isSignedIn()
-        && request.auth.token.firebase.sign_in_provider == 'anonymous'
-        && exists(/databases/$(database)/documents/active_sessions/$(request.auth.uid))
-        && exists(/databases/$(database)/documents/app_users/$(get(/databases/$(database)/documents/active_sessions/$(request.auth.uid)).data.username))
-        && hasWorkerVoucherAccessOnDoc(get(/databases/$(database)/documents/app_users/$(get(/databases/$(database)/documents/active_sessions/$(request.auth.uid)).data.username)).data)
-      );
+        && hasWorkerVoucherAccessOnDoc(get(/databases/$(database)/documents/app_users/$(request.auth.uid)).data);
     }
 
     function hasValidReceiptName(data) {
@@ -110,10 +98,6 @@ service cloud.firestore {
     function hasValidActiveFlag(data) {
       return !('active' in data)
         || data.active is bool;
-    }
-
-    function protectedUserFieldsUnchanged() {
-      return !incoming().diff(existing()).affectedKeys().hasAny(['role', 'active', 'receiptName', 'canIssueWorkerVouchers']);
     }
 
     function hasValidVoucherIssuerFields(data) {
@@ -149,6 +133,20 @@ service cloud.firestore {
     function busAssignmentVoucherExistsAfter(data) {
       return (isWorkerBusAssignment(data) && canIssueWorkerVouchers() && existsAfter(/databases/$(database)/documents/workerVouchers/$(data.voucherId)))
         || (!isWorkerBusAssignment(data) && isEnabledUser() && existsAfter(/databases/$(database)/documents/vouchers/$(data.voucherId)));
+    }
+
+    function linkedVoucherInactiveAfter(data) {
+      return (
+        isWorkerBusAssignment(data)
+        && getAfter(/databases/$(database)/documents/workerVouchers/$(data.voucherId)).data.status in ['archived', 'cancelled']
+      ) || (
+        !isWorkerBusAssignment(data)
+        && (
+          getAfter(/databases/$(database)/documents/vouchers/$(data.voucherId)).data.get('archived', false) == true
+          || getAfter(/databases/$(database)/documents/vouchers/$(data.voucherId)).data.get('cancelled', false) == true
+          || getAfter(/databases/$(database)/documents/vouchers/$(data.voucherId)).data.get('status', 'active') in ['archived', 'cancelled']
+        )
+      );
     }
 
     function isValidBusAssignmentActiveState(data) {
@@ -200,18 +198,6 @@ service cloud.firestore {
             && incoming().cancelReason.size() <= 500
           )
         );
-    }
-
-    function isValidActiveSession(data, sessionId) {
-      return data.keys().hasAll(['username', 'uid', 'updatedAt'])
-        && data.keys().hasOnly(['username', 'uid', 'updatedAt'])
-        && data.uid == request.auth.uid
-        && data.uid == sessionId
-        && data.username is string
-        && data.username.size() >= 1
-        && data.username.size() <= 128
-        && exists(/databases/$(database)/documents/app_users/$(data.username))
-        && data.updatedAt == request.time;
     }
 
     function isValidEmbeddedImageUrl(val) {
@@ -288,8 +274,16 @@ service cloud.firestore {
         && (!('updatedByName' in data) || (data.updatedByName is string && data.updatedByName.size() <= 120));
     }
 
+    function isValidSettingsBranding(data) {
+      return data.keys().hasOnly(['logoUrl', 'updatedAt', 'updatedByUid'])
+        && (!('logoUrl' in data) || isValidEmbeddedImageUrl(data.logoUrl))
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 60))
+        && (!('updatedByUid' in data) || (data.updatedByUid is string && data.updatedByUid.size() <= 128));
+    }
+
     function isValidSettingsDoc(docId, data) {
       return (docId == 'app' && isValidSettingsApp(data))
+        || (docId == 'branding' && isValidSettingsBranding(data))
         || (docId == 'busAssignmentsMigration' && data.keys().hasOnly([
           'completed', 'migratedAt', 'createdActiveCount', 'createdReleasedCount',
           'skippedExistingCount', 'totalActiveCount', 'totalReleasedCount', 'conflicts'
@@ -311,19 +305,27 @@ service cloud.firestore {
         && (!('metadata' in data) || (data.metadata is map && data.metadata.keys().size() <= 20));
     }
 
-    // 1. Buses
+    // 1. Buses (Reads for enabled users; create/update for managers & supervisors; delete for Admin)
     match /buses/{busId} {
-      allow get: if isEnabledUser();
-      allow list: if isSignedIn();
-      allow create, update, delete: if isEnabledUser();
+      allow get, list: if isEnabledUser();
+      allow create, update: if isManagerOrSupervisor();
+      allow delete: if isAppAdmin();
     }
 
-    // 2. Vouchers
+    // 2. Vouchers (Atomic counter creation, active initial state, restricted update roles & immutable fields; no deletes)
     match /vouchers/{voucherId} {
-      allow get: if isEnabledUser();
-      allow list: if isSignedIn();
-      allow create, update: if isEnabledUser() && hasValidVoucherIssuerFields(incoming());
-      allow delete: if isEnabledUser();
+      allow get, list: if isEnabledUser();
+      allow create: if isEnabledUser()
+        && hasValidVoucherIssuerFields(incoming())
+        && incoming().voucherNumber == getAfter(/databases/$(database)/documents/counters/vouchers).data.last
+        && incoming().issuedByUid == request.auth.uid
+        && incoming().archived == false
+        && (!('cancelled' in incoming()) || incoming().cancelled == false)
+        && (!('status' in incoming()) || incoming().status == 'active');
+      allow update: if isManagerOrSupervisor()
+        && hasValidVoucherIssuerFields(incoming())
+        && !incoming().diff(existing()).affectedKeys().hasAny(['voucherNumber', 'issuedByUid', 'issuedByName', 'createdAt']);
+      allow delete: if false;
     }
 
     // 2b. Worker Transport Vouchers (Strictly restricted to accounts with canIssueWorkerVouchers == true; no deletes)
@@ -365,15 +367,24 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 4. Bus Assignments (Prevent duplicate delivery across offices and worker vouchers until archived/cancelled/edited)
+    // 4. Bus Assignments (Prevent duplicate delivery across offices and worker vouchers; release requires inactive voucher in same transaction or isAppAdmin)
     match /busAssignments/{busNumber} {
       allow get: if isEnabledUser() && isValidBusDocId(busNumber);
-      allow list: if isSignedIn() && resource.data.status in ['active', 'released', 'archived'];
+      allow list: if isEnabledUser() && resource.data.status in ['active', 'released', 'archived'];
       allow create: if isValidBusDocId(busNumber)
         && isValidBusAssignmentShape(incoming())
         && incoming().createdAt == request.time
-        && (isValidBusAssignmentActiveState(incoming()) || isValidBusAssignmentReleasedState(incoming()))
-        && busAssignmentVoucherExistsAfter(incoming());
+        && (
+          (isValidBusAssignmentActiveState(incoming()) && busAssignmentVoucherExistsAfter(incoming()))
+          || (
+            isValidBusAssignmentReleasedState(incoming())
+            && (
+              (isWorkerBusAssignment(incoming()) && canIssueWorkerVouchers())
+              || (!isWorkerBusAssignment(incoming()) && isEnabledUser())
+            )
+            && (linkedVoucherInactiveAfter(incoming()) || isAppAdmin())
+          )
+        );
       allow update: if isValidBusDocId(busNumber)
         && isValidBusAssignmentShape(incoming())
         && (
@@ -386,6 +397,7 @@ service cloud.firestore {
               (isWorkerBusAssignment(existing()) && canIssueWorkerVouchers())
               || (!isWorkerBusAssignment(existing()) && isEnabledUser())
             )
+            && (linkedVoucherInactiveAfter(existing()) || isAppAdmin())
           )
           || (
             isValidBusAssignmentActiveState(incoming())
@@ -397,59 +409,66 @@ service cloud.firestore {
           || (
             isAppAdmin()
             && (isValidBusAssignmentActiveState(incoming()) || isValidBusAssignmentReleasedState(incoming()))
-            && busAssignmentVoucherExistsAfter(incoming())
+            && (
+              (isValidBusAssignmentActiveState(incoming()) && busAssignmentVoucherExistsAfter(incoming()))
+              || isValidBusAssignmentReleasedState(incoming())
+            )
           )
         );
       allow delete: if isAppAdmin();
     }
 
-    // 5. Settings (Readable by enabled users & login branding; writes restricted strictly to General Manager)
+    // 5. Settings (Public read on settings/branding logo only; settings/app restricted to enabled users; writes strictly General Manager)
     match /settings/{docId} {
-      allow get: if docId == 'app' || (isEnabledUser() && docId == 'busAssignmentsMigration') || isAppAdmin();
+      allow get: if docId == 'branding'
+        || (isEnabledUser() && docId == 'app')
+        || (isEnabledUser() && docId == 'busAssignmentsMigration')
+        || isAppAdmin();
       allow list: if isAppAdmin();
       allow create, update: if isAppAdmin() && isValidId(docId) && isValidSettingsDoc(docId, incoming());
       allow delete: if isAppAdmin() && isValidId(docId);
     }
 
-    // 6. Audit Log (Append-only by General Manager, immutable)
+    // 6. Audit Log (Append-only by any enabled user for own uid & server timestamp; read strictly General Manager; immutable)
     match /auditLog/{logId} {
       allow get: if isAppAdmin() && isValidId(logId);
       allow list: if isAppAdmin();
-      allow create: if isAppAdmin() && isValidId(logId) && isValidAuditLog(incoming());
+      allow create: if isEnabledUser() && isValidId(logId) && isValidAuditLog(incoming());
       allow update, delete: if false;
     }
 
-    // 6. Active Sessions (Maps Firebase Auth UID -> app_users username for custom auth)
-    match /active_sessions/{sessionId} {
-      allow get: if isSignedIn() && request.auth.uid == sessionId;
-      allow list: if false;
-      allow create, update: if isSignedIn()
-        && request.auth.uid == sessionId
-        && isValidActiveSession(incoming(), sessionId);
-      allow delete: if isSignedIn() && (request.auth.uid == sessionId || isAppAdmin());
-    }
-
-    // 7. App Users (Custom Credentials, Google profiles, and Roles)
+    // 7. App Users (Verified Google Sign-In profiles and Roles only; get restricted to owner or Admin; no passwords)
     match /app_users/{username} {
-      allow get: if true;
-      allow list: if isSignedIn();
+      allow get: if isGoogleSignedIn() && (request.auth.uid == username || isAppAdmin());
+      allow list: if isAppAdmin();
       allow create: if hasValidReceiptName(incoming())
         && hasValidCanIssueWorkerVouchers(incoming())
         && hasValidActiveFlag(incoming())
+        && !('password' in incoming())
         && (
           isAppAdmin()
           || (
-            (!('receiptName' in incoming()) || incoming().receiptName == '')
+            isGoogleSignedIn()
+            && request.auth.uid == username
+            && incoming().role == 'pending'
+            && (!('receiptName' in incoming()) || incoming().receiptName == '')
             && (!('canIssueWorkerVouchers' in incoming()) || incoming().canIssueWorkerVouchers == false)
             && (!('active' in incoming()) || incoming().active == true)
-            && incoming().role == 'pending'
           )
         );
       allow update: if hasValidReceiptName(incoming())
         && hasValidCanIssueWorkerVouchers(incoming())
         && hasValidActiveFlag(incoming())
-        && (isAppAdmin() || protectedUserFieldsUnchanged());
-      allow delete: if isAppAdmin() || isEnabledUser();
+        && !('password' in incoming())
+        && (
+          isAppAdmin()
+          || (
+            isGoogleSignedIn()
+            && request.auth.uid == username
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt'])
+          )
+        );
+      allow delete: if isAppAdmin();
     }
   }
 }

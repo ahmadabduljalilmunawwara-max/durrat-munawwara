@@ -203,31 +203,20 @@
     },
     "AppUser": {
       "title": "App User",
-      "description": "Custom credentials and profile metadata for app access.",
+      "description": "Verified Google Sign-In profile metadata and role permissions for app access.",
       "type": "object",
       "properties": {
-        "username": { "type": "string" },
-        "password": { "type": "string" },
+        "uid": { "type": "string", "description": "The Firebase Auth UID of the Google account." },
+        "email": { "type": "string", "description": "Verified Google account email." },
         "displayName": { "type": "string" },
+        "photoURL": { "type": ["string", "null"] },
         "receiptName": { "type": "string", "maxLength": 40, "description": "Arabic display name printed on vouchers issued by this user." },
         "role": { "type": "string", "enum": ["general_manager", "supervisor", "data_entry", "pending", "rejected", "admin", "user"] },
         "active": { "type": "boolean" },
         "canIssueWorkerVouchers": { "type": "boolean", "description": "Whether this user can access and issue worker transport vouchers. Defaults to false." },
-        "authUid": { "type": "string", "description": "The anonymous UID assigned by Firebase." },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["username", "password", "displayName", "role"]
-    },
-    "ActiveSession": {
-      "title": "Active Session",
-      "description": "Maps an anonymous Firebase Auth UID to a username in app_users for security rule verification.",
-      "type": "object",
-      "properties": {
-        "username": { "type": "string", "maxLength": 128 },
-        "uid": { "type": "string", "maxLength": 128 },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["username", "uid", "updatedAt"]
+      "required": ["uid", "email", "displayName", "role"]
     }
   },
   "firestore": {
@@ -253,7 +242,7 @@
     },
     "settings/{docId}": {
       "schema": "Settings",
-      "description": "Global application settings and migration summary."
+      "description": "Global application settings (settings/app for enabled users), public logo only (settings/branding), and migration summary (settings/busAssignmentsMigration)."
     },
     "auditLog/{logId}": {
       "schema": "AuditLog",
@@ -261,11 +250,7 @@
     },
     "app_users/{username}": {
       "schema": "AppUser",
-      "description": "Custom user credentials."
-    },
-    "active_sessions/{sessionId}": {
-      "schema": "ActiveSession",
-      "description": "Active Firebase UID to custom app_users username mapping."
+      "description": "Verified Google Sign-In user profiles and roles."
     }
   }
 }

@@ -15,6 +15,7 @@ import {
 import { motion } from 'motion/react';
 import { CompanyLogo } from './CompanyLogo';
 import { PWAInstallButton } from './PWAInstallButton';
+import { auth } from '../lib/firebase';
 
 interface AboutAppProps {
   onBack?: () => void;
@@ -90,7 +91,7 @@ export function AboutApp({ onBack }: AboutAppProps) {
     }
 
     // Fallback when unauthenticated
-    if (!localStorage.getItem('dmtc_session')) {
+    if (!auth.currentUser) {
       window.location.reload();
     } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });

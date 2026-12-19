@@ -30,9 +30,7 @@ import {
   FileText,
   Phone,
   ShieldAlert,
-  Lock,
   Eye,
-  EyeOff,
   CheckCircle2,
   AlertTriangle,
   List,
@@ -652,8 +650,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
 
   // Delete All State
   const [showDeleteAllModal, setShowDeleteAllModal] = useState(false);
-  const [deletePassword, setDeletePassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [isDeletingAll, setIsDeletingAll] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const [deleteSuccess, setDeleteSuccess] = useState('');
@@ -835,8 +832,8 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
     if (e) e.preventDefault();
     setDeleteError('');
 
-    if (deletePassword !== 'A1994ahmed2026') {
-      setDeleteError('كلمة المرور غير صحيحة! يرجى إدخال كلمة السر المصرحة لإتمام الحذف.');
+    if (deleteConfirmText.trim() !== 'مسح') {
+      setDeleteError('يرجى كتابة كلمة «مسح» تماماً للتأكيد وإتمام الحذف.');
       return;
     }
 
@@ -856,7 +853,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
       }
 
       setShowDeleteAllModal(false);
-      setDeletePassword('');
+      setDeleteConfirmText('');
       setDeleteError('');
       setDeleteSuccess(
         'تم مسح جميع الحافلات من قائمة الأسطول بنجاح. السندات والسجلات السابقة محفوظة ومحمية بالكامل.'
@@ -1120,13 +1117,13 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
               whileTap={{ scale: 0.98 }}
               type="button"
               onClick={() => {
-                setDeletePassword('');
+                setDeleteConfirmText('');
                 setDeleteError('');
                 setShowDeleteAllModal(true);
               }}
               disabled={buses.length === 0}
               className="flex-1 md:flex-none flex items-center justify-center gap-[var(--space-2)] px-[var(--space-4)] py-[var(--space-3)] bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/70 text-[var(--danger)] rounded-xl font-bold text-xs hover:bg-red-100 dark:hover:bg-red-950/60 transition-all cursor-pointer disabled:opacity-40"
-              title="مسح جميع الحافلات من الأسطول (مشروط بكلمة سر)"
+              title="مسح جميع الحافلات من الأسطول (يتطلب كتابة مسح للتأكيد)"
             >
               <Trash2 size={16} />
               <span>مسح الكل</span>
@@ -1836,7 +1833,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                       مسح جميع الحافلات
                     </h3>
                     <p className="text-xs font-bold text-[var(--text-muted)]">
-                      عملية حساسة تتطلب كلمة المرور الإدارية
+                      عملية حساسة تتطلب كتابة كلمة «مسح» للتأكيد
                     </p>
                   </div>
                 </div>
@@ -1845,7 +1842,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                   aria-label="إغلاق نافذة مسح الكل"
                   onClick={() => {
                     setShowDeleteAllModal(false);
-                    setDeletePassword('');
+                    setDeleteConfirmText('');
                     setDeleteError('');
                   }}
                   className="w-9 h-9 rounded-xl bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:text-[var(--text)] border border-[var(--border)] transition-all flex items-center justify-center cursor-pointer"
@@ -1881,38 +1878,24 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                 </div>
               </div>
 
-              {/* Password Form */}
+              {/* Text Confirmation Form */}
               <form onSubmit={handleDeleteAllBuses} className="space-y-[var(--space-5)]">
                 <div>
                   <label className="block text-xs font-black text-[var(--text-secondary)] mb-[var(--space-2)]">
-                    أدخل كلمة المرور للتأكيد:
+                    لتأكيد المسح النهائي، اكتب كلمة <span className="text-[var(--danger)]">«مسح»</span> في الحقل أدناه:
                   </label>
-                  <div className="relative">
-                    <Lock
-                      className="absolute right-[var(--space-4)] top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
-                      size={18}
-                    />
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      autoFocus
-                      required
-                      value={deletePassword}
-                      onChange={(e) => {
-                        setDeletePassword(e.target.value);
-                        if (deleteError) setDeleteError('');
-                      }}
-                      className="w-full pr-[var(--space-12)] pl-[var(--space-12)] py-[var(--space-3)] bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl focus:bg-[var(--surface)] focus:ring-4 focus:ring-red-500/10 focus:border-[var(--danger)] outline-none transition-all font-mono font-bold text-[var(--text)] text-sm"
-                      placeholder="كلمة السر المصرحة..."
-                    />
-                    <button
-                      type="button"
-                      aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute left-[var(--space-4)] top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
-                    >
-                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
-                  </div>
+                  <input
+                    type="text"
+                    autoFocus
+                    required
+                    value={deleteConfirmText}
+                    onChange={(e) => {
+                      setDeleteConfirmText(e.target.value);
+                      if (deleteError) setDeleteError('');
+                    }}
+                    className="w-full px-[var(--space-4)] py-[var(--space-3)] bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl focus:bg-[var(--surface)] focus:ring-4 focus:ring-red-500/10 focus:border-[var(--danger)] outline-none transition-all font-bold text-[var(--text)] text-sm text-center"
+                    placeholder="اكتب: مسح"
+                  />
 
                   {deleteError && (
                     <motion.p
@@ -1931,7 +1914,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                     type="button"
                     onClick={() => {
                       setShowDeleteAllModal(false);
-                      setDeletePassword('');
+                      setDeleteConfirmText('');
                       setDeleteError('');
                     }}
                     disabled={isDeletingAll}
@@ -1941,7 +1924,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                   </button>
                   <button
                     type="submit"
-                    disabled={isDeletingAll || !deletePassword}
+                    disabled={isDeletingAll || deleteConfirmText.trim() !== 'مسح'}
                     className="flex-1 py-[var(--space-3)] bg-[#B91C1C] hover:bg-[#991B1B] text-white rounded-xl font-black text-xs shadow-lg transition-all flex items-center justify-center gap-[var(--space-2)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   >
                     {isDeletingAll ? (

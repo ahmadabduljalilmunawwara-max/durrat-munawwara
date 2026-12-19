@@ -4,7 +4,7 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import { db } from './firebase';
-import { createAuditLogEntry } from './auditLog';
+import { addAuditLogToTransaction } from './auditLog';
 import { extractVoucherBusNumbers } from './busAssignments';
 
 // ============================================================================
@@ -85,34 +85,6 @@ export interface WorkerAuditActor {
   role: string;
 }
 
-async function tryLogWorkerAudit(
-  actor: WorkerAuditActor | undefined,
-  params: {
-    action: string;
-    targetPath: string;
-    summary: string;
-    reason?: string;
-    metadata?: Record<string, string | number | boolean>;
-  }
-): Promise<void> {
-  if (!actor?.uid) return;
-  if (actor.role !== 'general_manager' && actor.role !== 'admin') return;
-  try {
-    await createAuditLogEntry({
-      action: params.action,
-      targetPath: params.targetPath,
-      summary: params.summary,
-      reason: params.reason,
-      metadata: params.metadata,
-      performedByUid: actor.uid,
-      performedByName: actor.name || 'المستخدم',
-      performedByRole: actor.role,
-    });
-  } catch (err) {
-    console.warn('Worker voucher auditLog skipped:', err);
-  }
-}
-
 export async function archiveWorkerVoucherAtomically(
   voucher: WorkerVoucherRecord,
   actor: WorkerAuditActor
@@ -157,16 +129,21 @@ export async function archiveWorkerVoucherAtomically(
         }
       }
     }
-  });
 
-  await tryLogWorkerAudit(actor, {
-    action: 'worker_voucher_archive',
-    targetPath: `workerVouchers/${voucher.id}`,
-    summary: `أرشفة سند نقل العمال ${voucher.displayNumber} (${voucher.clientName}) وتحرير ${releasedBusesCount} حافلة`,
-    metadata: {
-      displayNumber: voucher.displayNumber,
-      releasedBusesCount,
-    },
+    if (actor?.uid) {
+      addAuditLogToTransaction(transaction, {
+        action: 'worker_voucher_archive',
+        targetPath: `workerVouchers/${voucher.id}`,
+        summary: `أرشفة سند نقل العمال ${voucher.displayNumber} (${voucher.clientName}) وتحرير ${releasedBusesCount} حافلة`,
+        metadata: {
+          displayNumber: voucher.displayNumber,
+          releasedBusesCount,
+        },
+        performedByUid: actor.uid,
+        performedByName: actor.name || 'المستخدم',
+        performedByRole: actor.role || 'user',
+      });
+    }
   });
 
   return { releasedBusesCount };
@@ -223,17 +200,22 @@ export async function cancelWorkerVoucherAtomically(
         }
       }
     }
-  });
 
-  await tryLogWorkerAudit(actor, {
-    action: 'worker_voucher_cancel',
-    targetPath: `workerVouchers/${voucher.id}`,
-    summary: `إلغاء سند نقل العمال ${voucher.displayNumber} (${voucher.clientName}) وتحرير ${releasedBusesCount} حافلة`,
-    reason: trimmedReason,
-    metadata: {
-      displayNumber: voucher.displayNumber,
-      releasedBusesCount,
-    },
+    if (actor?.uid) {
+      addAuditLogToTransaction(transaction, {
+        action: 'worker_voucher_cancel',
+        targetPath: `workerVouchers/${voucher.id}`,
+        summary: `إلغاء سند نقل العمال ${voucher.displayNumber} (${voucher.clientName}) وتحرير ${releasedBusesCount} حافلة`,
+        reason: trimmedReason,
+        metadata: {
+          displayNumber: voucher.displayNumber,
+          releasedBusesCount,
+        },
+        performedByUid: actor.uid,
+        performedByName: actor.name || 'المستخدم',
+        performedByRole: actor.role || 'user',
+      });
+    }
   });
 
   return { releasedBusesCount };

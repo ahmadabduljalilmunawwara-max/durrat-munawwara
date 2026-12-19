@@ -305,23 +305,33 @@ export function Dashboard({
       setTotalBuses(snap.size);
     });
 
-    const unsubUsers = onSnapshot(
-      collection(db, "app_users"),
-      (snap) => {
-        const usersList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        setUsersLookupMap(buildUsersLookupMap(usersList));
-      },
-      (err) => {
-        console.error("Error listening to app_users:", err);
-      },
-    );
+    const isAdmin =
+      sessionUser?.role === "general_manager" ||
+      (sessionUser?.role as string) === "admin" ||
+      auth.currentUser?.email === "ahmad.abduljalilmunawwara@gmail.com";
+
+    let unsubUsers: (() => void) | null = null;
+    if (isAdmin) {
+      unsubUsers = onSnapshot(
+        collection(db, "app_users"),
+        (snap) => {
+          const usersList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          setUsersLookupMap(buildUsersLookupMap(usersList));
+        },
+        (err) => {
+          console.error("Error listening to app_users:", err);
+        },
+      );
+    } else {
+      setUsersLookupMap({});
+    }
 
     return () => {
       unsub();
       unsubBuses();
-      unsubUsers();
+      if (unsubUsers) unsubUsers();
     };
-  }, []);
+  }, [sessionUser?.role]);
 
   // Compute counts per season
   const season1448Count = activeVouchers.filter(v => v.hajjSeason === "1448").length;
@@ -467,6 +477,12 @@ export function Dashboard({
     [vouchersToSeasonArchive],
   );
 
+  const getAuditActor = () => ({
+    uid: auth.currentUser?.uid || sessionUser?.uid || "",
+    name: sessionUser?.displayName || "المسؤول",
+    role: sessionUser?.role || "supervisor",
+  });
+
   // Execute Date-based Archiving (atomic voucher update + busAssignments release)
   const handleExecuteArchive = async () => {
     if (matchingVouchers.length === 0) return;
@@ -475,6 +491,7 @@ export function Dashboard({
     try {
       const result = await archiveVouchersAtomically(matchingVouchers, {
         archivedBy: sessionUser?.displayName || "المسؤول",
+        actor: getAuditActor(),
       });
       setArchivedCount(result.archivedVouchersCount);
       setReleasedBusesResultCount(result.releasedBusesCount);
@@ -498,6 +515,7 @@ export function Dashboard({
     try {
       const result = await archiveVouchersAtomically([voucher], {
         archivedBy: sessionUser?.displayName || "المسؤول",
+        actor: getAuditActor(),
       });
       setSingleArchiveTarget(null);
       setArchivedCount(result.archivedVouchersCount);
@@ -519,7 +537,7 @@ export function Dashboard({
     if (!voucher || isSingleArchiveProcessing) return;
     setIsSingleArchiveProcessing(voucher.id);
     try {
-      await unarchiveVoucherAtomically(voucher);
+      await unarchiveVoucherAtomically(voucher, getAuditActor());
     } catch (error: any) {
       const raw = error instanceof Error ? error.message : String(error);
       const cleanMsg = raw.startsWith("UNARCHIVE_CONFLICT:")
@@ -541,6 +559,7 @@ export function Dashboard({
     try {
       const result = await archiveVouchersAtomically(vouchersToSeasonArchive, {
         archivedBy: sessionUser?.displayName || "الإدارة العامة",
+        actor: getAuditActor(),
         extraVoucherFields: {
           hajjSeason: "1447",
           seasonName: "موسم حج 1447 هـ",
@@ -954,6 +973,7 @@ export function Dashboard({
           busType: editingVoucher.busType || "",
         },
         nextBusesList,
+        getAuditActor(),
       );
 
       setIsEditModalOpen(false);
@@ -976,7 +996,7 @@ export function Dashboard({
     if (!voucherToDelete) return;
     setIsDeleting(true);
     try {
-      await deleteVoucherWithBusReleaseAtomically(voucherToDelete);
+      await deleteVoucherWithBusReleaseAtomically(voucherToDelete, getAuditActor());
       setIsDeleteModalOpen(false);
       setVoucherToDelete(null);
     } catch (error) {
@@ -1009,7 +1029,7 @@ export function Dashboard({
 
       setIsSaving(true);
       try {
-        await updateVoucherWithBusSyncAtomically(voucher, {}, updatedBuses);
+        await updateVoucherWithBusSyncAtomically(voucher, {}, updatedBuses, getAuditActor());
       } catch (error) {
         handleFirestoreError(error, OperationType.UPDATE, "vouchers");
       } finally {

@@ -90,9 +90,9 @@ export interface AppUser {
   email?: string | null;
   photoURL?: string | null;
   role: UserRole;
+  active?: boolean;
   canIssueWorkerVouchers?: boolean;
   username?: string;
-  isCustom?: boolean;
   createdAt?: string;
 }
 
@@ -331,123 +331,76 @@ export default function App() {
       cleanupProfileListener();
 
       if (u) {
-        if (u.isAnonymous) {
-          setIsEmailUnverified(false);
-          const savedSession = localStorage.getItem('dmtc_session');
-          if (savedSession) {
-            try {
-              const parsedSession: AppUser = JSON.parse(savedSession);
+        const isGoogleProvider = u.providerData?.some((p) => p.providerId === 'google.com');
+        if (!isGoogleProvider) {
+          await auth.signOut();
+          setUser(null);
+          setLoading(false);
+          return;
+        }
 
-              if (parsedSession?.username) {
-                try {
-                  await setDoc(doc(db, 'active_sessions', u.uid), {
-                    username: parsedSession.username.toLowerCase().trim(),
-                    uid: u.uid,
-                    updatedAt: serverTimestamp(),
-                  });
-                } catch (err) {
-                  console.warn('active_sessions sync warning:', err);
-                }
-              }
+        const isGM = u.email === 'ahmad.abduljalilmunawwara@gmail.com' && u.emailVerified;
+        setIsEmailUnverified(!u.emailVerified);
 
-              setUser(parsedSession);
+        const userRef = doc(db, 'app_users', u.uid);
+        let snap = null;
+        if (u.emailVerified) {
+          snap = await getDoc(userRef);
+        }
 
-              if (parsedSession?.username) {
-                const customUserRef = doc(db, 'app_users', parsedSession.username);
-                profileUnsub = onSnapshot(
-                  customUserRef,
-                  (profileSnap) => {
-                    if (profileSnap.exists()) {
-                      const data = profileSnap.data();
-                      const nextReceiptName =
-                        typeof data.receiptName === 'string' ? data.receiptName.trim() : '';
-                      const nextCanIssueWorkerVouchers = data.canIssueWorkerVouchers === true;
-                      setUser((prevUser) => {
-                        if (!prevUser) return null;
-                        const updated: AppUser = {
-                          ...prevUser,
-                          displayName: data.displayName || prevUser.displayName,
-                          role: data.role || prevUser.role,
-                          receiptName: nextReceiptName,
-                          canIssueWorkerVouchers: nextCanIssueWorkerVouchers,
-                        };
-                        try {
-                          localStorage.setItem('dmtc_session', JSON.stringify(updated));
-                        } catch {
-                          // ignore storage errors
-                        }
-                        return updated;
-                      });
-                    }
-                  },
-                  (error) => {
-                    handleFirestoreError(error, OperationType.GET, 'app_users/' + parsedSession.username);
-                  }
-                );
-              }
-            } catch (e) {
-              console.error('Failed to parse session', e);
-              localStorage.removeItem('dmtc_session');
-              auth.signOut();
-              setUser(null);
-            }
-          } else {
-            auth.signOut();
-            setUser(null);
+        let role: UserRole = 'pending';
+        let active = true;
+        let displayName = u.displayName || 'Google User';
+        let receiptName = '';
+        let canIssueWorkerVouchers = false;
+        let createdAt: string | undefined = u.metadata?.creationTime || undefined;
+
+        if (snap && snap.exists()) {
+          const data = snap.data();
+          role = data.role || 'pending';
+          active = data.active !== false;
+          displayName = data.displayName || displayName;
+          receiptName = typeof data.receiptName === 'string' ? data.receiptName.trim() : '';
+          canIssueWorkerVouchers = data.canIssueWorkerVouchers === true;
+          if (typeof data.createdAt === 'string') {
+            createdAt = data.createdAt;
+          } else if (data.createdAt && typeof data.createdAt.toDate === 'function') {
+            createdAt = data.createdAt.toDate().toISOString();
+          } else if (data.updatedAt && typeof data.updatedAt.toDate === 'function') {
+            createdAt = data.updatedAt.toDate().toISOString();
           }
-        } else {
-          const isGM = u.email === 'ahmad.abduljalilmunawwara@gmail.com';
-          setIsEmailUnverified(!u.emailVerified);
-
-          const userRef = doc(db, 'app_users', u.uid);
-          const snap = await getDoc(userRef);
-
-          let role: UserRole = 'pending';
-          let displayName = u.displayName || 'Google User';
-          let receiptName = '';
-          let canIssueWorkerVouchers = false;
-          let createdAt: string | undefined = u.metadata?.creationTime || undefined;
-
-          if (snap.exists()) {
-            const data = snap.data();
-            role = data.role || 'pending';
-            displayName = data.displayName || displayName;
-            receiptName = typeof data.receiptName === 'string' ? data.receiptName.trim() : '';
-            canIssueWorkerVouchers = data.canIssueWorkerVouchers === true;
-            if (typeof data.createdAt === 'string') {
-              createdAt = data.createdAt;
-            } else if (data.createdAt && typeof data.createdAt.toDate === 'function') {
-              createdAt = data.createdAt.toDate().toISOString();
-            } else if (data.updatedAt && typeof data.updatedAt.toDate === 'function') {
-              createdAt = data.updatedAt.toDate().toISOString();
-            }
-          } else {
-            role = isGM ? 'general_manager' : 'pending';
-            await setDoc(userRef, {
-              uid: u.uid,
-              email: u.email,
-              displayName: displayName,
-              photoURL: u.photoURL,
-              role: role,
-              canIssueWorkerVouchers: false,
-              isGoogle: true,
-              updatedAt: serverTimestamp(),
-            });
-          }
-
-          const googleUser: AppUser = {
+        } else if (u.emailVerified) {
+          role = isGM ? 'general_manager' : 'pending';
+          active = true;
+          receiptName = '';
+          canIssueWorkerVouchers = false;
+          await setDoc(userRef, {
             uid: u.uid,
-            displayName: displayName,
-            receiptName: receiptName,
             email: u.email,
-            photoURL: u.photoURL,
+            displayName: displayName,
+            photoURL: u.photoURL || null,
             role: role,
-            canIssueWorkerVouchers,
-            isCustom: false,
-            createdAt,
-          };
-          setUser(googleUser);
+            canIssueWorkerVouchers: false,
+            active: true,
+            receiptName: '',
+            updatedAt: serverTimestamp(),
+          });
+        }
 
+        const googleUser: AppUser = {
+          uid: u.uid,
+          displayName: displayName,
+          receiptName: receiptName,
+          email: u.email,
+          photoURL: u.photoURL,
+          role: role,
+          active,
+          canIssueWorkerVouchers,
+          createdAt,
+        };
+        setUser(googleUser);
+
+        if (u.emailVerified) {
           profileUnsub = onSnapshot(
             userRef,
             (profileSnap) => {
@@ -456,12 +409,14 @@ export default function App() {
                 const nextReceiptName =
                   typeof data.receiptName === 'string' ? data.receiptName.trim() : '';
                 const nextCanIssueWorkerVouchers = data.canIssueWorkerVouchers === true;
+                const nextActive = data.active !== false;
                 setUser((prevUser) => {
                   if (!prevUser) return null;
                   return {
                     ...prevUser,
                     displayName: data.displayName || prevUser.displayName,
                     role: data.role || prevUser.role,
+                    active: nextActive,
                     receiptName: nextReceiptName,
                     canIssueWorkerVouchers: nextCanIssueWorkerVouchers,
                   };
@@ -473,12 +428,27 @@ export default function App() {
             }
           );
 
-          if (role === 'general_manager') {
+          if (role === 'general_manager' && active) {
             try {
               const settingsRef = doc(db, 'settings', 'app');
-              const settingsSnap = await getDoc(settingsRef);
+              const brandingRef = doc(db, 'settings', 'branding');
+              const [settingsSnap, brandingSnap] = await Promise.all([
+                getDoc(settingsRef),
+                getDoc(brandingRef),
+              ]);
               if (!settingsSnap.exists()) {
                 await setDoc(settingsRef, { nextVoucherNumber: 1001 });
+              }
+              if (!brandingSnap.exists()) {
+                const existingLogo =
+                  settingsSnap.exists() && typeof settingsSnap.data()?.logoUrl === 'string'
+                    ? settingsSnap.data().logoUrl
+                    : '';
+                await setDoc(brandingRef, {
+                  logoUrl: existingLogo,
+                  updatedAt: new Date().toISOString(),
+                  updatedByUid: u.uid,
+                });
               }
             } catch {
               // ignore non-critical bootstrap error
@@ -487,7 +457,6 @@ export default function App() {
         }
       } else {
         setUser(null);
-        localStorage.removeItem('dmtc_session');
       }
       setLoading(false);
     });
@@ -506,7 +475,9 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || user.role === 'pending' || user.role === 'rejected' || user.active === false || isEmailUnverified) {
+      return;
+    }
 
     const lastSeen = localStorage.getItem(`dmtc_last_seen_${user.uid}`) || new Date(0).toISOString();
 
@@ -544,11 +515,11 @@ export default function App() {
     );
 
     return () => unsubscribe();
-  }, [user]);
+  }, [user?.uid, user?.role, user?.active, isEmailUnverified]);
 
   // Listener for pending users (for admin)
   useEffect(() => {
-    if (!user || user.role !== 'general_manager') return;
+    if (!user || user.role !== 'general_manager' || user.active === false || isEmailUnverified) return;
 
     const q = query(collection(db, 'app_users'), where('role', '==', 'pending'));
 
@@ -576,7 +547,7 @@ export default function App() {
     );
 
     return () => unsubscribe();
-  }, [user]);
+  }, [user?.uid, user?.role, user?.active, isEmailUnverified]);
 
   useEffect(() => {
     if (activeTab === 'search' || activeTab === 'dashboard') {
@@ -584,9 +555,15 @@ export default function App() {
     }
   }, [activeTab]);
 
-  // Subscribe to settings/app for global runtime configuration
+  // Subscribe to settings/app for global runtime configuration (enabled users only)
   useEffect(() => {
-    if (!user) {
+    if (
+      !user ||
+      user.role === 'pending' ||
+      user.role === 'rejected' ||
+      user.active === false ||
+      isEmailUnverified
+    ) {
       setSettingsLoaded(false);
       setIdleTimeoutMinutes(DEFAULT_IDLE_TIMEOUT_MINUTES);
       setHijriOffsetDays(DEFAULT_HIJRI_OFFSET_DAYS);
@@ -634,7 +611,7 @@ export default function App() {
     );
 
     return () => unsubSettings();
-  }, [user?.uid]);
+  }, [user?.uid, user?.role, user?.active, isEmailUnverified]);
 
   // Show welcome modal once per (APP_VERSION + welcomeVersion) when enabled & not expired
   const welcomeSeenToken = `${CURRENT_VERSION_TAG}__wv_${welcomeVersion}`;
@@ -645,7 +622,14 @@ export default function App() {
       setShowWelcome(false);
       return;
     }
-    if (loading || isEmailUnverified || !settingsLoaded) {
+    if (
+      loading ||
+      isEmailUnverified ||
+      !settingsLoaded ||
+      user.role === 'pending' ||
+      user.role === 'rejected' ||
+      user.active === false
+    ) {
       setShowWelcome(false);
       return;
     }
@@ -700,13 +684,6 @@ export default function App() {
     }
   };
 
-  const handleCustomLogin = (userData: any) => {
-    clearSessionNotice();
-    const session = { ...userData, isCustom: true };
-    setUser(session);
-    localStorage.setItem('dmtc_session', JSON.stringify(session));
-  };
-
   const loginWithGoogle = () => {
     clearSessionNotice();
     return signInWithPopup(auth, googleProvider);
@@ -718,7 +695,6 @@ export default function App() {
     setIdleWarningSeconds(null);
     setShowUserMenu(false);
     setMobileMenuOpen(false);
-    localStorage.removeItem('dmtc_session');
   };
 
   const performIdleLogout = (broadcastToOtherTabs: boolean) => {
@@ -917,20 +893,12 @@ export default function App() {
   ) => {
     setUser((prevUser) => {
       if (!prevUser) return prevUser;
-      const updatedUser: AppUser = {
+      return {
         ...prevUser,
         role: nextRole,
         ...(nextDisplayName ? { displayName: nextDisplayName } : {}),
         ...(createdAt ? { createdAt } : {}),
       };
-      if (updatedUser.isCustom) {
-        try {
-          localStorage.setItem('dmtc_session', JSON.stringify(updatedUser));
-        } catch {
-          // ignore storage errors
-        }
-      }
-      return updatedUser;
     });
   };
 
@@ -939,6 +907,7 @@ export default function App() {
     if (loading || !user) return;
     const isWorkerTab = activeTab === 'worker_entry' || activeTab === 'worker_log';
     const hasAccess =
+      user.active !== false &&
       user.role !== 'pending' &&
       user.role !== 'rejected' &&
       user.canIssueWorkerVouchers === true;
@@ -965,6 +934,7 @@ export default function App() {
   const handleSelectTab = (tab: ActiveTab) => {
     const hasWorkerAccess =
       Boolean(user) &&
+      user!.active !== false &&
       user!.role !== 'pending' &&
       user!.role !== 'rejected' &&
       user!.canIssueWorkerVouchers === true;
@@ -1013,7 +983,6 @@ export default function App() {
     return (
       <>
         <LoginScreen
-          onLogin={handleCustomLogin}
           onGoogleLogin={loginWithGoogle}
           sessionMessage={sessionNotice}
           onClearSessionMessage={clearSessionNotice}
@@ -1023,15 +992,47 @@ export default function App() {
     );
   }
 
+  if (user.active === false) {
+    return (
+      <div
+        dir="rtl"
+        className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex items-center justify-center p-[var(--space-4)]"
+      >
+        <div className="w-full max-w-md bg-[var(--surface)] rounded-[2rem] p-[var(--space-6)] lg:p-[var(--space-8)] border border-red-200 dark:border-red-900 shadow-xl text-center relative overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-[var(--danger)]" />
+          <div className="w-16 h-16 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 rounded-2xl flex items-center justify-center text-[var(--danger)] mx-auto mb-[var(--space-5)]">
+            <AlertCircle size={32} />
+          </div>
+          <h1 className="text-xl font-black text-[var(--text)] mb-[var(--space-3)]">
+            تم تعطيل حسابك
+          </h1>
+          <p className="text-sm font-semibold text-[var(--text-secondary)] leading-relaxed mb-[var(--space-6)]">
+            تم إيقاف صلاحية الدخول لهذا الحساب مؤقتاً ولا يمكنك الوصول إلى بيانات النظام. يرجى التواصل مع المدير العام.
+          </p>
+          <button
+            type="button"
+            onClick={logout}
+            className="w-full min-h-[48px] px-[var(--space-5)] py-[var(--space-3)] rounded-xl bg-[var(--danger)] hover:opacity-95 text-white font-black text-sm inline-flex items-center justify-center gap-[var(--space-2)] transition-opacity cursor-pointer"
+          >
+            <LogOut size={17} />
+            <span>تسجيل الخروج</span>
+          </button>
+        </div>
+        <PWAUpdateBanner />
+      </div>
+    );
+  }
+
   const userDisplayName =
     user.displayName?.trim() && user.displayName.trim() !== 'Google User'
       ? user.displayName.trim()
-      : user.username || 'مستخدم النظام';
+      : user.email || 'مستخدم النظام';
 
   const userRoleLabel = getRoleLabel(user.role);
   const canManageAdmin = user.role === 'general_manager';
   const canManageBuses = user.role === 'general_manager' || user.role === 'supervisor';
   const canAccessWorkerVouchers =
+    user.active !== false &&
     user.role !== 'pending' &&
     user.role !== 'rejected' &&
     user.canIssueWorkerVouchers === true;
@@ -1218,7 +1219,7 @@ export default function App() {
           }`}
         >
           <div className={`flex items-center gap-[var(--space-3)] ${isCollapsed ? 'justify-center' : ''}`}>
-            {user.isCustom || !user.photoURL ? (
+            {!user.photoURL ? (
               <div className="w-9 h-9 rounded-xl bg-[var(--navy)] flex items-center justify-center text-white font-bold text-sm shrink-0 border border-slate-700/40">
                 {userDisplayName[0] || 'U'}
               </div>
@@ -1647,7 +1648,7 @@ export default function App() {
                   }}
                   className="inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-1)] rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] hover:border-[var(--primary)] transition-colors cursor-pointer"
                 >
-                  {user.isCustom || !user.photoURL ? (
+                  {!user.photoURL ? (
                     <div className="w-7 h-7 rounded-lg bg-[var(--navy)] text-white flex items-center justify-center text-xs font-extrabold shrink-0">
                       {userDisplayName[0] || 'U'}
                     </div>

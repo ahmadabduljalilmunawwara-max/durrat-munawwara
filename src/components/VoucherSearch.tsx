@@ -29,6 +29,7 @@ import {
   updateVoucherWithBusSyncAtomically,
 } from '../lib/busAssignments';
 import { beginBusyActivity } from '../lib/activityTracker';
+import { createAuditLogEntry } from '../lib/auditLog';
 import {
   DEFAULT_COMPANY_ADDRESS,
   DEFAULT_COMPANY_PHONE,
@@ -129,20 +130,11 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
   const [reportTitleCustom, setReportTitleCustom] = useState<string>('');
   const [reportSigner, setReportSigner] = useState<string>('');
 
-  let sessionUser: any = {};
-  try {
-    sessionUser = JSON.parse(localStorage.getItem('dmtc_session') || '{}');
-  } catch (e) {
-    console.error('Session parse error', e);
-  }
-
   const currentUser = auth.currentUser;
   const activeUser = authUser || {
-    uid: sessionUser?.uid,
-    username: sessionUser?.username,
-    displayName: sessionUser?.displayName || sessionUser?.name || currentUser?.displayName,
-    receiptName: sessionUser?.receiptName,
-    role: sessionUser?.role,
+    uid: currentUser?.uid,
+    displayName: currentUser?.displayName,
+    role: undefined,
   };
   const currentIssuerName = resolveNewVoucherIssuerName(activeUser);
 
@@ -217,8 +209,16 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
     return unsub;
   }, []);
 
-  // Load app_users lookup for legacy vouchers lacking issuedByName
+  // Load app_users lookup for admins only (rules restrict app_users list to admins)
   useEffect(() => {
+    const isAdmin =
+      activeUser?.role === 'general_manager' ||
+      activeUser?.role === 'admin' ||
+      auth.currentUser?.email === 'ahmad.abduljalilmunawwara@gmail.com';
+    if (!isAdmin) {
+      setUsersLookupMap({});
+      return;
+    }
     const unsub = onSnapshot(
       collection(db, 'app_users'),
       (snap) => {
@@ -230,7 +230,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
       }
     );
     return unsub;
-  }, []);
+  }, [activeUser?.role]);
 
   // Real-time listener for vouchers (up to 1000 records)
   useEffect(() => {
@@ -399,10 +399,17 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
     setCurrentPage(1);
   }, [selectedSeason, selectedPeriod, customMonth, customStartDate, customEndDate, selectedOrg, searchTerm]);
 
-  // Allowed to delete check
-  const isAllowedToDelete = auth.currentUser?.email === 'ahmad.abduljalilmunawwara@gmail.com' || 
-                          sessionUser.role === 'general_manager' || 
-                          sessionUser.role === 'supervisor';
+  // Allowed to delete / edit / archive check
+  const isAllowedToDelete =
+    auth.currentUser?.email === 'ahmad.abduljalilmunawwara@gmail.com' ||
+    activeUser?.role === 'general_manager' ||
+    activeUser?.role === 'supervisor';
+
+  const auditActor = {
+    uid: auth.currentUser?.uid || activeUser?.uid || '',
+    name: currentIssuerName || 'المستخدم',
+    role: activeUser?.role || 'data_entry',
+  };
 
   // Printing single voucher (uses frozen issuedByName snapshot or linked legacy user, never current user)
   const rePrint = async (v: any) => {
@@ -425,6 +432,20 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
     };
     try {
       const printRes = await generateVoucherPDF(fullData, { save: true, print: true, twoCopies: printTwoCopies });
+      if (auditActor.uid) {
+        createAuditLogEntry({
+          action: 'voucher_reprint',
+          targetPath: `vouchers/${v.id}`,
+          summary: `إعادة طباعة السند #${v.voucherNumber ?? v.id}`,
+          metadata: {
+            voucherNumber: Number(v.voucherNumber) || 0,
+            twoCopies: Boolean(printTwoCopies),
+          },
+          performedByUid: auditActor.uid,
+          performedByName: auditActor.name,
+          performedByRole: auditActor.role,
+        }).catch((logErr) => console.warn('Reprint auditLog error:', logErr));
+      }
       if (printRes.status === 'popup_blocked') {
         setPrintAlert({
           voucherId: v.id,
@@ -651,7 +672,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
     if (!voucherToDelete) return;
     setIsDeleting(true);
     try {
-      await deleteVoucherWithBusReleaseAtomically(voucherToDelete);
+      await deleteVoucherWithBusReleaseAtomically(voucherToDelete, auditActor);
       setIsDeleteModalOpen(false);
       setVoucherToDelete(null);
     } catch (error) {
@@ -677,6 +698,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
     try {
       await archiveVouchersAtomically([archiveModalVoucher], {
         archivedBy: currentIssuerName || 'المسؤول',
+        actor: auditActor,
       });
       setArchiveModalVoucher(null);
     } catch (error) {
@@ -691,7 +713,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
     setUnarchivingId(voucher.id);
     setUnarchiveErrorModal(null);
     try {
-      await unarchiveVoucherAtomically(voucher);
+      await unarchiveVoucherAtomically(voucher, auditActor);
     } catch (error: any) {
       const msg = error instanceof Error ? error.message : String(error);
       if (msg.startsWith('UNARCHIVE_CONFLICT:')) {
@@ -816,7 +838,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
     setEditSaveError('');
     try {
       const { id, buses: _buses, ...updateData } = voucherToEdit;
-      await updateVoucherWithBusSyncAtomically(baseVoucher, updateData, nextBuses);
+      await updateVoucherWithBusSyncAtomically(baseVoucher, updateData, nextBuses, auditActor);
       setIsConfirmSaveOpen(false);
       setIsEditModalOpen(false);
       setVoucherToEdit(null);
@@ -1367,13 +1389,15 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                       </button>
 
                       <div className="flex items-center gap-[var(--space-2)]">
-                        <button
-                          onClick={() => handleEditVoucher(v)}
-                          className="p-[var(--space-3)] rounded-xl bg-blue-50 dark:bg-blue-950/40 text-[var(--primary)] hover:bg-blue-100 dark:hover:bg-blue-950/60 transition-all cursor-pointer"
-                          title="تعديل السند"
-                        >
-                          <Edit2 size={16} />
-                        </button>
+                        {isAllowedToDelete && (
+                          <button
+                            onClick={() => handleEditVoucher(v)}
+                            className="p-[var(--space-3)] rounded-xl bg-blue-50 dark:bg-blue-950/40 text-[var(--primary)] hover:bg-blue-100 dark:hover:bg-blue-950/60 transition-all cursor-pointer"
+                            title="تعديل السند"
+                          >
+                            <Edit2 size={16} />
+                          </button>
+                        )}
 
                         {isAllowedToDelete && (
                           v.archived === true ? (

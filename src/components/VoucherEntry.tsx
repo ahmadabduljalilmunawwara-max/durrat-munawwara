@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { db, auth, handleFirestoreError, OperationType } from '../lib/firebase';
 import {
   collection,
   doc,
@@ -56,6 +56,7 @@ import {
   formatOfficeLabel,
 } from '../lib/busAssignments';
 import { formatWorkerVoucherNumber } from '../lib/workerVouchers';
+import { addAuditLogToTransaction } from '../lib/auditLog';
 import {
   beginBusyActivity,
   IDLE_DRAFT_LATEST_KEY,
@@ -90,22 +91,8 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
   const isWorkers = mode === 'workers';
   const { user: authUser } = useAuth();
 
-  const getSessionUser = () => {
-    const saved = localStorage.getItem('dmtc_session');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        console.error('Session parse error', e);
-        return null;
-      }
-    }
-    return null;
-  };
-
-  const sessionUser = getSessionUser();
-  const activeUser = authUser || sessionUser;
-  const activeUserUid = activeUser?.uid || 'anonymous';
+  const activeUser = authUser;
+  const activeUserUid = auth.currentUser?.uid || activeUser?.uid || 'anonymous';
   const currentReceiptName = getUserReceiptName(activeUser);
   const resolvedIssuerName = resolveNewVoucherIssuerName(activeUser);
   const isGeneralManager =
@@ -949,6 +936,21 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
             });
           }
 
+          if (activeUserUid && activeUserUid !== 'anonymous') {
+            addAuditLogToTransaction(transaction, {
+              action: 'worker_voucher_issue',
+              targetPath: `workerVouchers/${newVoucherRef.id}`,
+              summary: `إصدار سند نقل عمال رقم ${displayNumber} (${cleanClientName}) بعدد ${workerBuses.length} حافلة`,
+              metadata: {
+                displayNumber,
+                busesCount: workerBuses.length,
+              },
+              performedByUid: activeUserUid,
+              performedByName: resolvedIssuerName,
+              performedByRole: activeUser?.role || 'user',
+            });
+          }
+
           return nextVoucherNumber;
         });
 
@@ -1148,6 +1150,38 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
             releasedAt: null,
             releaseReason: null,
           });
+        }
+
+        if (activeUserUid && activeUserUid !== 'anonymous') {
+          addAuditLogToTransaction(transaction, {
+            action: 'voucher_issue',
+            targetPath: `vouchers/${newVoucherRef.id}`,
+            summary: `إصدار سند رقم #${nextVoucherNumber} للمكتب ${formatOfficeLabel(cleanOfficeNo, cleanOrg)} بعدد ${sanitizedBuses.length} حافلة`,
+            metadata: {
+              voucherNumber: nextVoucherNumber,
+              busesCount: sanitizedBuses.length,
+              hasDuplicateOverride: overridesList.length > 0,
+            },
+            performedByUid: activeUserUid,
+            performedByName: resolvedIssuerName,
+            performedByRole: activeUser?.role || 'data_entry',
+          });
+
+          if (overridesList.length > 0 && combinedOverrideReason.length >= 5) {
+            addAuditLogToTransaction(transaction, {
+              action: 'duplicate_bus_override',
+              targetPath: `vouchers/${newVoucherRef.id}`,
+              summary: `تجاوز تكرار حافلة عند إصدار السند #${nextVoucherNumber} (${overridesList.length} حافلة)`,
+              reason: combinedOverrideReason,
+              metadata: {
+                voucherNumber: nextVoucherNumber,
+                overriddenCount: overridesList.length,
+              },
+              performedByUid: activeUserUid,
+              performedByName: resolvedIssuerName,
+              performedByRole: activeUser?.role || 'general_manager',
+            });
+          }
         }
 
         return nextVoucherNumber;

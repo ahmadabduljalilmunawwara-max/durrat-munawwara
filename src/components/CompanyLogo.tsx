@@ -16,7 +16,7 @@ let unsubGlobal: (() => void) | null = null;
 function initLogoListener() {
   if (unsubGlobal) return;
   try {
-    unsubGlobal = onSnapshot(doc(db, 'settings', 'app'), (snap) => {
+    unsubGlobal = onSnapshot(doc(db, 'settings', 'branding'), (snap) => {
       if (snap.exists()) {
         const data = snap.data();
         const url = data.logoUrl || null;
@@ -24,10 +24,10 @@ function initLogoListener() {
         listeners.forEach(cb => cb(url));
       }
     }, (err) => {
-      console.warn('CompanyLogo settings fetch warning:', err);
+      console.warn('CompanyLogo branding fetch warning:', err);
     });
   } catch (e) {
-    console.error('Failed to listen to logo from settings:', e);
+    console.error('Failed to listen to logo from branding:', e);
   }
 }
 

@@ -26,6 +26,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { useAuth } from '../App';
 import { beginBusyActivity } from '../lib/activityTracker';
+import { createAuditLogEntry } from '../lib/auditLog';
 import {
   archiveWorkerVoucherAtomically,
   cancelWorkerVoucherAtomically,
@@ -255,6 +256,19 @@ export function WorkerVoucherLog({ onNewWorkerVoucher }: WorkerVoucherLogProps) 
         save: true,
         print: true,
       });
+      if (actor.uid) {
+        createAuditLogEntry({
+          action: 'worker_voucher_reprint',
+          targetPath: `workerVouchers/${voucher.id}`,
+          summary: `إعادة طباعة سند نقل العمال ${voucher.displayNumber}`,
+          metadata: {
+            displayNumber: voucher.displayNumber,
+          },
+          performedByUid: actor.uid,
+          performedByName: actor.name || 'المستخدم',
+          performedByRole: actor.role || 'user',
+        }).catch((logErr) => console.warn('Worker reprint auditLog error:', logErr));
+      }
       if (res.status === 'popup_blocked') {
         setPrintAlert({
           msg: 'اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة',

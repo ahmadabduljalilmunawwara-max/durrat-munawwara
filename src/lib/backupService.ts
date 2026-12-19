@@ -212,6 +212,22 @@ export async function exportSystemBackup(options: {
   };
 }
 
+function assertNoPasswordField(value: unknown, path = 'root'): void {
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => assertNoPasswordField(item, `${path}[${index}]`));
+    return;
+  }
+  if (!isPlainRecord(value)) return;
+  for (const key of Object.keys(value)) {
+    if (key.toLowerCase() === 'password') {
+      throw new Error(
+        `تم رفض ملف النسخة الاحتياطية لأسباب أمنية: يحتوي الملف على حقل "${key}" (${path}). يُمنع استيراد أي ملفات تحتوي على كلمات مرور.`
+      );
+    }
+    assertNoPasswordField(value[key], `${path}.${key}`);
+  }
+}
+
 export function parseAndValidateBackupFile(rawText: string): ParsedBackupPayload {
   let parsed: any;
   try {
@@ -223,6 +239,9 @@ export function parseAndValidateBackupFile(rawText: string): ParsedBackupPayload
   if (!isPlainRecord(parsed)) {
     throw new Error('بنية ملف النسخة الاحتياطية غير صالحة.');
   }
+
+  // Strictly reject any backup payload that contains a password field anywhere
+  assertNoPasswordField(parsed);
 
   const ignoredCollections: string[] = [];
   if ('active_sessions' in parsed) ignoredCollections.push('active_sessions');
@@ -558,6 +577,18 @@ export async function executeBackupRestore(
       cleanSettings.welcomeMessage = cleanSettings.welcomeMessage.slice(0, 300);
     }
     ops.push({ type: 'set', collectionName: 'settings', docId: 'app', data: cleanSettings });
+    if (typeof cleanSettings.logoUrl === 'string') {
+      ops.push({
+        type: 'set',
+        collectionName: 'settings',
+        docId: 'branding',
+        data: {
+          logoUrl: cleanSettings.logoUrl,
+          updatedAt: new Date().toISOString(),
+          updatedByUid: options.performedByUid,
+        },
+      });
+    }
   }
 
   // App users (ONLY if user explicitly enabled the separate option)

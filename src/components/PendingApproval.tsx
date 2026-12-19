@@ -27,7 +27,6 @@ export interface PendingApprovalUser {
   email?: string | null;
   username?: string;
   role: UserRole;
-  isCustom?: boolean;
   createdAt?: string;
 }
 
@@ -114,9 +113,7 @@ export const PendingApproval: React.FC<PendingApprovalProps> = ({
   const whatsappMessage = `السلام عليكم، أنا ${displayUserName} سجّلت في نظام درة المنورة وأرجو اعتماد حسابي`;
   const whatsappUrl = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(whatsappMessage)}`;
 
-  const userDocId = user.isCustom
-    ? (user.username || user.uid.replace(/^custom_/, '')).toLowerCase().trim()
-    : user.uid;
+  const userDocId = user.uid;
 
   const checkAccountStatus = useCallback(async () => {
     if (!userDocId || isCheckingRef.current) return;
@@ -255,10 +252,10 @@ export const PendingApproval: React.FC<PendingApprovalProps> = ({
         </div>
 
         <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--text)] mb-[var(--space-2)]">
-          حسابك قيد المراجعة
+          حسابك بانتظار موافقة المدير العام
         </h2>
         <p className="text-sm text-[var(--text-secondary)] font-semibold max-w-md mx-auto leading-relaxed">
-          تم إنشاء حسابك بنجاح، وهو بانتظار اعتماد مدير النظام لتفعيله وتحديد صلاحياتك.
+          تم تسجيل حسابك بنجاح، ولا يمكنك الوصول إلى أي بيانات حتى يعتمد المدير العام حسابك ويحدد صلاحياتك.
         </p>
       </div>
 

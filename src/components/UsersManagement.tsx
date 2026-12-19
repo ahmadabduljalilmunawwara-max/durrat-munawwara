@@ -1,18 +1,28 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
-import { collection, doc, setDoc, deleteDoc, onSnapshot, query, orderBy } from 'firebase/firestore';
-import { UserPlus, Trash2, Shield, User, Key, Search, Save, Loader2, UserCheck, Crown, UserCog, UserCircle, Users, AlertTriangle, Pencil, X } from 'lucide-react';
+import { collection, doc, onSnapshot, query, updateDoc, serverTimestamp } from 'firebase/firestore';
+import {
+  UserPlus,
+  User,
+  Search,
+  Save,
+  Loader2,
+  Crown,
+  UserCog,
+  UserCircle,
+  Users,
+  Pencil,
+  X,
+  Ban,
+  CheckCircle2,
+  ShieldCheck,
+} from 'lucide-react';
 import { UserRole, AuthContext } from '../App';
 import { format } from 'date-fns';
-import { updateDoc, serverTimestamp } from 'firebase/firestore';
 import { MAX_RECEIPT_NAME_LENGTH, sanitizeReceiptName } from '../lib/issuerName';
 
 export function UsersManagement() {
   const { user: currentUser } = useContext(AuthContext);
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [displayName, setDisplayName] = useState('');
-  const [role, setRole] = useState<UserRole>('data_entry');
   const [users, setUsers] = useState<any[]>([]);
   const [filter, setFilter] = useState('');
   const [isSaving, setIsSaving] = useState(false);
@@ -68,152 +78,113 @@ export function UsersManagement() {
     return () => window.removeEventListener('keydown', handleEsc);
   }, [receiptModalUser, isSavingReceiptName]);
 
-  const handleRoleUpdate = async (username: string, newRole: UserRole) => {
+  const handleRoleUpdate = async (userId: string, newRole: UserRole) => {
+    if (!isGM) return;
     setIsSaving(true);
     try {
-      const userRef = doc(db, 'app_users', username);
+      const userRef = doc(db, 'app_users', userId);
       await updateDoc(userRef, {
         role: newRole,
-        updatedAt: serverTimestamp()
+        updatedAt: serverTimestamp(),
       });
     } catch (error) {
-      handleFirestoreError(error, OperationType.UPDATE, `app_users/${username}`);
+      handleFirestoreError(error, OperationType.UPDATE, `app_users/${userId}`);
     } finally {
       setIsSaving(false);
     }
   };
 
-  const handleWorkerVoucherAccessToggle = async (username: string, enabled: boolean) => {
+  const handleWorkerVoucherAccessToggle = async (userId: string, enabled: boolean) => {
     if (!isGM) return;
     setIsSaving(true);
     try {
-      const userRef = doc(db, 'app_users', username);
+      const userRef = doc(db, 'app_users', userId);
       await updateDoc(userRef, {
         canIssueWorkerVouchers: enabled,
         updatedAt: serverTimestamp(),
       });
     } catch (error) {
-      handleFirestoreError(error, OperationType.UPDATE, `app_users/${username}`);
+      handleFirestoreError(error, OperationType.UPDATE, `app_users/${userId}`);
     } finally {
       setIsSaving(false);
     }
   };
 
-  const handleNameUpdate = async (username: string) => {
-    if (!editingName.trim()) return;
+  const handleActiveToggle = async (userId: string, nextActive: boolean) => {
+    if (!isGM) return;
+    const targetUser = users.find((u) => u.id === userId);
+    if (targetUser?.role === 'general_manager' || userId === currentUser?.uid) {
+      return;
+    }
     setIsSaving(true);
     try {
-      const userRef = doc(db, 'app_users', username);
+      const userRef = doc(db, 'app_users', userId);
+      await updateDoc(userRef, {
+        active: nextActive,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, `app_users/${userId}`);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleNameUpdate = async (userId: string) => {
+    if (!isGM || !editingName.trim()) return;
+    setIsSaving(true);
+    try {
+      const userRef = doc(db, 'app_users', userId);
       await updateDoc(userRef, {
         displayName: editingName.trim(),
-        updatedAt: serverTimestamp()
+        updatedAt: serverTimestamp(),
       });
       setEditingUserId(null);
     } catch (error) {
-      handleFirestoreError(error, OperationType.UPDATE, `app_users/${username}`);
+      handleFirestoreError(error, OperationType.UPDATE, `app_users/${userId}`);
     } finally {
       setIsSaving(false);
     }
   };
 
   useEffect(() => {
+    if (!isGM) return;
     const q = query(collection(db, 'app_users'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      // Sort in memory: pending first, then by display name or email
-      const allUsers = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      allUsers.sort((a: any, b: any) => {
-        if (a.role === 'pending' && b.role !== 'pending') return -1;
-        if (a.role !== 'pending' && b.role === 'pending') return 1;
-        const nameA = a.displayName || a.username || a.email || '';
-        const nameB = b.displayName || b.username || b.email || '';
-        return nameA.localeCompare(nameB, 'ar');
-      });
-      setUsers(allUsers);
-    }, (error) => {
-      handleFirestoreError(error, OperationType.LIST, 'app_users');
-    });
-    return () => unsubscribe();
-  }, []);
-
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!username || !password || !displayName) return;
-
-    setIsSaving(true);
-    const normalizedUsername = username.trim().toLowerCase();
-    try {
-      const userRef = doc(db, 'app_users', normalizedUsername);
-      await setDoc(userRef, {
-        username: normalizedUsername,
-        password: password.trim(), // Normalize password too just in case
-        displayName: displayName.trim(),
-        role,
-        canIssueWorkerVouchers: false,
-        updatedAt: serverTimestamp()
-      });
-      setUsername('');
-      setPassword('');
-      setDisplayName('');
-      setRole('data_entry');
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleResetPassword = async (id: string) => {
-    const tempPass = Math.random().toString(36).slice(-8).toUpperCase();
-    setIsSaving(true);
-    try {
-      const userRef = doc(db, 'app_users', id);
-      await updateDoc(userRef, {
-        password: tempPass,
-        forcePasswordChange: true,
-        updatedAt: serverTimestamp()
-      });
-      alert(`تم إعادة تعيين كلمة المرور بنجاح.\nكلمة المرور المؤقتة هي: ${tempPass}\nيرجى تزويد المستخدم بها.`);
-    } catch (error) {
-      handleFirestoreError(error, OperationType.UPDATE, `app_users/${id}`);
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const [deletingId, setDeletingId] = useState<string | null>(null);
-
-  const deleteUser = async (id: string) => {
-    const userToDelete = users.find(u => u.id === id);
-    if (userToDelete?.role === 'general_manager') {
-      alert('لا يمكن حذف حساب المدير العام نهائياً.');
-      return;
-    }
-
-    if (deletingId === id) {
-      try {
-        setDeletingId(id);
-        await deleteDoc(doc(db, 'app_users', id));
-      } catch (error) {
-        console.error(error);
-        handleFirestoreError(error, OperationType.DELETE, `app_users/${id}`);
-      } finally {
-        setDeletingId(null);
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const allUsers = snapshot.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() }));
+        allUsers.sort((a: any, b: any) => {
+          if (a.role === 'pending' && b.role !== 'pending') return -1;
+          if (a.role !== 'pending' && b.role === 'pending') return 1;
+          const aActive = a.active !== false;
+          const bActive = b.active !== false;
+          if (aActive && !bActive) return -1;
+          if (!aActive && bActive) return 1;
+          const nameA = a.displayName || a.email || a.id || '';
+          const nameB = b.displayName || b.email || b.id || '';
+          return nameA.localeCompare(nameB, 'ar');
+        });
+        setUsers(allUsers);
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.LIST, 'app_users');
       }
-    } else {
-      setDeletingId(id);
-      setTimeout(() => setDeletingId(prev => prev === id ? null : prev), 3000);
-    }
-  };
+    );
+    return () => unsubscribe();
+  }, [isGM]);
 
-  const filteredUsers = users.filter(u => 
-    (u.username || '').includes(filter.toLowerCase()) || 
-    (u.email || '').includes(filter.toLowerCase()) ||
-    (u.displayName || '').includes(filter) ||
-    (u.receiptName || '').includes(filter)
+  const normalizedFilter = filter.trim().toLowerCase();
+  const filteredUsers = users.filter(
+    (u) =>
+      String(u.email || '').toLowerCase().includes(normalizedFilter) ||
+      String(u.displayName || '').toLowerCase().includes(normalizedFilter) ||
+      String(u.receiptName || '').toLowerCase().includes(normalizedFilter)
   );
 
-  const pendingUsers = filteredUsers.filter(u => u.role === 'pending');
-  const activeUsers = filteredUsers.filter(u => u.role !== 'pending');
+  const pendingUsers = filteredUsers.filter((u) => u.role === 'pending' && u.active !== false);
+  const activeUsers = filteredUsers.filter((u) => u.role !== 'pending' && u.active !== false);
+  const disabledUsers = filteredUsers.filter((u) => u.active === false);
 
   const formatUserDate = (dateVal: any) => {
     if (!dateVal) return '';
@@ -236,195 +207,239 @@ export function UsersManagement() {
 
   const UserCard = ({ u }: any) => {
     const formattedUpdateDate = formatUserDate(u.updatedAt);
+    const isAccountActive = u.active !== false;
+    const isTargetGM = u.role === 'general_manager';
+    const isSelf = u.id === currentUser?.uid;
+    const initialsSource = (u.displayName || u.email || '?').trim();
+
     return (
-    <div 
-      className={`group flex items-center justify-between p-[var(--space-4)] lg:p-[var(--space-6)] border rounded-[1.5rem] transition-all ${
-        u.role === 'pending' 
-          ? 'bg-amber-50/70 dark:bg-amber-950/25 border-amber-300 dark:border-amber-800/70 hover:bg-amber-50 dark:hover:bg-amber-950/40 hover:shadow-md' 
-          : 'bg-[var(--surface-subtle)] border-[var(--border)] hover:bg-[var(--surface)] hover:shadow-md'
-      }`}
-    >
-      <div className="flex items-center gap-[var(--space-4)]">
-        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-lg shadow-sm ${
-          u.role === 'general_manager' ? 'bg-[var(--gold)] text-[#0F172A]' : 
-          u.role === 'supervisor' ? 'bg-[var(--btn-primary)] text-white' : 
-          u.role === 'pending' ? 'bg-[var(--surface)] text-[var(--gold-text)] border-2 border-amber-300 dark:border-amber-700' :
-          'bg-[var(--surface)] text-[var(--text-secondary)] border border-[var(--border)]'
-        }`}>
-          {u.displayName ? u.displayName[0].toUpperCase() : u.username?.[0].toUpperCase() || '?'}
-        </div>
-        <div>
-          <div className="flex items-center gap-[var(--space-2)] mb-[var(--space-1)]">
-            {editingUserId === u.id ? (
-              <div className="flex items-center gap-[var(--space-2)]">
-                <input
-                  type="text"
-                  value={editingName}
-                  onChange={(e) => setEditingName(e.target.value)}
-                  autoFocus
-                  className="px-[var(--space-2)] py-[var(--space-1)] bg-[var(--surface)] text-[var(--text)] border border-[var(--primary)] rounded-lg text-sm font-bold focus:ring-2 focus:ring-blue-500/20 outline-none"
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleNameUpdate(u.id);
-                    if (e.key === 'Escape') setEditingUserId(null);
-                  }}
-                />
-                <button
-                  onClick={() => handleNameUpdate(u.id)}
-                  disabled={isSaving}
-                  className="p-[var(--space-2)] bg-[var(--btn-primary)] text-white rounded-lg hover:bg-[var(--btn-primary-hover)] transition-colors"
-                >
-                  <Save size={14} />
-                </button>
-                <button
-                  onClick={() => setEditingUserId(null)}
-                  className="p-[var(--space-2)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] border border-[var(--border)] rounded-lg hover:bg-[var(--surface)] transition-colors"
-                >
-                  <span className="text-[10px] font-bold">إلغاء</span>
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-[var(--space-2)]">
-                <h3 className="font-black text-[var(--text)] leading-none">{u.displayName}</h3>
-                {u.forcePasswordChange && (
-                  <div className="flex items-center gap-[var(--space-1)] bg-red-50 dark:bg-red-950/40 text-[var(--danger)] px-[var(--space-2)] py-[var(--space-1)] rounded-lg text-[9px] font-black animate-pulse border border-red-200 dark:border-red-800/70">
-                    <AlertTriangle size={10} />
-                    <span>مطلوب تغيير كلمة المرور</span>
-                  </div>
-                )}
-                {isGM && (
-                  <button
-                    onClick={() => {
-                      setEditingUserId(u.id);
-                      setEditingName(u.displayName || '');
+      <div
+        className={`group flex flex-col sm:flex-row sm:items-center justify-between gap-[var(--space-4)] p-[var(--space-4)] lg:p-[var(--space-6)] border rounded-[1.5rem] transition-all ${
+          !isAccountActive
+            ? 'bg-red-50/50 dark:bg-red-950/20 border-red-200 dark:border-red-900/70 opacity-90'
+            : u.role === 'pending'
+            ? 'bg-amber-50/70 dark:bg-amber-950/25 border-amber-300 dark:border-amber-800/70 hover:bg-amber-50 dark:hover:bg-amber-950/40 hover:shadow-md'
+            : 'bg-[var(--surface-subtle)] border-[var(--border)] hover:bg-[var(--surface)] hover:shadow-md'
+        }`}
+      >
+        <div className="flex items-start sm:items-center gap-[var(--space-4)] min-w-0">
+          {u.photoURL ? (
+            <img
+              src={u.photoURL}
+              alt={u.displayName || u.email || 'مستخدم'}
+              className="w-12 h-12 rounded-2xl object-cover border border-[var(--border)] shrink-0 shadow-sm"
+            />
+          ) : (
+            <div
+              className={`w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-lg shadow-sm shrink-0 ${
+                !isAccountActive
+                  ? 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300 border border-red-200 dark:border-red-800'
+                  : u.role === 'general_manager'
+                  ? 'bg-[var(--gold)] text-[#0F172A]'
+                  : u.role === 'supervisor'
+                  ? 'bg-[var(--btn-primary)] text-white'
+                  : u.role === 'pending'
+                  ? 'bg-[var(--surface)] text-[var(--gold-text)] border-2 border-amber-300 dark:border-amber-700'
+                  : 'bg-[var(--surface)] text-[var(--text-secondary)] border border-[var(--border)]'
+              }`}
+            >
+              {initialsSource[0]?.toUpperCase() || '?'}
+            </div>
+          )}
+
+          <div className="min-w-0">
+            <div className="flex items-center gap-[var(--space-2)] flex-wrap mb-[var(--space-1)]">
+              {editingUserId === u.id ? (
+                <div className="flex items-center gap-[var(--space-2)]">
+                  <input
+                    type="text"
+                    value={editingName}
+                    onChange={(e) => setEditingName(e.target.value)}
+                    autoFocus
+                    className="px-[var(--space-2)] py-[var(--space-1)] bg-[var(--surface)] text-[var(--text)] border border-[var(--primary)] rounded-lg text-sm font-bold focus:ring-2 focus:ring-blue-500/20 outline-none"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') handleNameUpdate(u.id);
+                      if (e.key === 'Escape') setEditingUserId(null);
                     }}
-                    className="p-[var(--space-1)] text-[var(--text-muted)] hover:text-[var(--primary)] transition-colors opacity-0 group-hover:opacity-100"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleNameUpdate(u.id)}
+                    disabled={isSaving}
+                    className="p-[var(--space-2)] bg-[var(--btn-primary)] text-white rounded-lg hover:bg-[var(--btn-primary-hover)] transition-colors cursor-pointer"
                   >
-                    <UserCog size={14} />
+                    <Save size={14} />
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingUserId(null)}
+                    className="p-[var(--space-2)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] border border-[var(--border)] rounded-lg hover:bg-[var(--surface)] transition-colors cursor-pointer"
+                  >
+                    <span className="text-[10px] font-bold">إلغاء</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-[var(--space-2)]">
+                  <h3 className="font-black text-[var(--text)] leading-none truncate">
+                    {u.displayName || u.email || 'مستخدم'}
+                  </h3>
+                  {!isAccountActive && (
+                    <span className="text-[10px] bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300 border border-red-200 dark:border-red-800 px-[var(--space-2)] py-[var(--space-1)] rounded-full font-extrabold">
+                      معطّل
+                    </span>
+                  )}
+                  {isGM && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingUserId(u.id);
+                        setEditingName(u.displayName || '');
+                      }}
+                      title="تعديل الاسم"
+                      className="p-[var(--space-1)] text-[var(--text-muted)] hover:text-[var(--primary)] transition-colors opacity-0 group-hover:opacity-100 cursor-pointer"
+                    >
+                      <UserCog size={14} />
+                    </button>
+                  )}
+                </div>
+              )}
+
+              <div className="group/role relative">
+                {isGM && !isTargetGM ? (
+                  <select
+                    value={u.role}
+                    onChange={(e) => handleRoleUpdate(u.id, e.target.value as UserRole)}
+                    disabled={isSaving}
+                    className={`text-[10px] px-[var(--space-2)] py-[var(--space-1)] rounded-full font-bold bg-[var(--surface)] border border-[var(--border)] focus:ring-2 focus:ring-blue-500/20 outline-none cursor-pointer hover:border-[var(--primary)] transition-all font-sans disabled:opacity-50 ${
+                      u.role === 'pending'
+                        ? 'text-[var(--gold-text)] border-amber-300 dark:border-amber-700'
+                        : u.role === 'rejected'
+                        ? 'text-[var(--danger)] border-red-300 dark:border-red-700'
+                        : 'text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    <option value="pending">قيد الانتظار</option>
+                    <option value="data_entry">مدخل بيانات</option>
+                    <option value="supervisor">مشرف</option>
+                    <option value="rejected">مرفوض</option>
+                  </select>
+                ) : (
+                  <span
+                    className={`text-[10px] px-[var(--space-3)] py-[var(--space-1)] rounded-full font-bold ${
+                      u.role === 'general_manager'
+                        ? 'bg-amber-100 text-[#B45309] dark:bg-amber-900/40 dark:text-[#FBBF24]'
+                        : u.role === 'supervisor'
+                        ? 'bg-blue-50 text-[#1D4ED8] dark:bg-blue-900/40 dark:text-[#93C5FD]'
+                        : u.role === 'pending'
+                        ? 'bg-amber-50 text-[var(--gold-text)] dark:bg-amber-950/40'
+                        : u.role === 'rejected'
+                        ? 'bg-red-50 text-[var(--danger)] dark:bg-red-950/40'
+                        : 'bg-[var(--surface)] text-[var(--text-secondary)] border border-[var(--border)]'
+                    }`}
+                  >
+                    {u.role === 'general_manager'
+                      ? 'المدير العام'
+                      : u.role === 'supervisor'
+                      ? 'مشرف'
+                      : u.role === 'pending'
+                      ? 'قيد الانتظار'
+                      : u.role === 'rejected'
+                      ? 'مرفوض'
+                      : 'مدخل بيانات'}
+                  </span>
                 )}
               </div>
-            )}
-            <div className="group/role relative">
-              {isGM && u.role !== 'general_manager' ? (
-                <select
-                  value={u.role}
-                  onChange={(e) => handleRoleUpdate(u.id, e.target.value as UserRole)}
-                  className={`text-[10px] px-[var(--space-2)] py-[var(--space-1)] rounded-full font-bold bg-[var(--surface)] border border-[var(--border)] focus:ring-2 focus:ring-blue-500/20 outline-none cursor-pointer hover:border-[var(--primary)] transition-all font-sans ${
-                    u.role === 'pending' ? 'text-[var(--gold-text)] border-amber-300 dark:border-amber-700' : 'text-[var(--text-secondary)]'
-                  }`}
+            </div>
+
+            <div className="flex items-center gap-[var(--space-2)] mb-[var(--space-1)] text-xs">
+              <span className="font-semibold text-[var(--text-secondary)]">
+                يظهر في السند:{' '}
+                {sanitizeReceiptName(u.receiptName) ? (
+                  <span className="font-extrabold text-[var(--text)]">
+                    {sanitizeReceiptName(u.receiptName)}
+                  </span>
+                ) : (
+                  <span className="font-bold text-amber-600 dark:text-amber-400">
+                    لم يُحدد بعد
+                  </span>
+                )}
+              </span>
+              {isGM && (
+                <button
+                  type="button"
+                  onClick={() => openReceiptNameModal(u)}
+                  title="تعديل الاسم الظاهر في السند"
+                  aria-label="تعديل الاسم الظاهر في السند"
+                  className="p-[var(--space-1)] rounded-lg text-[var(--text-muted)] hover:text-[var(--primary)] hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors cursor-pointer"
                 >
-                  <option value="pending">قيد الانتظار</option>
-                  <option value="data_entry">مدخل بيانات</option>
-                  <option value="supervisor">مشرف</option>
-                </select>
-              ) : (
-                <span className={`text-[10px] px-[var(--space-3)] py-[var(--space-1)] rounded-full font-bold ${
-                  u.role === 'general_manager' ? 'bg-amber-100 text-[#B45309] dark:bg-amber-900/40 dark:text-[#FBBF24]' : 
-                  u.role === 'supervisor' ? 'bg-blue-50 text-[#1D4ED8] dark:bg-blue-900/40 dark:text-[#93C5FD]' : 
-                  u.role === 'pending' ? 'bg-amber-50 text-[var(--gold-text)] dark:bg-amber-950/40' :
-                  'bg-[var(--surface)] text-[var(--text-secondary)] border border-[var(--border)]'
-                }`}>
-                  {u.role === 'general_manager' ? 'المدير العام' : u.role === 'supervisor' ? 'مشرف' : u.role === 'pending' ? 'قيد الانتظار' : 'مدخل بيانات'}
-                </span>
+                  <Pencil size={13} />
+                </button>
               )}
             </div>
-          </div>
-          <div className="flex items-center gap-[var(--space-2)] mb-[var(--space-1)] text-xs">
-            <span className="font-semibold text-[var(--text-secondary)]">
-              يظهر في السند:{' '}
-              {sanitizeReceiptName(u.receiptName) ? (
-                <span className="font-extrabold text-[var(--text)]">
-                  {sanitizeReceiptName(u.receiptName)}
-                </span>
-              ) : (
-                <span className="font-bold text-amber-600 dark:text-amber-400">
-                  لم يُحدد بعد
-                </span>
+
+            <div className="flex items-center gap-[var(--space-2)] flex-wrap">
+              <span dir="ltr" className="text-[11px] font-bold text-[var(--text-muted)] tracking-wide">
+                {u.email || '—'}
+              </span>
+              <span className="text-[var(--text-muted)] text-xs font-bold">·</span>
+              <span className="text-[10px] bg-blue-50 dark:bg-blue-950/40 text-[var(--primary)] px-[var(--space-2)] py-[var(--space-1)] rounded-full font-bold">
+                Google Auth
+              </span>
+              {formattedUpdateDate && (
+                <>
+                  <span className="text-[var(--text-muted)] text-xs font-bold">·</span>
+                  <span className="text-[10px] text-[var(--text-muted)] font-medium border-b border-[var(--border)]">
+                    تحديث: {formattedUpdateDate}
+                  </span>
+                </>
               )}
-            </span>
+            </div>
+
             {isGM && (
-              <button
-                type="button"
-                onClick={() => openReceiptNameModal(u)}
-                title="تعديل الاسم الظاهر في السند"
-                aria-label="تعديل الاسم الظاهر في السند"
-                className="p-[var(--space-1)] rounded-lg text-[var(--text-muted)] hover:text-[var(--primary)] hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors cursor-pointer"
-              >
-                <Pencil size={13} />
-              </button>
+              <div className="mt-[var(--space-2)]">
+                <label className="inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-1)] rounded-xl bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--primary)] transition-colors cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={u.canIssueWorkerVouchers === true}
+                    disabled={isSaving}
+                    onChange={(e) => handleWorkerVoucherAccessToggle(u.id, e.target.checked)}
+                    className="w-4 h-4 rounded accent-[var(--primary)] cursor-pointer disabled:opacity-50"
+                  />
+                  <span className="text-xs font-bold text-[var(--text)]">سندات نقل العمال</span>
+                </label>
+              </div>
             )}
           </div>
-          <div className="flex items-center gap-[var(--space-2)] flex-wrap">
-            <span className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-widest">{u.username || u.email}</span>
-            {u.password && (
-              <>
-                <span className="text-[var(--text-muted)] text-xs font-bold">·</span>
-                <span className="text-[10px] bg-[var(--surface)] border border-[var(--border)] px-[var(--space-2)] py-[var(--space-1)] rounded-full text-[var(--text-secondary)] font-bold tracking-tighter">Pass: {u.password}</span>
-              </>
-            )}
-            {u.isGoogle && (
-              <>
-                <span className="text-[var(--text-muted)] text-xs font-bold">·</span>
-                <span className="text-[10px] bg-blue-50 dark:bg-blue-950/40 text-[var(--primary)] px-[var(--space-2)] py-[var(--space-1)] rounded-full font-bold">Google Auth</span>
-              </>
-            )}
-            {formattedUpdateDate && (
-              <>
-                <span className="text-[var(--text-muted)] text-xs font-bold">·</span>
-                <span className="text-[10px] text-[var(--text-muted)] font-medium border-b border-[var(--border)]">تحديث: {formattedUpdateDate}</span>
-              </>
-            )}
-          </div>
-          {isGM && (
-            <div className="mt-[var(--space-2)]">
-              <label className="inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-1)] rounded-xl bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--primary)] transition-colors cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={u.canIssueWorkerVouchers === true}
-                  disabled={isSaving}
-                  onChange={(e) => handleWorkerVoucherAccessToggle(u.id, e.target.checked)}
-                  className="w-4 h-4 rounded accent-[var(--primary)] cursor-pointer disabled:opacity-50"
-                />
-                <span className="text-xs font-bold text-[var(--text)]">سندات نقل العمال</span>
-              </label>
-            </div>
+        </div>
+
+        <div className="flex items-center gap-[var(--space-2)] shrink-0">
+          {isGM && !isTargetGM && !isSelf && (
+            <button
+              type="button"
+              disabled={isSaving}
+              onClick={() => handleActiveToggle(u.id, !isAccountActive)}
+              className={`px-[var(--space-4)] py-[var(--space-2)] min-h-[42px] rounded-xl font-bold text-xs inline-flex items-center gap-[var(--space-2)] border transition-all cursor-pointer disabled:opacity-50 ${
+                isAccountActive
+                  ? 'bg-red-50 dark:bg-red-950/40 text-[var(--danger)] border-red-200 dark:border-red-800 hover:bg-red-100 dark:hover:bg-red-950/70'
+                  : 'bg-emerald-50 dark:bg-emerald-950/40 text-[var(--success)] border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-950/70'
+              }`}
+              title={isAccountActive ? 'تعطيل الحساب' : 'تفعيل الحساب'}
+            >
+              {isAccountActive ? <Ban size={15} /> : <CheckCircle2 size={15} />}
+              <span>{isAccountActive ? 'تعطيل الحساب' : 'تفعيل الحساب'}</span>
+            </button>
           )}
         </div>
       </div>
-      <div className="flex items-center gap-[var(--space-2)]">
-        {isGM && u.isCustom && (
-          <button 
-            onClick={() => handleResetPassword(u.id)}
-            className="w-10 h-10 flex items-center justify-center rounded-xl bg-[var(--surface)] text-[var(--text-muted)] border border-[var(--border)] hover:text-[var(--primary)] hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-all opacity-0 group-hover:opacity-100"
-            title="إعادة تعيين كلمة المرور"
-          >
-            <Key size={18} />
-          </button>
-        )}
-        {u.role !== 'general_manager' && (
-          <button 
-            onClick={() => deleteUser(u.id)}
-            className={`w-12 h-12 flex items-center justify-center rounded-xl transition-all ${
-              deletingId === u.id
-                ? 'bg-[#B91C1C] text-white animate-pulse opacity-100'
-                : 'bg-[var(--surface)] text-[var(--text-muted)] border border-[var(--border)] hover:text-[var(--danger)] hover:bg-red-50 dark:hover:bg-red-950/40 opacity-0 group-hover:opacity-100'
-            }`}
-            title={deletingId === u.id ? "تأكيد الحذف" : "حذف المستخدم"}
-          >
-             {deletingId === u.id ? <span className="text-[10px] font-bold">تأكيد</span> : <Trash2 size={20} />}
-          </button>
-        )}
-      </div>
-    </div>
     );
   };
 
   const stats = {
     total: users.length,
-    gm: users.filter(u => u.role === 'general_manager').length,
-    supervisor: users.filter(u => u.role === 'supervisor').length,
-    dataEntry: users.filter(u => u.role === 'data_entry').length,
-    pending: users.filter(u => u.role === 'pending').length,
+    gm: users.filter((u) => u.role === 'general_manager').length,
+    supervisor: users.filter((u) => u.role === 'supervisor' && u.active !== false).length,
+    dataEntry: users.filter((u) => u.role === 'data_entry' && u.active !== false).length,
+    pending: users.filter((u) => u.role === 'pending' && u.active !== false).length,
   };
 
   return (
@@ -487,134 +502,88 @@ export function UsersManagement() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-[var(--space-6)]">
-      <div className="md:col-span-1">
-        <div className="bg-[var(--surface)] rounded-[2rem] p-[var(--space-4)] lg:p-[var(--space-8)] shadow-sm border border-[var(--border)] sticky top-[var(--space-8)] relative overflow-hidden">
-          <div className="absolute top-0 right-0 left-0 h-1.5 bg-[var(--primary)]"></div>
-          <div className="flex items-center gap-[var(--space-3)] mb-[var(--space-6)]">
-            <div className="w-10 h-10 bg-[var(--navy)] rounded-xl flex items-center justify-center text-white shadow-sm">
-              <UserPlus size={19} className="text-[var(--gold)]" />
-            </div>
-            <h3 className="text-lg font-extrabold text-[var(--text)]">إضافة مستخدم جديد</h3>
-          </div>
-
-          <form onSubmit={handleSave} className="space-y-[var(--space-5)]">
-            <div>
-              <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">اسم المستخدم (Login)</label>
-              <div className="relative">
-                <User className="absolute left-[var(--space-4)] top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={18} />
-                <input 
-                  type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Username..."
-                  className="w-full pl-[var(--space-12)] pr-[var(--space-4)] py-[var(--space-3)] bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl focus:bg-[var(--surface)] focus:ring-4 focus:ring-blue-500/10 focus:border-[var(--primary)] outline-none transition-all font-semibold text-sm text-[var(--text)]"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">كلمة المرور</label>
-              <div className="relative">
-                <Key className="absolute left-[var(--space-4)] top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={18} />
-                <input 
-                  type="text"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Password..."
-                  className="w-full pl-[var(--space-12)] pr-[var(--space-4)] py-[var(--space-3)] bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl focus:bg-[var(--surface)] focus:ring-4 focus:ring-blue-500/10 focus:border-[var(--primary)] outline-none transition-all font-semibold text-sm text-[var(--text)]"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">الاسم الكامل (يظهر في السند)</label>
-              <div className="relative">
-                <UserCheck className="absolute left-[var(--space-4)] top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={18} />
-                <input 
-                  type="text"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="Display Name..."
-                  className="w-full pl-[var(--space-12)] pr-[var(--space-4)] py-[var(--space-3)] bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl focus:bg-[var(--surface)] focus:ring-4 focus:ring-blue-500/10 focus:border-[var(--primary)] outline-none transition-all font-semibold text-sm text-[var(--text)]"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">الصلاحيات</label>
-              <select
-                value={role}
-                onChange={(e) => setRole(e.target.value as any)}
-                className="w-full px-[var(--space-4)] py-[var(--space-3)] bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl focus:bg-[var(--surface)] focus:ring-4 focus:ring-blue-500/10 focus:border-[var(--primary)] outline-none transition-all font-bold text-sm text-[var(--text)] cursor-pointer"
-              >
-                <option value="data_entry">مدخل بيانات</option>
-                <option value="supervisor">مشرف</option>
-              </select>
-            </div>
-
-            <button 
-              type="submit" 
-              disabled={isSaving}
-              className="w-full py-[var(--space-4)] bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white rounded-xl font-bold text-sm flex items-center justify-center gap-[var(--space-2)] transition-all shadow-md cursor-pointer"
-            >
-              {isSaving ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} className="text-[var(--gold)]" />}
-              حفظ المستخدم
-            </button>
-          </form>
+      {/* Policy Notice */}
+      <div className="bg-[var(--surface)] rounded-2xl p-[var(--space-4)] lg:p-[var(--space-5)] border border-[var(--border)] shadow-2xs flex items-start gap-[var(--space-3)]">
+        <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200/70 dark:border-blue-800 text-[var(--primary)] flex items-center justify-center shrink-0">
+          <ShieldCheck size={20} />
+        </div>
+        <div className="text-xs sm:text-sm font-semibold text-[var(--text-secondary)] leading-relaxed">
+          <p className="font-extrabold text-[var(--text)] mb-0.5">
+            الدخول المعتمد عبر حسابات Google فقط
+          </p>
+          <p>
+            عند تسجيل دخول أي موظف جديد بحساب Google يظهر هنا ضمن قائمة "بانتظار الموافقة"، ويمكن للمدير العام اعتماده وتحديد دوره واسمه الظاهر في السند أو تعطيل/تفعيل الحساب في أي وقت دون حذفه.
+          </p>
         </div>
       </div>
 
-      <div className="md:col-span-2">
-        <div className="bg-[var(--surface)] rounded-[2rem] p-[var(--space-4)] lg:p-[var(--space-8)] shadow-sm border border-[var(--border)]">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-[var(--space-4)] mb-[var(--space-6)]">
-            <h3 className="text-xl font-extrabold text-[var(--text)]">قائمة المستخدمين</h3>
-            <div className="relative">
-              <Search className="absolute left-[var(--space-4)] top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={18} />
-              <input 
-                type="text"
-                placeholder="بحث عن مستخدم..."
-                value={filter}
-                onChange={(e) => setFilter(e.target.value)}
-                className="pl-[var(--space-12)] pr-[var(--space-5)] py-[var(--space-3)] bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl focus:bg-[var(--surface)] focus:border-[var(--primary)] outline-none w-full md:w-64 transition-all text-sm font-semibold text-[var(--text)]"
-              />
-            </div>
+      <div className="bg-[var(--surface)] rounded-[2rem] p-[var(--space-4)] lg:p-[var(--space-8)] shadow-sm border border-[var(--border)]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-[var(--space-4)] mb-[var(--space-6)]">
+          <h3 className="text-xl font-extrabold text-[var(--text)]">قائمة المستخدمين</h3>
+          <div className="relative">
+            <Search className="absolute left-[var(--space-4)] top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={18} />
+            <input
+              type="text"
+              placeholder="بحث عن مستخدم..."
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              className="pl-[var(--space-12)] pr-[var(--space-5)] py-[var(--space-3)] bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl focus:bg-[var(--surface)] focus:border-[var(--primary)] outline-none w-full md:w-72 transition-all text-sm font-semibold text-[var(--text)]"
+            />
           </div>
+        </div>
 
-          <div className="space-y-[var(--space-6)]">
-            {pendingUsers.length > 0 && (
-              <div className="space-y-[var(--space-3)]">
-                <div className="flex items-center gap-[var(--space-2)] px-[var(--space-1)] text-[var(--gold-text)]">
-                  <UserPlus size={17} />
-                  <span className="text-xs font-extrabold">بانتظار الموافقة ({pendingUsers.length})</span>
-                </div>
-                <div className="space-y-[var(--space-3)]">
-                  {pendingUsers.map(u => <UserCard key={u.id} u={u} />)}
-                </div>
-              </div>
-            )}
-
+        <div className="space-y-[var(--space-6)]">
+          {pendingUsers.length > 0 && (
             <div className="space-y-[var(--space-3)]">
-              {pendingUsers.length > 0 && activeUsers.length > 0 && (
-                <div className="flex items-center gap-[var(--space-2)] px-[var(--space-1)] text-[var(--text-secondary)] mt-[var(--space-4)]">
+              <div className="flex items-center gap-[var(--space-2)] px-[var(--space-1)] text-[var(--gold-text)]">
+                <UserPlus size={17} />
+                <span className="text-xs font-extrabold">بانتظار الموافقة ({pendingUsers.length})</span>
+              </div>
+              <div className="space-y-[var(--space-3)]">
+                {pendingUsers.map((u) => (
+                  <UserCard key={u.id} u={u} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeUsers.length > 0 && (
+            <div className="space-y-[var(--space-3)]">
+              {(pendingUsers.length > 0 || disabledUsers.length > 0) && (
+                <div className="flex items-center gap-[var(--space-2)] px-[var(--space-1)] text-[var(--text-secondary)] mt-[var(--space-2)]">
                   <User size={17} />
-                  <span className="text-xs font-extrabold">المستخدمون النشطون</span>
+                  <span className="text-xs font-extrabold">المستخدمون المفعّلون ({activeUsers.length})</span>
                 </div>
               )}
               <div className="space-y-[var(--space-3)]">
-                {activeUsers.map((u) => <UserCard key={u.id} u={u} />)}
+                {activeUsers.map((u) => (
+                  <UserCard key={u.id} u={u} />
+                ))}
               </div>
             </div>
-            
-            {filteredUsers.length === 0 && (
-              <div className="py-[var(--space-16)] text-center border-2 border-dashed border-[var(--border)] rounded-2xl">
-                <User size={42} className="mx-auto text-[var(--text-muted)] mb-[var(--space-3)]" />
-                <p className="text-[var(--text-secondary)] font-semibold text-sm">لم يتم العثور على مستخدمين</p>
+          )}
+
+          {disabledUsers.length > 0 && (
+            <div className="space-y-[var(--space-3)]">
+              <div className="flex items-center gap-[var(--space-2)] px-[var(--space-1)] text-[var(--danger)] mt-[var(--space-2)]">
+                <Ban size={17} />
+                <span className="text-xs font-extrabold">الحسابات المعطّلة ({disabledUsers.length})</span>
               </div>
-            )}
-          </div>
+              <div className="space-y-[var(--space-3)]">
+                {disabledUsers.map((u) => (
+                  <UserCard key={u.id} u={u} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {filteredUsers.length === 0 && (
+            <div className="py-[var(--space-16)] text-center border-2 border-dashed border-[var(--border)] rounded-2xl">
+              <User size={42} className="mx-auto text-[var(--text-muted)] mb-[var(--space-3)]" />
+              <p className="text-[var(--text-secondary)] font-semibold text-sm">لم يتم العثور على مستخدمين</p>
+            </div>
+          )}
         </div>
-      </div>
       </div>
 
       {/* Edit Receipt Name Modal (General Manager Only) */}
@@ -638,7 +607,7 @@ export function UsersManagement() {
                     الاسم الظاهر في السند
                   </h4>
                   <p className="text-[11px] font-bold text-[var(--text-muted)] truncate">
-                    {receiptModalUser.displayName || receiptModalUser.username || receiptModalUser.email}
+                    {receiptModalUser.displayName || receiptModalUser.email}
                   </p>
                 </div>
               </div>
