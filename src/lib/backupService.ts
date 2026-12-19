@@ -723,17 +723,24 @@ export async function executeBackupRestore(
   }
 
   const keepBusSet = new Set(assignWrites.map((w) => w.busNumber));
+  const workerActiveBuses = new Set<string>();
   const assignDeletes: string[] = [];
   finalAssignSnap.forEach((d) => {
+    const data = d.data();
+    if (data?.kind === 'workers') {
+      if (data?.status === 'active') workerActiveBuses.add(d.id);
+      return;
+    }
     if (!keepBusSet.has(d.id)) {
       assignDeletes.push(d.id);
     }
   });
+  const safeAssignWrites = assignWrites.filter((w) => !workerActiveBuses.has(w.busNumber));
 
   // Execute busAssignments rebuild in batches of 15
   const REBUILD_BATCH = 15;
-  for (let i = 0; i < assignWrites.length; i += REBUILD_BATCH) {
-    const chunk = assignWrites.slice(i, i + REBUILD_BATCH);
+  for (let i = 0; i < safeAssignWrites.length; i += REBUILD_BATCH) {
+    const chunk = safeAssignWrites.slice(i, i + REBUILD_BATCH);
     const batch = writeBatch(db);
     for (const item of chunk) {
       batch.set(doc(db, 'busAssignments', item.busNumber), item.payload);

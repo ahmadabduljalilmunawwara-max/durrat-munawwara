@@ -86,9 +86,68 @@
         "createdAt": { "type": "string", "format": "date-time" },
         "status": { "type": "string", "enum": ["active", "released"] },
         "releasedAt": { "type": ["string", "null"], "format": "date-time" },
-        "releaseReason": { "type": ["string", "null"], "enum": ["archived", "cancelled", "edited", null] }
+        "releaseReason": { "type": ["string", "null"], "enum": ["archived", "cancelled", "edited", null] },
+        "kind": { "type": "string", "enum": ["hajj", "workers"] },
+        "displayNumber": { "type": "string", "maxLength": 40 }
       },
       "required": ["voucherId", "voucherNumber", "officeNo", "officeName", "createdAt", "status"]
+    },
+    "WorkerVoucher": {
+      "title": "WorkerVoucher",
+      "description": "Independent records of worker transport bus delivery vouchers.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["workers"] },
+        "voucherNumber": { "type": "integer" },
+        "displayNumber": { "type": "string", "maxLength": 40 },
+        "clientName": { "type": "string", "maxLength": 200 },
+        "contractNumber": { "type": "string", "maxLength": 100 },
+        "busesQuantity": { "type": "string" },
+        "busNumber": { "type": "string" },
+        "driverName": { "type": "string" },
+        "driverPhone": { "type": "string" },
+        "busType": { "type": "string" },
+        "buses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "busNumber": { "type": "string" },
+              "driverName": { "type": "string" },
+              "busType": { "type": "string" },
+              "driverPhone": { "type": "string" },
+              "notes": { "type": "string" }
+            }
+          }
+        },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "hijriDate": { "type": "string" },
+        "customDate": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "eventTime": { "type": "string" },
+        "directionFrom": { "type": "string" },
+        "directionTo": { "type": "string" },
+        "loadingLocation": { "type": "string" },
+        "notes": { "type": "string" },
+        "receiverName": { "type": "string", "maxLength": 120 },
+        "receiverMobile": { "type": "string", "maxLength": 20 },
+        "receiverId": { "type": "string", "maxLength": 10 },
+        "deviceName": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "issuedByName": { "type": "string", "maxLength": 40 },
+        "issuedByUid": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["active", "archived", "cancelled"] },
+        "archived": { "type": "boolean" },
+        "archivedAt": { "type": "string" },
+        "archivedBy": { "type": "string" },
+        "cancelled": { "type": "boolean" },
+        "cancelledAt": { "type": "string" },
+        "cancelledBy": { "type": "string" },
+        "cancelReason": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["type", "voucherNumber", "displayNumber", "clientName", "receiverName", "receiverMobile", "receiverId", "buses", "status", "archived", "timestamp", "dateKey"]
     },
     "Settings": {
       "title": "Settings",
@@ -152,6 +211,8 @@
         "displayName": { "type": "string" },
         "receiptName": { "type": "string", "maxLength": 40, "description": "Arabic display name printed on vouchers issued by this user." },
         "role": { "type": "string", "enum": ["general_manager", "supervisor", "data_entry", "pending", "rejected", "admin", "user"] },
+        "active": { "type": "boolean" },
+        "canIssueWorkerVouchers": { "type": "boolean", "description": "Whether this user can access and issue worker transport vouchers. Defaults to false." },
         "authUid": { "type": "string", "description": "The anonymous UID assigned by Firebase." },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -178,9 +239,13 @@
       "schema": "Voucher",
       "description": "Historical archive of transactions."
     },
+    "workerVouchers/{voucherId}": {
+      "schema": "WorkerVoucher",
+      "description": "Worker transport bus delivery vouchers."
+    },
     "counters/{counterId}": {
       "schema": "Counter",
-      "description": "Atomic sequential counters such as counters/vouchers."
+      "description": "Atomic sequential counters such as counters/vouchers and counters/workerVouchers."
     },
     "busAssignments/{busNumber}": {
       "schema": "BusAssignment",

@@ -24,12 +24,16 @@ export interface BusAssignmentRecord {
   status: BusAssignmentStatus;
   releasedAt?: unknown | null;
   releaseReason?: BusReleaseReason | null;
+  kind?: 'hajj' | 'workers';
+  displayNumber?: string;
 }
 
 export interface BusConflictDetail {
   busNumber: string;
   voucherId: string;
   voucherNumber: number | string;
+  displayNumber: string;
+  kind: 'hajj' | 'workers';
   officeNo: string;
   officeName: string;
   officeLabel: string;
@@ -76,6 +80,13 @@ export function buildBusConflictMessage(
   officeLabel: string
 ): string {
   return `الحافلة ${busNumber} مسجّلة في السند ${voucherNumber} للمكتب ${officeLabel} ولم تُؤرشف بعد`;
+}
+
+export function buildWorkerCrossConflictMessage(
+  busNumber: string,
+  displayNumber: string | number
+): string {
+  return `الحافلة ${busNumber} مسجّلة بموجب السند ${displayNumber} ولم تُؤرشف بعد`;
 }
 
 export function normalizeBusNumber(raw: unknown): string {
@@ -166,10 +177,20 @@ export async function checkBusActiveAssignment(
 
   const data = assignSnap.data();
   if (data?.status === 'active' && (!excludeVoucherId || data.voucherId !== excludeVoucherId)) {
+    const kind: 'hajj' | 'workers' = data.kind === 'workers' ? 'workers' : 'hajj';
+    const rawNum = data.voucherNumber ?? '—';
+    const displayNumber =
+      typeof data.displayNumber === 'string' && data.displayNumber.trim()
+        ? data.displayNumber.trim()
+        : kind === 'workers'
+        ? `W-${rawNum}`
+        : String(rawNum);
     return {
       busNumber: cleanBusNum,
       voucherId: String(data.voucherId || ''),
-      voucherNumber: data.voucherNumber ?? '—',
+      voucherNumber: rawNum,
+      displayNumber,
+      kind,
       officeNo: String(data.officeNo || ''),
       officeName: String(data.officeName || ''),
       officeLabel: formatOfficeLabel(data.officeNo, data.officeName),
@@ -325,10 +346,18 @@ export async function unarchiveVoucherAtomically(voucher: any): Promise<void> {
       if (snap.exists()) {
         const data = snap.data();
         if (data.status === 'active' && data.voucherId !== voucher.id) {
-          const officeLabel = formatOfficeLabel(data.officeNo, data.officeName);
-          conflicts.push(
-            `الحافلة ${busNum} (محجوزة في السند #${data.voucherNumber} للمكتب ${officeLabel})`
-          );
+          if (data.kind === 'workers') {
+            const wNum =
+              typeof data.displayNumber === 'string' && data.displayNumber.trim()
+                ? data.displayNumber.trim()
+                : `W-${data.voucherNumber ?? '—'}`;
+            conflicts.push(buildWorkerCrossConflictMessage(busNum, wNum));
+          } else {
+            const officeLabel = formatOfficeLabel(data.officeNo, data.officeName);
+            conflicts.push(
+              `الحافلة ${busNum} (محجوزة في السند #${data.voucherNumber} للمكتب ${officeLabel})`
+            );
+          }
         }
       }
     }
@@ -432,6 +461,13 @@ export async function updateVoucherWithBusSyncAtomically(
         if (entry?.snap.exists()) {
           const data = entry.snap.data();
           if (data.status === 'active' && data.voucherId !== originalVoucher.id) {
+            if (data.kind === 'workers') {
+              const wNum =
+                typeof data.displayNumber === 'string' && data.displayNumber.trim()
+                  ? data.displayNumber.trim()
+                  : `W-${data.voucherNumber ?? '—'}`;
+              throw new Error(`CONFLICT:${buildWorkerCrossConflictMessage(busNum, wNum)}`);
+            }
             const officeLabel = formatOfficeLabel(data.officeNo, data.officeName);
             throw new Error(
               `CONFLICT:${buildBusConflictMessage(busNum, data.voucherNumber ?? '—', officeLabel)}`
@@ -745,7 +781,10 @@ export async function runBusAssignmentsMigration(options?: {
   let totalActiveCount = 0;
   let totalReleasedCount = 0;
   finalSnap.forEach((docSnap) => {
-    const st = docSnap.data()?.status;
+    const d = docSnap.data();
+    // Client-side exclusion of worker transport vouchers from Hajj indicators
+    if (d?.kind === 'workers') return;
+    const st = d?.status;
     if (st === 'active') totalActiveCount++;
     else if (st === 'released' || st === 'archived') totalReleasedCount++;
   });

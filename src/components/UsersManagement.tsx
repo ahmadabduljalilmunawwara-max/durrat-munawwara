@@ -83,6 +83,22 @@ export function UsersManagement() {
     }
   };
 
+  const handleWorkerVoucherAccessToggle = async (username: string, enabled: boolean) => {
+    if (!isGM) return;
+    setIsSaving(true);
+    try {
+      const userRef = doc(db, 'app_users', username);
+      await updateDoc(userRef, {
+        canIssueWorkerVouchers: enabled,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, `app_users/${username}`);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const handleNameUpdate = async (username: string) => {
     if (!editingName.trim()) return;
     setIsSaving(true);
@@ -132,6 +148,7 @@ export function UsersManagement() {
         password: password.trim(), // Normalize password too just in case
         displayName: displayName.trim(),
         role,
+        canIssueWorkerVouchers: false,
         updatedAt: serverTimestamp()
       });
       setUsername('');
@@ -358,6 +375,20 @@ export function UsersManagement() {
               </>
             )}
           </div>
+          {isGM && (
+            <div className="mt-[var(--space-2)]">
+              <label className="inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-1)] rounded-xl bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--primary)] transition-colors cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={u.canIssueWorkerVouchers === true}
+                  disabled={isSaving}
+                  onChange={(e) => handleWorkerVoucherAccessToggle(u.id, e.target.checked)}
+                  className="w-4 h-4 rounded accent-[var(--primary)] cursor-pointer disabled:opacity-50"
+                />
+                <span className="text-xs font-bold text-[var(--text)]">سندات نقل العمال</span>
+              </label>
+            </div>
+          )}
         </div>
       </div>
       <div className="flex items-center gap-[var(--space-2)]">

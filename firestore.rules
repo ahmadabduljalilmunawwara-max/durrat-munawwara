@@ -75,13 +75,45 @@ service cloud.firestore {
         );
     }
 
+    function hasWorkerVoucherAccessOnDoc(userDoc) {
+      return isEnabledRole(userDoc.role)
+        && userDoc.get('canIssueWorkerVouchers', false) == true
+        && userDoc.get('active', true) != false;
+    }
+
+    function canIssueWorkerVouchers() {
+      return (
+        isSignedIn()
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/app_users/$(request.auth.uid))
+        && hasWorkerVoucherAccessOnDoc(get(/databases/$(database)/documents/app_users/$(request.auth.uid)).data)
+      ) || (
+        isSignedIn()
+        && request.auth.token.firebase.sign_in_provider == 'anonymous'
+        && exists(/databases/$(database)/documents/active_sessions/$(request.auth.uid))
+        && exists(/databases/$(database)/documents/app_users/$(get(/databases/$(database)/documents/active_sessions/$(request.auth.uid)).data.username))
+        && hasWorkerVoucherAccessOnDoc(get(/databases/$(database)/documents/app_users/$(get(/databases/$(database)/documents/active_sessions/$(request.auth.uid)).data.username)).data)
+      );
+    }
+
     function hasValidReceiptName(data) {
       return !('receiptName' in data)
         || (data.receiptName is string && data.receiptName.size() <= 40);
     }
 
-    function receiptNameUnchanged() {
-      return !('receiptName' in incoming().diff(existing()).affectedKeys());
+    function hasValidCanIssueWorkerVouchers(data) {
+      return !('canIssueWorkerVouchers' in data)
+        || data.canIssueWorkerVouchers is bool;
+    }
+
+    function hasValidActiveFlag(data) {
+      return !('active' in data)
+        || data.active is bool;
+    }
+
+    function protectedUserFieldsUnchanged() {
+      return !incoming().diff(existing()).affectedKeys().hasAny(['role', 'active', 'receiptName', 'canIssueWorkerVouchers']);
     }
 
     function hasValidVoucherIssuerFields(data) {
@@ -100,12 +132,23 @@ service cloud.firestore {
 
     function isValidBusAssignmentShape(data) {
       return data.keys().hasAll(['voucherId', 'voucherNumber', 'officeNo', 'officeName', 'createdAt', 'status', 'releasedAt', 'releaseReason'])
-        && data.keys().hasOnly(['voucherId', 'voucherNumber', 'officeNo', 'officeName', 'createdAt', 'status', 'releasedAt', 'releaseReason'])
+        && data.keys().hasOnly(['voucherId', 'voucherNumber', 'officeNo', 'officeName', 'createdAt', 'status', 'releasedAt', 'releaseReason', 'kind', 'displayNumber'])
         && data.voucherId is string && data.voucherId.size() >= 1 && data.voucherId.size() <= 128
         && data.voucherNumber is int && data.voucherNumber >= 1
         && data.officeNo is string && data.officeNo.size() <= 40
         && data.officeName is string && data.officeName.size() <= 200
-        && data.status in ['active', 'released'];
+        && data.status in ['active', 'released']
+        && (!('kind' in data) || data.kind in ['hajj', 'workers'])
+        && (!('displayNumber' in data) || (data.displayNumber is string && data.displayNumber.size() <= 40));
+    }
+
+    function isWorkerBusAssignment(data) {
+      return ('kind' in data) && data.kind == 'workers';
+    }
+
+    function busAssignmentVoucherExistsAfter(data) {
+      return (isWorkerBusAssignment(data) && canIssueWorkerVouchers() && existsAfter(/databases/$(database)/documents/workerVouchers/$(data.voucherId)))
+        || (!isWorkerBusAssignment(data) && isEnabledUser() && existsAfter(/databases/$(database)/documents/vouchers/$(data.voucherId)));
     }
 
     function isValidBusAssignmentActiveState(data) {
@@ -118,6 +161,45 @@ service cloud.firestore {
       return data.status == 'released'
         && data.releasedAt == request.time
         && data.releaseReason in ['archived', 'cancelled', 'edited'];
+    }
+
+    function isValidWorkerVoucherCreate(data) {
+      return data.type == 'workers'
+        && data.voucherNumber is int && data.voucherNumber >= 1
+        && data.displayNumber is string && data.displayNumber.size() >= 3 && data.displayNumber.size() <= 40
+        && data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 200
+        && (!('contractNumber' in data) || (data.contractNumber is string && data.contractNumber.size() <= 100))
+        && data.receiverName is string && data.receiverName.size() >= 1 && data.receiverName.size() <= 120
+        && data.receiverMobile is string && data.receiverMobile.size() >= 10 && data.receiverMobile.size() <= 20
+        && data.receiverId is string && data.receiverId.size() == 10
+        && data.buses is list && data.buses.size() >= 1 && data.buses.size() <= 200
+        && data.status == 'active'
+        && data.archived == false
+        && (!('cancelled' in data) || data.cancelled == false)
+        && hasValidVoucherIssuerFields(data);
+    }
+
+    function isValidWorkerVoucherStatusTransition() {
+      return incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'archived', 'archivedAt', 'archivedBy',
+          'cancelled', 'cancelledAt', 'cancelledBy', 'cancelReason',
+          'updatedAt'
+        ])
+        && existing().status == 'active'
+        && (
+          (
+            incoming().status == 'archived'
+            && incoming().archived == true
+            && (!('cancelled' in incoming()) || incoming().cancelled == false)
+          )
+          || (
+            incoming().status == 'cancelled'
+            && incoming().cancelled == true
+            && incoming().cancelReason is string
+            && incoming().cancelReason.size() >= 5
+            && incoming().cancelReason.size() <= 500
+          )
+        );
     }
 
     function isValidActiveSession(data, sessionId) {
@@ -244,33 +326,55 @@ service cloud.firestore {
       allow delete: if isEnabledUser();
     }
 
-    // 3. Counters (Atomic voucher numbering)
-    match /counters/{counterId} {
-      allow get: if isEnabledUser() && isValidId(counterId);
-      allow list: if false;
-      allow create: if isEnabledUser() && isValidId(counterId) && isValidCounter(incoming());
-      allow update: if isEnabledUser()
-        && isValidId(counterId)
-        && isValidCounter(incoming())
-        && (
-          (incoming().last == existing().last + 1 && incoming().diff(existing()).affectedKeys().hasOnly(['last']))
-          || isAppAdmin()
-        );
+    // 2b. Worker Transport Vouchers (Strictly restricted to accounts with canIssueWorkerVouchers == true; no deletes)
+    match /workerVouchers/{voucherId} {
+      allow get: if canIssueWorkerVouchers() && isValidId(voucherId);
+      allow list: if canIssueWorkerVouchers();
+      allow create: if canIssueWorkerVouchers() && isValidId(voucherId) && isValidWorkerVoucherCreate(incoming());
+      allow update: if canIssueWorkerVouchers() && isValidId(voucherId) && isValidWorkerVoucherStatusTransition();
       allow delete: if false;
     }
 
-    // 4. Bus Assignments (Prevent duplicate delivery across offices until archived/cancelled/edited)
+    // 3. Counters (Atomic voucher numbering)
+    match /counters/{counterId} {
+      allow get: if isValidId(counterId) && (
+        (counterId == 'workerVouchers' && canIssueWorkerVouchers())
+        || (counterId != 'workerVouchers' && isEnabledUser())
+      );
+      allow list: if false;
+      allow create: if isValidId(counterId) && isValidCounter(incoming()) && (
+        (counterId == 'workerVouchers' && canIssueWorkerVouchers() && incoming().last == 1)
+        || (counterId != 'workerVouchers' && isEnabledUser())
+      );
+      allow update: if isValidId(counterId) && isValidCounter(incoming()) && (
+        (
+          counterId == 'workerVouchers'
+          && canIssueWorkerVouchers()
+          && incoming().last == existing().last + 1
+          && incoming().diff(existing()).affectedKeys().hasOnly(['last'])
+        )
+        || (
+          counterId != 'workerVouchers'
+          && isEnabledUser()
+          && (
+            (incoming().last == existing().last + 1 && incoming().diff(existing()).affectedKeys().hasOnly(['last']))
+            || isAppAdmin()
+          )
+        )
+      );
+      allow delete: if false;
+    }
+
+    // 4. Bus Assignments (Prevent duplicate delivery across offices and worker vouchers until archived/cancelled/edited)
     match /busAssignments/{busNumber} {
       allow get: if isEnabledUser() && isValidBusDocId(busNumber);
       allow list: if isSignedIn() && resource.data.status in ['active', 'released', 'archived'];
-      allow create: if isEnabledUser()
-        && isValidBusDocId(busNumber)
+      allow create: if isValidBusDocId(busNumber)
         && isValidBusAssignmentShape(incoming())
         && incoming().createdAt == request.time
         && (isValidBusAssignmentActiveState(incoming()) || isValidBusAssignmentReleasedState(incoming()))
-        && existsAfter(/databases/$(database)/documents/vouchers/$(incoming().voucherId));
-      allow update: if isEnabledUser()
-        && isValidBusDocId(busNumber)
+        && busAssignmentVoucherExistsAfter(incoming());
+      allow update: if isValidBusDocId(busNumber)
         && isValidBusAssignmentShape(incoming())
         && (
           (
@@ -278,18 +382,22 @@ service cloud.firestore {
             && incoming().voucherId == existing().voucherId
             && incoming().createdAt == existing().createdAt
             && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'releasedAt', 'releaseReason'])
+            && (
+              (isWorkerBusAssignment(existing()) && canIssueWorkerVouchers())
+              || (!isWorkerBusAssignment(existing()) && isEnabledUser())
+            )
           )
           || (
             isValidBusAssignmentActiveState(incoming())
             && (incoming().createdAt == request.time || (existing().voucherId == incoming().voucherId && incoming().createdAt == existing().createdAt))
             && (existing().status == 'released' || existing().voucherId == incoming().voucherId || isAppAdmin())
-            && incoming().diff(existing()).affectedKeys().hasOnly(['voucherId', 'voucherNumber', 'officeNo', 'officeName', 'createdAt', 'status', 'releasedAt', 'releaseReason'])
-            && existsAfter(/databases/$(database)/documents/vouchers/$(incoming().voucherId))
+            && incoming().diff(existing()).affectedKeys().hasOnly(['voucherId', 'voucherNumber', 'officeNo', 'officeName', 'createdAt', 'status', 'releasedAt', 'releaseReason', 'kind', 'displayNumber'])
+            && busAssignmentVoucherExistsAfter(incoming())
           )
           || (
             isAppAdmin()
             && (isValidBusAssignmentActiveState(incoming()) || isValidBusAssignmentReleasedState(incoming()))
-            && existsAfter(/databases/$(database)/documents/vouchers/$(incoming().voucherId))
+            && busAssignmentVoucherExistsAfter(incoming())
           )
         );
       allow delete: if isAppAdmin();
@@ -326,9 +434,21 @@ service cloud.firestore {
       allow get: if true;
       allow list: if isSignedIn();
       allow create: if hasValidReceiptName(incoming())
-        && (!('receiptName' in incoming()) || isAppAdmin());
+        && hasValidCanIssueWorkerVouchers(incoming())
+        && hasValidActiveFlag(incoming())
+        && (
+          isAppAdmin()
+          || (
+            (!('receiptName' in incoming()) || incoming().receiptName == '')
+            && (!('canIssueWorkerVouchers' in incoming()) || incoming().canIssueWorkerVouchers == false)
+            && (!('active' in incoming()) || incoming().active == true)
+            && incoming().role == 'pending'
+          )
+        );
       allow update: if hasValidReceiptName(incoming())
-        && (receiptNameUnchanged() || isAppAdmin());
+        && hasValidCanIssueWorkerVouchers(incoming())
+        && hasValidActiveFlag(incoming())
+        && (isAppAdmin() || protectedUserFieldsUnchanged());
       allow delete: if isAppAdmin() || isEnabledUser();
     }
   }

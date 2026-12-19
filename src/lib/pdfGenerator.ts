@@ -5,6 +5,7 @@ import Bidi from 'bidi-js';
 import QRCode from 'qrcode';
 import { getFittedReceiptFontSizePt, resolveVoucherIssuerForPrint } from './issuerName';
 import { beginBusyActivity } from './activityTracker';
+import { formatWorkerVoucherNumber } from './workerVouchers';
 import {
   computePrintLayoutMetrics,
   DEFAULT_COMPANY_ADDRESS,
@@ -536,14 +537,21 @@ async function buildVoucherDocumentParts(
   fontFaceCss: string;
   printTitle: string;
 }> {
+  const isWorkers = data?.mode === 'workers' || data?.type === 'workers';
+
   const [resolvedLogoUrl, resolvedSloganUrl, fontFaceCss] = await Promise.all([
     resolveHighResLogoDataUrl(data.logoUrl),
-    resolveImageAsDataUrl(data.sloganUrl),
+    isWorkers ? Promise.resolve('') : resolveImageAsDataUrl(data.sloganUrl),
     ensureEmbeddedIBMPlexFont(),
   ]);
 
   // Voucher number without leading zero padding (English digits)
   const voucherNoStr = formatVoucherNumberNoLeadingZeros(data.voucherNumber);
+  const workerDisplayNoStr = isWorkers
+    ? (typeof data.displayNumber === 'string' && data.displayNumber.trim()
+        ? toEnglishDigits(data.displayNumber).trim()
+        : formatWorkerVoucherNumber(data.voucherNumber))
+    : '';
 
   // Format dates strictly as DD/MM/YYYY (English digits)
   const { display: gregorianStr, filePart: gregorianFilePart } = formatGregorianDDMMYYYY(
@@ -806,7 +814,7 @@ async function buildVoucherDocumentParts(
         <section class="voucher-page" dir="rtl" lang="ar" style="${breakStyle} width: 210mm; min-height: 295mm; height: 296mm; max-height: 296mm; overflow: hidden; padding: ${normalizedMargins.top}mm ${normalizedMargins.right}mm ${normalizedMargins.bottom}mm ${normalizedMargins.left}mm; background-color: #FFFFFF; color: #0F172A; direction: rtl; display: flex; flex-direction: column;">
           <div style="width: 100%; flex: 1; display: flex; flex-direction: column; gap: 0.4mm;">
 
-            <!-- 1) Header (Enlarged Company Logo + Slogan) -->
+            <!-- 1) Header (${isWorkers ? 'Enlarged Centered Company Logo (No Hajj Slogan)' : 'Enlarged Company Logo + Slogan'}) -->
             <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 3mm; padding-bottom: 0.6mm; border-bottom: 0.8mm solid #1D4ED8;">
               <!-- Right: Company Arabic & English Name -->
               <div style="text-align: right;">
@@ -818,7 +826,16 @@ async function buildVoucherDocumentParts(
                 </div>
               </div>
 
-              <!-- Center: Enlarged High-res Company Logo (28mm) -->
+              ${
+                isWorkers
+                  ? `<!-- Center: Enlarged High-res Company Logo (30mm) -->
+              <div style="display: flex; align-items: center; justify-content: center;">
+                <img src="${resolvedLogoUrl}" alt="شعار درة المنورة" style="height: 30mm; width: auto; max-width: 82mm; object-fit: contain; display: block;" />
+              </div>
+
+              <!-- Left: Empty spacer to keep logo centered without Hajj slogan -->
+              <div></div>`
+                  : `<!-- Center: Enlarged High-res Company Logo (28mm) -->
               <div style="display: flex; align-items: center; justify-content: center;">
                 <img src="${resolvedLogoUrl}" alt="شعار درة المنورة" style="height: 28mm; width: auto; max-width: 76mm; object-fit: contain; display: block;" />
               </div>
@@ -826,7 +843,8 @@ async function buildVoucherDocumentParts(
               <!-- Left: Enlarged Slogan ("خدمة الحاج شرف لنا", configurable 15..30mm) -->
               <div style="display: flex; align-items: center; justify-content: flex-end;">
                 <img src="${resolvedSloganUrl}" alt="خدمة الحاج شرف لنا" style="height: ${resolvedSloganHeightMm}mm; width: auto; max-width: 64mm; object-fit: contain; display: block;" />
-              </div>
+              </div>`
+              }
             </div>
 
             <!-- 2) Title Row -->
@@ -848,6 +866,11 @@ async function buildVoucherDocumentParts(
                 <span style="display: inline-block; font-size: 22pt; font-weight: 700; color: #0F172A; line-height: 1.6; border-bottom: 2px solid #0F172A; padding-bottom: 0.3mm;">
                   سند استلام حافلات
                 </span>
+                ${
+                  isWorkers
+                    ? `<div style="font-size: 11pt; font-weight: 600; color: #475569; line-height: 1.3; margin-top: 0.6mm;">نقل عمال</div>`
+                    : ''
+                }
               </div>
 
               <!-- Left: Voucher Number Box -->
@@ -861,6 +884,8 @@ async function buildVoucherDocumentParts(
                   ${
                     isBulkReport
                       ? `<span>${escapeHtml(voucherNoStr || 'كشف مـجمع')}</span>`
+                      : isWorkers
+                      ? `رقم السند: <span dir="ltr" style="unicode-bidi: isolate;">${escapeHtml(workerDisplayNoStr || '—')}</span>`
                       : `رقم السند: <span dir="ltr" style="unicode-bidi: isolate;">${escapeHtml(voucherNoStr || '—')}</span>`
                   }
                 </div>
@@ -870,7 +895,22 @@ async function buildVoucherDocumentParts(
             <!-- 3) Voucher Data Card (3 equal columns) -->
             <div style="background-color: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; padding: 0.8mm 3.5mm;">
               <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 4mm; row-gap: 0.2mm;">
-                <!-- Row 1 -->
+                ${
+                  isWorkers
+                    ? `<!-- Workers Row 1 -->
+                ${renderMetadataField('استلمت أنا', data.receiverName)}
+                ${renderMetadataField('اسم العميل / الشركة', data.clientName, { colSpan2: true })}
+
+                <!-- Workers Row 2 -->
+                ${renderMetadataField('بموجب عقد / اتفاقية رقم', data.contractNumber, { forceLtr: true })}
+                ${renderMetadataField('عدد الحافلات', busesQtyWithLabel)}
+                ${renderMetadataField('وقت الاستلام/الحركة', data.eventTime)}
+
+                <!-- Workers Row 3 -->
+                ${renderMetadataField('الاتجاه من', data.directionFrom)}
+                ${renderMetadataField('إلى', data.directionTo)}
+                ${renderMetadataField('موقع التسليم', data.loadingLocation)}`
+                    : `<!-- Row 1 -->
                 ${renderMetadataField('استلمت أنا', data.receiverName)}
                 ${renderMetadataField('رقم المكتب', data.delegateNumber, { forceLtr: true })}
                 ${renderMetadataField('التابع لمؤسسة', data.organization)}
@@ -887,7 +927,8 @@ async function buildVoucherDocumentParts(
 
                 <!-- Row 4 -->
                 ${renderMetadataField('مكان التحميل', data.loadingLocation)}
-                ${renderMetadataField('اسم الفندق', data.hotelName, { colSpan2: true })}
+                ${renderMetadataField('اسم الفندق', data.hotelName, { colSpan2: true })}`
+                }
               </div>
             </div>
 
@@ -957,7 +998,7 @@ async function buildVoucherDocumentParts(
               <!-- Receiver Box (single-line fields, signature pinned to bottom with >=14mm blank space above) -->
               <div style="border: 1px solid #475569; border-radius: 8px; display: flex; flex-direction: column; background-color: #FFFFFF; min-height: 36mm;">
                 <div style="background-color: #F1F5F9; padding: 0.2mm 2.5mm; border-bottom: 1px solid #CBD5E1; border-top-left-radius: 7px; border-top-right-radius: 7px; font-size: 11pt; font-weight: 600; color: #0F172A; text-align: center; line-height: 1.35;">
-                  المستلم (مندوب مجموعة الخدمة الميدانية)
+                  ${isWorkers ? 'المستلم (مندوب العميل)' : 'المستلم (مندوب مجموعة الخدمة الميدانية)'}
                 </div>
                 <div style="flex: 1; padding: 0.8mm 2.5mm 1mm; display: flex; flex-direction: column; justify-content: space-between; gap: 0.3mm;">
                   <div style="display: flex; flex-direction: column; gap: 0.3mm; min-width: 0;">
@@ -1032,6 +1073,10 @@ async function buildVoucherDocumentParts(
     ? delegatePart
       ? `كشف-مكتب-${delegatePart}-${gregorianFilePart}`
       : `كشف-مكتب-${gregorianFilePart}`
+    : isWorkers
+    ? workerDisplayNoStr
+      ? `سند-عمال-${workerDisplayNoStr}-${gregorianFilePart}`
+      : `سند-عمال-${gregorianFilePart}`
     : voucherNoStr
     ? `سند-${voucherNoStr}-${gregorianFilePart}`
     : `سند-${gregorianFilePart}`;

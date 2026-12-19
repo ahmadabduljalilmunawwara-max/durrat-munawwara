@@ -51,9 +51,11 @@ import {
 
 import {
   buildBusConflictMessage,
+  buildWorkerCrossConflictMessage,
   checkBusActiveAssignment,
   formatOfficeLabel,
 } from '../lib/busAssignments';
+import { formatWorkerVoucherNumber } from '../lib/workerVouchers';
 import {
   beginBusyActivity,
   IDLE_DRAFT_LATEST_KEY,
@@ -84,7 +86,8 @@ const computeHijriDDMMYYYY = (gregorianDateStr: string, offsetDays: number = 0):
   return formatHijriDDMMYYYYWithOffset(gregorianDateStr, offsetDays);
 };
 
-export function VoucherEntry() {
+export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = {}) {
+  const isWorkers = mode === 'workers';
   const { user: authUser } = useAuth();
 
   const getSessionUser = () => {
@@ -107,8 +110,12 @@ export function VoucherEntry() {
   const resolvedIssuerName = resolveNewVoucherIssuerName(activeUser);
   const isGeneralManager =
     activeUser?.role === 'general_manager' || activeUser?.role === 'admin';
-  const draftStorageKey = `dmtc_voucher_draft_${activeUser?.uid || 'guest'}`;
-  const idleSessionDraftKey = `${IDLE_DRAFT_STORAGE_PREFIX}${activeUser?.uid || 'guest'}`;
+  const draftStorageKey = isWorkers
+    ? `dmtc_worker_voucher_draft_${activeUser?.uid || 'guest'}`
+    : `dmtc_voucher_draft_${activeUser?.uid || 'guest'}`;
+  const idleSessionDraftKey = isWorkers
+    ? `${IDLE_DRAFT_STORAGE_PREFIX}workers_${activeUser?.uid || 'guest'}`
+    : `${IDLE_DRAFT_STORAGE_PREFIX}${activeUser?.uid || 'guest'}`;
 
   const [isOnline, setIsOnline] = useState<boolean>(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true
@@ -128,6 +135,8 @@ export function VoucherEntry() {
   const [approvalNumber, setApprovalNumber] = useState('');
   const [delegateNumber, setDelegateNumber] = useState('');
   const [organization, setOrganization] = useState('');
+  const [clientName, setClientName] = useState('');
+  const [contractNumber, setContractNumber] = useState('');
   const [ticketsCount, setTicketsCount] = useState('');
   const [pilgrimsCount, setPilgrimsCount] = useState('');
   const [directionFrom, setDirectionFrom] = useState('');
@@ -170,7 +179,7 @@ export function VoucherEntry() {
       let restoredFromSession = false;
 
       const sessionDraftByUid = sessionStorage.getItem(idleSessionDraftKey);
-      const sessionDraftLatest = sessionStorage.getItem(IDLE_DRAFT_LATEST_KEY);
+      const sessionDraftLatest = isWorkers ? null : sessionStorage.getItem(IDLE_DRAFT_LATEST_KEY);
       if (sessionDraftByUid) {
         rawDraft = sessionDraftByUid;
         restoredFromSession = true;
@@ -192,15 +201,20 @@ export function VoucherEntry() {
 
       if (rawDraft) {
         const draft = JSON.parse(rawDraft);
-        if (draft.approvalNumber) setApprovalNumber(draft.approvalNumber);
-        if (draft.delegateNumber) setDelegateNumber(draft.delegateNumber);
-        if (draft.organization) setOrganization(draft.organization);
-        if (draft.ticketsCount) setTicketsCount(draft.ticketsCount);
-        if (draft.pilgrimsCount) setPilgrimsCount(draft.pilgrimsCount);
+        if (isWorkers) {
+          if (draft.clientName) setClientName(draft.clientName);
+          if (draft.contractNumber) setContractNumber(draft.contractNumber);
+        } else {
+          if (draft.approvalNumber) setApprovalNumber(draft.approvalNumber);
+          if (draft.delegateNumber) setDelegateNumber(draft.delegateNumber);
+          if (draft.organization) setOrganization(draft.organization);
+          if (draft.ticketsCount) setTicketsCount(draft.ticketsCount);
+          if (draft.pilgrimsCount) setPilgrimsCount(draft.pilgrimsCount);
+          if (draft.hotelName) setHotelName(draft.hotelName);
+        }
         if (draft.directionFrom) setDirectionFrom(draft.directionFrom);
         if (draft.directionTo) setDirectionTo(draft.directionTo);
         if (draft.loadingLocation) setLoadingLocation(draft.loadingLocation);
-        if (draft.hotelName) setHotelName(draft.hotelName);
         if (draft.eventTime) setEventTime(draft.eventTime);
         if (draft.notes) setNotes(draft.notes);
         if (draft.receiverName) setReceiverName(draft.receiverName);
@@ -220,9 +234,41 @@ export function VoucherEntry() {
     } catch {
       // ignore corrupted draft
     }
-  }, [draftStorageKey, idleSessionDraftKey, activeUserUid]);
+  }, [draftStorageKey, idleSessionDraftKey, activeUserUid, isWorkers]);
 
   useEffect(() => {
+    if (isWorkers) {
+      const qWorkers = query(collection(db, 'workerVouchers'), orderBy('timestamp', 'desc'), limit(50));
+      getDocs(qWorkers)
+        .then((snap) => {
+          const names = new Set<string>();
+          const mobiles = new Set<string>();
+          const ids = new Set<string>();
+          const clients = new Set<string>();
+
+          snap.forEach((docSnap) => {
+            const d = docSnap.data();
+            if (d.receiverName) names.add(String(d.receiverName));
+            if (d.receiverMobile) mobiles.add(String(d.receiverMobile));
+            if (d.receiverId) ids.add(String(d.receiverId));
+            if (d.clientName) clients.add(String(d.clientName));
+          });
+
+          setOfficeToOrgMap({});
+          setHistory({
+            receiverNames: Array.from(names).slice(0, 10),
+            receiverMobiles: Array.from(mobiles).slice(0, 10),
+            receiverIds: Array.from(ids).slice(0, 10),
+            delegateNumbers: [],
+            organizations: Array.from(clients).slice(0, 10),
+          });
+        })
+        .catch(() => {
+          // ignore if workerVouchers collection is empty or restricted
+        });
+      return;
+    }
+
     const q = query(collection(db, 'vouchers'), orderBy('timestamp', 'desc'), limit(100));
     getDocs(q).then((snap) => {
       const names = new Set<string>();
@@ -256,7 +302,7 @@ export function VoucherEntry() {
         organizations: Array.from(orgs).slice(0, 10),
       });
     });
-  }, []);
+  }, [isWorkers]);
 
   // Automatically calculate Hijri date in DD/MM/YYYY (e.g. DD/MM/1448) from Gregorian date + configured offset
   const [hijriOffsetDays, setHijriOffsetDays] = useState<number>(DEFAULT_HIJRI_OFFSET_DAYS);
@@ -307,6 +353,8 @@ export function VoucherEntry() {
   const [busConflict, setBusConflict] = useState<{
     busNumber: string;
     voucherNumber: string | number;
+    displayNumber?: string;
+    kind?: 'hajj' | 'workers';
     officeLabel: string;
     busData: { busNumber: string; driverName: string; busType: string; driverPhone: string };
   } | null>(null);
@@ -320,6 +368,7 @@ export function VoucherEntry() {
     receiverMobile: boolean;
     receiverId: boolean;
     delegateNumber: boolean;
+    clientName: boolean;
     buses: boolean;
     driverPhone: boolean;
   }>({
@@ -327,6 +376,7 @@ export function VoucherEntry() {
     receiverMobile: false,
     receiverId: false,
     delegateNumber: false,
+    clientName: false,
     buses: false,
     driverPhone: false,
   });
@@ -348,15 +398,17 @@ export function VoucherEntry() {
   saveDraftToSessionRef.current = () => {
     try {
       const hasAnyData = Boolean(
-        approvalNumber.trim() ||
-          delegateNumber.trim() ||
-          organization.trim() ||
-          ticketsCount.trim() ||
-          pilgrimsCount.trim() ||
+        (isWorkers
+          ? clientName.trim() || contractNumber.trim()
+          : approvalNumber.trim() ||
+            delegateNumber.trim() ||
+            organization.trim() ||
+            ticketsCount.trim() ||
+            pilgrimsCount.trim() ||
+            hotelName.trim()) ||
           directionFrom.trim() ||
           directionTo.trim() ||
           loadingLocation.trim() ||
-          hotelName.trim() ||
           eventTime.trim() ||
           notes.trim() ||
           receiverName.trim() ||
@@ -367,32 +419,56 @@ export function VoucherEntry() {
 
       if (!hasAnyData) {
         sessionStorage.removeItem(idleSessionDraftKey);
-        sessionStorage.removeItem(IDLE_DRAFT_LATEST_KEY);
+        if (!isWorkers) {
+          sessionStorage.removeItem(IDLE_DRAFT_LATEST_KEY);
+        }
         return;
       }
 
-      const payload = JSON.stringify({
-        uid: activeUserUid,
-        approvalNumber,
-        delegateNumber,
-        organization,
-        ticketsCount,
-        pilgrimsCount,
-        directionFrom,
-        directionTo,
-        loadingLocation,
-        hotelName,
-        eventTime,
-        notes,
-        receiverName,
-        receiverMobile: normalizeSaudiMobile(receiverMobile, { finalize: true }),
-        receiverId: toEnglishDigits(receiverId).replace(/[^0-9]/g, ''),
-        customDate,
-        selectedBuses,
-        savedAt: new Date().toISOString(),
-      });
+      const payload = JSON.stringify(
+        isWorkers
+          ? {
+              uid: activeUserUid,
+              mode: 'workers',
+              clientName,
+              contractNumber,
+              directionFrom,
+              directionTo,
+              loadingLocation,
+              eventTime,
+              notes,
+              receiverName,
+              receiverMobile: normalizeSaudiMobile(receiverMobile, { finalize: true }),
+              receiverId: toEnglishDigits(receiverId).replace(/[^0-9]/g, ''),
+              customDate,
+              selectedBuses,
+              savedAt: new Date().toISOString(),
+            }
+          : {
+              uid: activeUserUid,
+              approvalNumber,
+              delegateNumber,
+              organization,
+              ticketsCount,
+              pilgrimsCount,
+              directionFrom,
+              directionTo,
+              loadingLocation,
+              hotelName,
+              eventTime,
+              notes,
+              receiverName,
+              receiverMobile: normalizeSaudiMobile(receiverMobile, { finalize: true }),
+              receiverId: toEnglishDigits(receiverId).replace(/[^0-9]/g, ''),
+              customDate,
+              selectedBuses,
+              savedAt: new Date().toISOString(),
+            }
+      );
       sessionStorage.setItem(idleSessionDraftKey, payload);
-      sessionStorage.setItem(IDLE_DRAFT_LATEST_KEY, payload);
+      if (!isWorkers) {
+        sessionStorage.setItem(IDLE_DRAFT_LATEST_KEY, payload);
+      }
     } catch {
       // ignore storage errors
     }
@@ -509,7 +585,8 @@ export function VoucherEntry() {
   const receiverIdValidation = validateReceiverId(receiverId);
   const receiverIdError = receiverIdValidation.error;
   const receiverIdWarning = receiverIdValidation.warning;
-  const delegateNumberError = !delegateNumber.trim() ? 'رقم المكتب مطلوب' : null;
+  const delegateNumberError = !isWorkers && !delegateNumber.trim() ? 'رقم المكتب مطلوب' : null;
+  const clientNameError = isWorkers && !clientName.trim() ? 'اسم العميل / الشركة مطلوب' : null;
   const busesCountError = selectedBuses.length < 1 ? 'يجب إضافة حافلة واحدة على الأقل' : null;
   const driverPhoneWarning = validateDriverPhoneWarning(driverPhone);
 
@@ -517,13 +594,18 @@ export function VoucherEntry() {
   if (receiverNameError) redErrors.push({ key: 'receiverName', message: receiverNameError });
   if (receiverMobileError) redErrors.push({ key: 'receiverMobile', message: receiverMobileError });
   if (receiverIdError) redErrors.push({ key: 'receiverId', message: receiverIdError });
-  if (delegateNumberError) redErrors.push({ key: 'delegateNumber', message: delegateNumberError });
+  if (isWorkers) {
+    if (clientNameError) redErrors.push({ key: 'clientName', message: clientNameError });
+  } else if (delegateNumberError) {
+    redErrors.push({ key: 'delegateNumber', message: delegateNumberError });
+  }
   if (busesCountError) redErrors.push({ key: 'buses', message: busesCountError });
 
   const showReceiverNameError = Boolean(receiverNameError && (touched.receiverName || submitAttempted));
   const showReceiverMobileError = Boolean(receiverMobileError && (touched.receiverMobile || submitAttempted));
   const showReceiverIdError = Boolean(receiverIdError && (touched.receiverId || submitAttempted));
   const showDelegateNumberError = Boolean(delegateNumberError && (touched.delegateNumber || submitAttempted));
+  const showClientNameError = Boolean(clientNameError && (touched.clientName || submitAttempted));
   const showBusesError = Boolean(busesCountError && (touched.buses || submitAttempted));
 
   const addBusToList = async () => {
@@ -562,6 +644,8 @@ export function VoucherEntry() {
         setBusConflict({
           busNumber: cleanBusNum,
           voucherNumber: conflict.voucherNumber,
+          displayNumber: conflict.displayNumber,
+          kind: conflict.kind,
           officeLabel: conflict.officeLabel,
           busData: {
             busNumber: cleanBusNum,
@@ -599,7 +683,7 @@ export function VoucherEntry() {
   };
 
   const handleConfirmBusOverride = () => {
-    if (!isGeneralManager || !busConflict) return;
+    if (!isGeneralManager || isWorkers || !busConflict || busConflict.kind === 'workers') return;
     const trimmedReason = overrideReasonInput.trim();
     if (trimmedReason.length < 5) {
       setOverrideReasonError('يجب كتابة سبب التجاوز (5 أحرف على الأقل)');
@@ -635,25 +719,42 @@ export function VoucherEntry() {
 
   const handleSaveDraft = () => {
     try {
-      const draftData = {
-        approvalNumber,
-        delegateNumber,
-        organization,
-        ticketsCount,
-        pilgrimsCount,
-        directionFrom,
-        directionTo,
-        loadingLocation,
-        hotelName,
-        eventTime,
-        notes,
-        receiverName,
-        receiverMobile: normalizeSaudiMobile(receiverMobile, { finalize: true }),
-        receiverId: toEnglishDigits(receiverId).replace(/[^0-9]/g, ''),
-        customDate,
-        selectedBuses,
-        savedAt: new Date().toISOString(),
-      };
+      const draftData = isWorkers
+        ? {
+            mode: 'workers',
+            clientName,
+            contractNumber,
+            directionFrom,
+            directionTo,
+            loadingLocation,
+            eventTime,
+            notes,
+            receiverName,
+            receiverMobile: normalizeSaudiMobile(receiverMobile, { finalize: true }),
+            receiverId: toEnglishDigits(receiverId).replace(/[^0-9]/g, ''),
+            customDate,
+            selectedBuses,
+            savedAt: new Date().toISOString(),
+          }
+        : {
+            approvalNumber,
+            delegateNumber,
+            organization,
+            ticketsCount,
+            pilgrimsCount,
+            directionFrom,
+            directionTo,
+            loadingLocation,
+            hotelName,
+            eventTime,
+            notes,
+            receiverName,
+            receiverMobile: normalizeSaudiMobile(receiverMobile, { finalize: true }),
+            receiverId: toEnglishDigits(receiverId).replace(/[^0-9]/g, ''),
+            customDate,
+            selectedBuses,
+            savedAt: new Date().toISOString(),
+          };
       localStorage.setItem(draftStorageKey, JSON.stringify(draftData));
       setStatus({ type: 'success', msg: 'تم حفظ المسودة محلياً بنجاح' });
     } catch {
@@ -684,7 +785,7 @@ export function VoucherEntry() {
       !receiverName.trim() ||
       Boolean(mobileErr) ||
       Boolean(idRes.error) ||
-      !delegateNumber.trim() ||
+      (isWorkers ? !clientName.trim() : !delegateNumber.trim()) ||
       selectedBuses.length < 1;
 
     if (hasErrorsNow) {
@@ -749,6 +850,192 @@ export function VoucherEntry() {
         .map((o) => `حافلة ${o.busNumber}: ${o.reason}`)
         .join(' | ')
         .slice(0, 500);
+
+      if (isWorkers) {
+        const cleanClientName = clientName.trim().slice(0, 200);
+        const cleanContractNumber = toEnglishDigits(contractNumber).trim().slice(0, 100);
+        const workerBuses = selectedBuses.map((b) => ({
+          busNumber: toEnglishDigits(b.busNumber).trim(),
+          driverName: b.driverName,
+          busType: b.busType || 'حافلة',
+          driverPhone: normalizeSaudiMobile(b.driverPhone || '', { finalize: true }),
+          notes: b.notes || '',
+        }));
+
+        const workerCounterRef = doc(db, 'counters', 'workerVouchers');
+        const workerBasePayload = {
+          type: 'workers' as const,
+          clientName: cleanClientName,
+          contractNumber: cleanContractNumber,
+          busesQuantity: workerBuses.length.toString(),
+          busNumber: workerBuses[0]?.busNumber || '',
+          driverName: workerBuses[0]?.driverName || '',
+          driverPhone: workerBuses[0]?.driverPhone || '',
+          busType: workerBuses[0]?.busType || 'غير محدد',
+          buses: workerBuses,
+          timestamp,
+          hijriDate: hijriDate || '',
+          customDate: customDate || dateKey,
+          dateKey: customDate || dateKey,
+          eventTime: toEnglishDigits(eventTime).trim(),
+          directionFrom: directionFrom || '',
+          directionTo: directionTo || '',
+          loadingLocation: loadingLocation || '',
+          notes: notes || '',
+          receiverName: receiverName.trim().slice(0, 120),
+          receiverMobile: normalizedMobile,
+          receiverId: cleanId,
+          deviceName: window.navigator.userAgent.substring(0, 50),
+          userId: activeUserUid,
+          userName: resolvedIssuerName,
+          issuedByName: resolvedIssuerName.slice(0, 40),
+          issuedByUid: activeUserUid.slice(0, 128),
+          status: 'active' as const,
+          archived: false,
+          cancelled: false,
+        };
+
+        const actualWorkerNumber = await runTransaction(db, async (transaction) => {
+          const counterSnap = await transaction.get(workerCounterRef);
+          const busAssignRefs = workerBuses.map((b) => doc(db, 'busAssignments', b.busNumber));
+          const busAssignSnaps = await Promise.all(busAssignRefs.map((ref) => transaction.get(ref)));
+
+          for (let i = 0; i < workerBuses.length; i++) {
+            const bus = workerBuses[i];
+            const assignSnap = busAssignSnaps[i];
+            if (assignSnap.exists()) {
+              const assignData = assignSnap.data();
+              if (assignData.status === 'active') {
+                const refNum =
+                  typeof assignData.displayNumber === 'string' && assignData.displayNumber.trim()
+                    ? assignData.displayNumber.trim()
+                    : assignData.kind === 'workers'
+                    ? formatWorkerVoucherNumber(assignData.voucherNumber)
+                    : String(assignData.voucherNumber ?? '—');
+                throw new Error(`CONFLICT:${buildWorkerCrossConflictMessage(bus.busNumber, refNum)}`);
+              }
+            }
+          }
+
+          const currentLast = counterSnap.exists() ? Number(counterSnap.data().last) || 0 : 0;
+          const nextVoucherNumber = currentLast + 1;
+          const displayNumber = formatWorkerVoucherNumber(nextVoucherNumber);
+          const newVoucherRef = doc(collection(db, 'workerVouchers'));
+
+          if (!counterSnap.exists()) {
+            transaction.set(workerCounterRef, { last: 1 });
+          } else {
+            transaction.set(workerCounterRef, { last: nextVoucherNumber }, { merge: true });
+          }
+
+          transaction.set(newVoucherRef, {
+            ...workerBasePayload,
+            voucherNumber: nextVoucherNumber,
+            displayNumber,
+          });
+
+          for (let i = 0; i < workerBuses.length; i++) {
+            transaction.set(busAssignRefs[i], {
+              voucherId: newVoucherRef.id,
+              voucherNumber: nextVoucherNumber,
+              displayNumber,
+              kind: 'workers',
+              officeNo: '',
+              officeName: 'نقل عمال',
+              createdAt: serverTimestamp(),
+              status: 'active',
+              releasedAt: null,
+              releaseReason: null,
+            });
+          }
+
+          return nextVoucherNumber;
+        });
+
+        const displayNumber = formatWorkerVoucherNumber(actualWorkerNumber);
+        const fullWorkerData = {
+          ...workerBasePayload,
+          mode: 'workers' as const,
+          type: 'workers' as const,
+          voucherNumber: actualWorkerNumber,
+          displayNumber,
+          logoUrl,
+          pdfMargins,
+          hijriOffsetDays,
+          printCopies,
+          printCopyLabels,
+          companyAddress,
+          companyWebsite,
+          companyPhone,
+        };
+
+        setIssuedDisplayNumber(actualWorkerNumber);
+        setLastIssuedVoucher(fullWorkerData);
+        setStatus({ type: 'success', msg: `تم إصدار سند نقل العمال رقم ${displayNumber} بنجاح` });
+
+        try {
+          localStorage.removeItem(draftStorageKey);
+          sessionStorage.removeItem(idleSessionDraftKey);
+        } catch {
+          // ignore storage errors
+        }
+
+        setBusNumber('');
+        setDriverName('');
+        setDriverPhone('');
+        setSelectedBuses([]);
+        setBusConflict(null);
+        setShowOverrideForm(false);
+        setOverrideReasonInput('');
+        setOverrideReasonError('');
+        setClientName('');
+        setContractNumber('');
+        setDirectionFrom('');
+        setDirectionTo('');
+        setLoadingLocation('');
+        setEventTime('');
+        setNotes('');
+        setReceiverName('');
+        setReceiverMobile('');
+        setReceiverId('');
+        setTouched({
+          receiverName: false,
+          receiverMobile: false,
+          receiverId: false,
+          delegateNumber: false,
+          clientName: false,
+          buses: false,
+          driverPhone: false,
+        });
+        setSubmitAttempted(false);
+
+        setIsPrinting(true);
+        try {
+          const printRes = await generateVoucherPDF(fullWorkerData, {
+            save: true,
+            print: true,
+            twoCopies: printTwoCopies,
+            targetWindow: preOpenedWindow,
+          });
+          if (printRes.status === 'popup_blocked') {
+            setPrintAlert({
+              type: 'popup_blocked',
+              msg: 'اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة',
+              blobUrl: printRes.blobUrl,
+            });
+          }
+        } catch (printErr) {
+          console.error('Print Error:', printErr);
+          closePreOpenedWindow();
+          setPrintAlert({
+            type: 'error',
+            msg: 'تم حفظ السند بنجاح، لكن تعذّر فتح نافذة الطباعة. يمكنك استخدام التصدير البديل لحفظ السند كملف PDF.',
+          });
+        } finally {
+          setIsPrinting(false);
+        }
+        return;
+      }
 
       const counterRef = doc(db, 'counters', 'vouchers');
       const initialCounterSnap = await getDoc(counterRef);
@@ -816,10 +1103,18 @@ export function VoucherEntry() {
             const assignData = assignSnap.data();
             const hasValidOverride =
               isGeneralManager &&
+              assignData.kind !== 'workers' &&
               typeof bus.overrideReason === 'string' &&
               bus.overrideReason.trim().length >= 5;
 
             if (assignData.status === 'active' && !hasValidOverride) {
+              if (assignData.kind === 'workers') {
+                const wNum =
+                  typeof assignData.displayNumber === 'string' && assignData.displayNumber.trim()
+                    ? assignData.displayNumber.trim()
+                    : formatWorkerVoucherNumber(assignData.voucherNumber);
+                throw new Error(`CONFLICT:${buildWorkerCrossConflictMessage(bus.busNumber, wNum)}`);
+              }
               const officeLabel = formatOfficeLabel(assignData.officeNo, assignData.officeName);
               throw new Error(
                 `CONFLICT:${buildBusConflictMessage(bus.busNumber, assignData.voucherNumber ?? '—', officeLabel)}`
@@ -913,6 +1208,7 @@ export function VoucherEntry() {
         receiverMobile: false,
         receiverId: false,
         delegateNumber: false,
+        clientName: false,
         buses: false,
         driverPhone: false,
       });
@@ -1013,15 +1309,17 @@ export function VoucherEntry() {
   };
 
   const isFormDirty =
-    approvalNumber !== '' ||
-    delegateNumber !== '' ||
-    organization !== '' ||
-    ticketsCount !== '' ||
-    pilgrimsCount !== '' ||
+    (isWorkers
+      ? clientName !== '' || contractNumber !== ''
+      : approvalNumber !== '' ||
+        delegateNumber !== '' ||
+        organization !== '' ||
+        ticketsCount !== '' ||
+        pilgrimsCount !== '' ||
+        hotelName !== '') ||
     directionFrom !== '' ||
     directionTo !== '' ||
     loadingLocation !== '' ||
-    hotelName !== '' ||
     eventTime !== '' ||
     notes !== '' ||
     busNumber !== '' ||
@@ -1037,6 +1335,8 @@ export function VoucherEntry() {
       setApprovalNumber('');
       setDelegateNumber('');
       setOrganization('');
+      setClientName('');
+      setContractNumber('');
       setTicketsCount('');
       setPilgrimsCount('');
       setDirectionFrom('');
@@ -1061,6 +1361,7 @@ export function VoucherEntry() {
         receiverMobile: false,
         receiverId: false,
         delegateNumber: false,
+        clientName: false,
         buses: false,
         driverPhone: false,
       });
@@ -1106,9 +1407,12 @@ export function VoucherEntry() {
     driverPhone,
     buses,
     isFormDirty,
+    isWorkers,
     approvalNumber,
     delegateNumber,
     organization,
+    clientName,
+    contractNumber,
     ticketsCount,
     pilgrimsCount,
     directionFrom,
@@ -1170,7 +1474,7 @@ export function VoucherEntry() {
             <div>
               <div className="flex items-center gap-[var(--space-3)]">
                 <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--text)]">
-                  إصدار سند جديد
+                  {isWorkers ? 'سند استلام - نقل عمال' : 'إصدار سند جديد'}
                 </h2>
                 {/* Mobile/Tablet (<1024px) "?" Shortcut Button */}
                 <button
@@ -1184,9 +1488,11 @@ export function VoucherEntry() {
                 </button>
               </div>
               <div className="flex items-center gap-[var(--space-3)] mt-[var(--space-2)]">
-                <span className="px-[var(--space-3)] py-[var(--space-1)] rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[var(--primary)] font-bold text-xs border border-blue-200/80 dark:border-blue-800 tabular-nums">
-                  موسم حج {activeSeason}هـ
-                </span>
+                {!isWorkers && (
+                  <span className="px-[var(--space-3)] py-[var(--space-1)] rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[var(--primary)] font-bold text-xs border border-blue-200/80 dark:border-blue-800 tabular-nums">
+                    موسم حج {activeSeason}هـ
+                  </span>
+                )}
                 <span className={`text-xs font-bold ${isOnline ? 'text-[var(--success)]' : 'text-[var(--danger)]'}`}>
                   {isOnline ? 'جاهز للترحيل' : 'غير متصل بالإنترنت'}
                 </span>
@@ -1200,16 +1506,27 @@ export function VoucherEntry() {
               {issuedDisplayNumber !== null ? 'رقم السند النهائي (تم الحفظ)' : 'رقم السند'}
             </span>
             {issuedDisplayNumber !== null ? (
-              <div className="flex items-center gap-[var(--space-2)]">
-                <span className="text-[var(--gold-text)] font-mono font-bold text-lg">#</span>
+              isWorkers ? (
                 <span
                   className="text-xl font-mono font-extrabold tabular-nums text-[var(--success)]"
                   lang="en"
                   dir="ltr"
+                  style={{ unicodeBidi: 'isolate' }}
                 >
-                  {issuedDisplayNumber}
+                  {formatWorkerVoucherNumber(issuedDisplayNumber)}
                 </span>
-              </div>
+              ) : (
+                <div className="flex items-center gap-[var(--space-2)]">
+                  <span className="text-[var(--gold-text)] font-mono font-bold text-lg">#</span>
+                  <span
+                    className="text-xl font-mono font-extrabold tabular-nums text-[var(--success)]"
+                    lang="en"
+                    dir="ltr"
+                  >
+                    {issuedDisplayNumber}
+                  </span>
+                </div>
+              )
             ) : (
               <span className="text-sm font-extrabold text-[var(--primary)]">
                 يُخصَّص عند الحفظ
@@ -1329,7 +1646,8 @@ export function VoucherEntry() {
             <div className="group relative">
               <label className="flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
                 <UserIcon size={14} className="text-[var(--primary)]" />
-                اسم المستلم (مندوب الميدان) <span className="text-red-500">*</span>
+                {isWorkers ? 'اسم المستلم (مندوب العميل)' : 'اسم المستلم (مندوب الميدان)'}{' '}
+                <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
@@ -1501,141 +1819,212 @@ export function VoucherEntry() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--space-5)]">
-              <div className="group relative">
-                <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
-                  رقم المكتب <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={delegateNumber}
-                  onFocus={() => setActiveSuggestionField('delegateNumber')}
-                  onBlur={() => {
-                    markFieldTouched('delegateNumber');
-                    setTimeout(() => setActiveSuggestionField(null), 200);
-                  }}
-                  onChange={(e) => handleDelegateNumberChange(e.target.value)}
-                  className={`${showDelegateNumberError ? errorInputClass : inputClass} tabular-nums`}
-                  placeholder="رقم المكتب..."
-                />
-                {showDelegateNumberError && (
-                  <p className="mt-1.5 text-xs font-bold text-red-600 dark:text-red-400 flex items-center gap-1">
-                    <AlertCircle size={13} className="shrink-0" />
-                    <span>{delegateNumberError}</span>
-                  </p>
-                )}
-                <AnimatePresence>
-                  {activeSuggestionField === 'delegateNumber' &&
-                    history.delegateNumbers.filter((d) => d.includes(delegateNumber)).length > 0 && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.95 }}
-                        className="absolute z-50 top-full left-0 right-0 mt-[var(--space-2)] bg-[var(--surface)] rounded-2xl shadow-xl border border-[var(--border)] overflow-hidden"
-                      >
-                        {history.delegateNumbers
-                          .filter((d) => d.includes(delegateNumber))
-                          .map((num, i) => (
-                            <button
-                              key={i}
-                              type="button"
-                              onClick={() => handleDelegateNumberChange(num)}
-                              className="w-full text-right px-[var(--space-4)] py-[var(--space-3)] text-sm font-semibold text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors border-b border-[var(--border)] last:border-0 tabular-nums flex items-center justify-between gap-[var(--space-2)]"
-                            >
-                              <span>{num}</span>
-                              {officeToOrgMap[num] && (
-                                <span className="text-[11px] text-[var(--text-muted)] truncate max-w-[140px]">
-                                  {officeToOrgMap[num]}
-                                </span>
-                              )}
-                            </button>
-                          ))}
-                      </motion.div>
+            {isWorkers ? (
+              <div className="space-y-[var(--space-5)]">
+                <div className="group relative">
+                  <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+                    اسم العميل / الشركة <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={clientName}
+                    onFocus={() => setActiveSuggestionField('clientName')}
+                    onBlur={() => {
+                      markFieldTouched('clientName');
+                      setTimeout(() => setActiveSuggestionField(null), 200);
+                    }}
+                    onChange={(e) => {
+                      setIssuedDisplayNumber(null);
+                      setClientName(e.target.value);
+                    }}
+                    className={showClientNameError ? errorInputClass : inputClass}
+                    placeholder="أدخل اسم العميل أو الشركة..."
+                  />
+                  {showClientNameError && (
+                    <p className="mt-1.5 text-xs font-bold text-red-600 dark:text-red-400 flex items-center gap-1">
+                      <AlertCircle size={13} className="shrink-0" />
+                      <span>{clientNameError}</span>
+                    </p>
+                  )}
+                  <AnimatePresence>
+                    {activeSuggestionField === 'clientName' &&
+                      history.organizations.filter((o) => o.includes(clientName)).length > 0 && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, scale: 0.95 }}
+                          className="absolute z-50 top-full left-0 right-0 mt-[var(--space-2)] bg-[var(--surface)] rounded-2xl shadow-xl border border-[var(--border)] overflow-hidden"
+                        >
+                          {history.organizations
+                            .filter((o) => o.includes(clientName))
+                            .map((org, i) => (
+                              <button
+                                key={i}
+                                type="button"
+                                onClick={() => setClientName(org)}
+                                className="w-full text-right px-[var(--space-4)] py-[var(--space-3)] text-sm font-semibold text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors border-b border-[var(--border)] last:border-0"
+                              >
+                                {org}
+                              </button>
+                            ))}
+                        </motion.div>
+                      )}
+                  </AnimatePresence>
+                </div>
+
+                <div>
+                  <label className="flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+                    <Layers size={13} className="text-[var(--primary)]" />
+                    بموجب عقد / اتفاقية رقم (اختياري)
+                  </label>
+                  <input
+                    type="text"
+                    value={contractNumber}
+                    onChange={(e) => setContractNumber(toEnglishDigits(e.target.value))}
+                    className={`${inputClass} tabular-nums`}
+                    placeholder="رقم العقد أو الاتفاقية..."
+                  />
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--space-5)]">
+                  <div className="group relative">
+                    <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+                      رقم المكتب <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={delegateNumber}
+                      onFocus={() => setActiveSuggestionField('delegateNumber')}
+                      onBlur={() => {
+                        markFieldTouched('delegateNumber');
+                        setTimeout(() => setActiveSuggestionField(null), 200);
+                      }}
+                      onChange={(e) => handleDelegateNumberChange(e.target.value)}
+                      className={`${showDelegateNumberError ? errorInputClass : inputClass} tabular-nums`}
+                      placeholder="رقم المكتب..."
+                    />
+                    {showDelegateNumberError && (
+                      <p className="mt-1.5 text-xs font-bold text-red-600 dark:text-red-400 flex items-center gap-1">
+                        <AlertCircle size={13} className="shrink-0" />
+                        <span>{delegateNumberError}</span>
+                      </p>
                     )}
-                </AnimatePresence>
-              </div>
+                    <AnimatePresence>
+                      {activeSuggestionField === 'delegateNumber' &&
+                        history.delegateNumbers.filter((d) => d.includes(delegateNumber)).length > 0 && (
+                          <motion.div
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95 }}
+                            className="absolute z-50 top-full left-0 right-0 mt-[var(--space-2)] bg-[var(--surface)] rounded-2xl shadow-xl border border-[var(--border)] overflow-hidden"
+                          >
+                            {history.delegateNumbers
+                              .filter((d) => d.includes(delegateNumber))
+                              .map((num, i) => (
+                                <button
+                                  key={i}
+                                  type="button"
+                                  onClick={() => handleDelegateNumberChange(num)}
+                                  className="w-full text-right px-[var(--space-4)] py-[var(--space-3)] text-sm font-semibold text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors border-b border-[var(--border)] last:border-0 tabular-nums flex items-center justify-between gap-[var(--space-2)]"
+                                >
+                                  <span>{num}</span>
+                                  {officeToOrgMap[num] && (
+                                    <span className="text-[11px] text-[var(--text-muted)] truncate max-w-[140px]">
+                                      {officeToOrgMap[num]}
+                                    </span>
+                                  )}
+                                </button>
+                              ))}
+                          </motion.div>
+                        )}
+                    </AnimatePresence>
+                  </div>
 
-              <div className="group relative">
-                <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
-                  التابع لمؤسسة
-                </label>
-                <input
-                  type="text"
-                  value={organization}
-                  onFocus={() => setActiveSuggestionField('organization')}
-                  onBlur={() => setTimeout(() => setActiveSuggestionField(null), 200)}
-                  onChange={(e) => setOrganization(e.target.value)}
-                  className={inputClass}
-                  placeholder="المؤسسة..."
-                />
-                <AnimatePresence>
-                  {activeSuggestionField === 'organization' &&
-                    history.organizations.filter((o) => o.includes(organization)).length > 0 && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.95 }}
-                        className="absolute z-50 top-full left-0 right-0 mt-[var(--space-2)] bg-[var(--surface)] rounded-2xl shadow-xl border border-[var(--border)] overflow-hidden"
-                      >
-                        {history.organizations
-                          .filter((o) => o.includes(organization))
-                          .map((org, i) => (
-                            <button
-                              key={i}
-                              type="button"
-                              onClick={() => setOrganization(org)}
-                              className="w-full text-right px-[var(--space-4)] py-[var(--space-3)] text-sm font-semibold text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors border-b border-[var(--border)] last:border-0"
-                            >
-                              {org}
-                            </button>
-                          ))}
-                      </motion.div>
-                    )}
-                </AnimatePresence>
-              </div>
-            </div>
+                  <div className="group relative">
+                    <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+                      التابع لمؤسسة
+                    </label>
+                    <input
+                      type="text"
+                      value={organization}
+                      onFocus={() => setActiveSuggestionField('organization')}
+                      onBlur={() => setTimeout(() => setActiveSuggestionField(null), 200)}
+                      onChange={(e) => setOrganization(e.target.value)}
+                      className={inputClass}
+                      placeholder="المؤسسة..."
+                    />
+                    <AnimatePresence>
+                      {activeSuggestionField === 'organization' &&
+                        history.organizations.filter((o) => o.includes(organization)).length > 0 && (
+                          <motion.div
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95 }}
+                            className="absolute z-50 top-full left-0 right-0 mt-[var(--space-2)] bg-[var(--surface)] rounded-2xl shadow-xl border border-[var(--border)] overflow-hidden"
+                          >
+                            {history.organizations
+                              .filter((o) => o.includes(organization))
+                              .map((org, i) => (
+                                <button
+                                  key={i}
+                                  type="button"
+                                  onClick={() => setOrganization(org)}
+                                  className="w-full text-right px-[var(--space-4)] py-[var(--space-3)] text-sm font-semibold text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors border-b border-[var(--border)] last:border-0"
+                                >
+                                  {org}
+                                </button>
+                              ))}
+                          </motion.div>
+                        )}
+                    </AnimatePresence>
+                  </div>
+                </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-[var(--space-5)]">
-              <div className="sm:col-span-1">
-                <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
-                  عدد التذاكر
-                </label>
-                <input
-                  type="text"
-                  value={ticketsCount}
-                  onChange={(e) => setTicketsCount(toEnglishDigits(e.target.value).replace(/[^0-9]/g, ''))}
-                  className={`${inputClass} tabular-nums`}
-                  placeholder="0"
-                />
-              </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-[var(--space-5)]">
+                  <div className="sm:col-span-1">
+                    <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+                      عدد التذاكر
+                    </label>
+                    <input
+                      type="text"
+                      value={ticketsCount}
+                      onChange={(e) => setTicketsCount(toEnglishDigits(e.target.value).replace(/[^0-9]/g, ''))}
+                      className={`${inputClass} tabular-nums`}
+                      placeholder="0"
+                    />
+                  </div>
 
-              <div className="sm:col-span-1">
-                <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
-                  عدد الحجاج
-                </label>
-                <input
-                  type="text"
-                  value={pilgrimsCount}
-                  onChange={(e) => setPilgrimsCount(toEnglishDigits(e.target.value).replace(/[^0-9]/g, ''))}
-                  className={`${inputClass} tabular-nums`}
-                  placeholder="0"
-                />
-              </div>
+                  <div className="sm:col-span-1">
+                    <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+                      عدد الحجاج
+                    </label>
+                    <input
+                      type="text"
+                      value={pilgrimsCount}
+                      onChange={(e) => setPilgrimsCount(toEnglishDigits(e.target.value).replace(/[^0-9]/g, ''))}
+                      className={`${inputClass} tabular-nums`}
+                      placeholder="0"
+                    />
+                  </div>
 
-              <div className="sm:col-span-1">
-                <label className="flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
-                  <Layers size={13} className="text-[var(--primary)]" />
-                  اعتماد رقم
-                </label>
-                <input
-                  type="text"
-                  value={approvalNumber}
-                  onChange={(e) => setApprovalNumber(toEnglishDigits(e.target.value))}
-                  className={`${inputClass} tabular-nums`}
-                  placeholder="رقم الاعتماد..."
-                />
-              </div>
-            </div>
+                  <div className="sm:col-span-1">
+                    <label className="flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+                      <Layers size={13} className="text-[var(--primary)]" />
+                      اعتماد رقم
+                    </label>
+                    <input
+                      type="text"
+                      value={approvalNumber}
+                      onChange={(e) => setApprovalNumber(toEnglishDigits(e.target.value))}
+                      className={`${inputClass} tabular-nums`}
+                      placeholder="رقم الاعتماد..."
+                    />
+                  </div>
+                </div>
+              </>
+            )}
           </section>
 
           {/* Section 2: الحافلات */}
@@ -1717,11 +2106,18 @@ export function VoucherEntry() {
                       <div className="flex items-center gap-1.5 text-red-700 dark:text-red-300 font-bold">
                         <AlertCircle size={15} className="shrink-0" />
                         <span>
-                          الحافلة {busConflict.busNumber} مسجّلة في السند {busConflict.voucherNumber} للمكتب{' '}
-                          {busConflict.officeLabel} ولم تُؤرشف بعد
+                          {isWorkers || busConflict.kind === 'workers'
+                            ? buildWorkerCrossConflictMessage(
+                                busConflict.busNumber,
+                                busConflict.displayNumber ||
+                                  (busConflict.kind === 'workers'
+                                    ? formatWorkerVoucherNumber(busConflict.voucherNumber)
+                                    : busConflict.voucherNumber)
+                              )
+                            : `الحافلة ${busConflict.busNumber} مسجّلة في السند ${busConflict.voucherNumber} للمكتب ${busConflict.officeLabel} ولم تُؤرشف بعد`}
                         </span>
                       </div>
-                      {isGeneralManager && !showOverrideForm && (
+                      {isGeneralManager && !isWorkers && busConflict.kind !== 'workers' && !showOverrideForm && (
                         <button
                           type="button"
                           onClick={() => setShowOverrideForm(true)}
@@ -1733,7 +2129,7 @@ export function VoucherEntry() {
                       )}
                     </div>
 
-                    {isGeneralManager && showOverrideForm && (
+                    {isGeneralManager && !isWorkers && busConflict.kind !== 'workers' && showOverrideForm && (
                       <div className="pt-2 border-t border-red-200 dark:border-red-800/70 space-y-2">
                         <label className="block text-[11px] font-bold text-red-700 dark:text-red-300">
                           سبب التجاوز (مطلوب 5 أحرف على الأقل — يُحفظ مع السند):
@@ -1968,34 +2364,36 @@ export function VoucherEntry() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-[var(--space-5)] lg:col-span-2">
+            <div className={`grid grid-cols-1 ${isWorkers ? 'sm:grid-cols-2' : 'sm:grid-cols-3'} gap-[var(--space-5)] lg:col-span-2`}>
               <div>
                 <label className="flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
                   <MapPin size={14} className="text-[var(--primary)]" />
-                  مكان التحميل
+                  {isWorkers ? 'موقع التسليم' : 'مكان التحميل'}
                 </label>
                 <input
                   type="text"
                   value={loadingLocation}
                   onChange={(e) => setLoadingLocation(e.target.value)}
                   className={inputClass}
-                  placeholder="أدخل مكان التحميل..."
+                  placeholder={isWorkers ? 'أدخل موقع التسليم...' : 'أدخل مكان التحميل...'}
                 />
               </div>
 
-              <div>
-                <label className="flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
-                  <Layers size={14} className="text-[var(--primary)]" />
-                  اسم الفندق
-                </label>
-                <input
-                  type="text"
-                  value={hotelName}
-                  onChange={(e) => setHotelName(e.target.value)}
-                  className={inputClass}
-                  placeholder="أدخل اسم الفندق..."
-                />
-              </div>
+              {!isWorkers && (
+                <div>
+                  <label className="flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+                    <Layers size={14} className="text-[var(--primary)]" />
+                    اسم الفندق
+                  </label>
+                  <input
+                    type="text"
+                    value={hotelName}
+                    onChange={(e) => setHotelName(e.target.value)}
+                    className={inputClass}
+                    placeholder="أدخل اسم الفندق..."
+                  />
+                </div>
+              )}
 
               <div>
                 <label className="flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
@@ -2174,11 +2572,33 @@ export function VoucherEntry() {
               type="button"
               onClick={handlePrintLastIssued}
               disabled={isPrinting || !lastIssuedVoucher}
-              title={!lastIssuedVoucher ? 'تتفعّل الطباعة بعد حفظ السند بنجاح' : `إعادة طباعة السند رقم ${lastIssuedVoucher.voucherNumber}`}
+              title={
+                !lastIssuedVoucher
+                  ? 'تتفعّل الطباعة بعد حفظ السند بنجاح'
+                  : `إعادة طباعة السند رقم ${
+                      isWorkers
+                        ? lastIssuedVoucher.displayNumber || formatWorkerVoucherNumber(lastIssuedVoucher.voucherNumber)
+                        : lastIssuedVoucher.voucherNumber
+                    }`
+              }
               className="inline-flex items-center gap-1.5 px-[var(--space-3)] py-[var(--space-1)] rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--primary)] text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
             >
               {isPrinting ? <Loader2 size={12} className="animate-spin" /> : <Printer size={12} />}
-              <span>{lastIssuedVoucher ? `طباعة السند #${lastIssuedVoucher.voucherNumber}` : 'طباعة السند'}</span>
+              <span>
+                {lastIssuedVoucher
+                  ? isWorkers
+                    ? (
+                        <>
+                          طباعة السند{' '}
+                          <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>
+                            {lastIssuedVoucher.displayNumber ||
+                              formatWorkerVoucherNumber(lastIssuedVoucher.voucherNumber)}
+                          </span>
+                        </>
+                      )
+                    : `طباعة السند #${lastIssuedVoucher.voucherNumber}`
+                  : 'طباعة السند'}
+              </span>
             </button>
             <button
               type="button"
@@ -2200,7 +2620,11 @@ export function VoucherEntry() {
               onChange={(e) => setPrintTwoCopies(e.target.checked)}
               className="w-4 h-4 rounded border-[var(--border)] accent-[var(--primary)] cursor-pointer"
             />
-            <span>تضمين نسختين في ملف PDF (نسخة المكتب + نسخة الشركة)</span>
+            <span>
+              {isWorkers
+                ? 'تضمين نسختين في ملف PDF (نسخة العميل + نسخة الشركة)'
+                : 'تضمين نسختين في ملف PDF (نسخة المكتب + نسخة الشركة)'}
+            </span>
           </label>
           {selectedBuses.length === 0 && !isSubmitting && (
             <p className="text-xs text-[var(--gold-text)] font-bold">

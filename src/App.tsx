@@ -40,6 +40,7 @@ import { VoucherSearch } from './components/VoucherSearch';
 import { BusesManagement } from './components/BusesManagement';
 import { UsersManagement } from './components/UsersManagement';
 import { AppSettings } from './components/AppSettings';
+import { WorkerVoucherLog } from './components/WorkerVoucherLog';
 import { LoginScreen } from './components/LoginScreen';
 import { AboutApp } from './components/AboutApp';
 import { CompanyLogo } from './components/CompanyLogo';
@@ -89,15 +90,27 @@ export interface AppUser {
   email?: string | null;
   photoURL?: string | null;
   role: UserRole;
+  canIssueWorkerVouchers?: boolean;
   username?: string;
   isCustom?: boolean;
   createdAt?: string;
 }
 
-type ActiveTab = 'entry' | 'dashboard' | 'search' | 'buses' | 'users' | 'settings' | 'about';
+type ActiveTab =
+  | 'entry'
+  | 'worker_entry'
+  | 'worker_log'
+  | 'dashboard'
+  | 'search'
+  | 'buses'
+  | 'users'
+  | 'settings'
+  | 'about';
 
 const PAGE_TITLES: Record<ActiveTab, string> = {
   entry: 'إصدار سند جديد',
+  worker_entry: 'سند استلام - نقل عمال',
+  worker_log: 'سجل سندات العمال',
   dashboard: 'لوحة التحكم',
   search: 'البحث والأرشيف',
   buses: 'إدارة الحافلات',
@@ -170,7 +183,24 @@ export default function App() {
     }
     return '';
   });
-  const [activeTab, setActiveTab] = useState<ActiveTab>(() => (initialVoucherSearch ? 'search' : 'entry'));
+  const [activeTab, setActiveTab] = useState<ActiveTab>(() => {
+    try {
+      if (typeof window !== 'undefined') {
+        const params = new URLSearchParams(window.location.search);
+        const tabParam = params.get('tab')?.trim();
+        const path = window.location.pathname.toLowerCase();
+        if (tabParam === 'worker_entry' || path.startsWith('/worker-vouchers/new')) {
+          return 'worker_entry';
+        }
+        if (tabParam === 'worker_log' || path.startsWith('/worker-vouchers')) {
+          return 'worker_log';
+        }
+      }
+    } catch {
+      // ignore URL parse error
+    }
+    return initialVoucherSearch ? 'search' : 'entry';
+  });
   const [unreadCount, setUnreadCount] = useState(0);
   const [pendingUsersCount, setPendingUsersCount] = useState(0);
   const [lastNotification, setLastNotification] = useState<{ msg: string; id: string } | null>(null);
@@ -331,6 +361,7 @@ export default function App() {
                       const data = profileSnap.data();
                       const nextReceiptName =
                         typeof data.receiptName === 'string' ? data.receiptName.trim() : '';
+                      const nextCanIssueWorkerVouchers = data.canIssueWorkerVouchers === true;
                       setUser((prevUser) => {
                         if (!prevUser) return null;
                         const updated: AppUser = {
@@ -338,6 +369,7 @@ export default function App() {
                           displayName: data.displayName || prevUser.displayName,
                           role: data.role || prevUser.role,
                           receiptName: nextReceiptName,
+                          canIssueWorkerVouchers: nextCanIssueWorkerVouchers,
                         };
                         try {
                           localStorage.setItem('dmtc_session', JSON.stringify(updated));
@@ -373,6 +405,7 @@ export default function App() {
           let role: UserRole = 'pending';
           let displayName = u.displayName || 'Google User';
           let receiptName = '';
+          let canIssueWorkerVouchers = false;
           let createdAt: string | undefined = u.metadata?.creationTime || undefined;
 
           if (snap.exists()) {
@@ -380,6 +413,7 @@ export default function App() {
             role = data.role || 'pending';
             displayName = data.displayName || displayName;
             receiptName = typeof data.receiptName === 'string' ? data.receiptName.trim() : '';
+            canIssueWorkerVouchers = data.canIssueWorkerVouchers === true;
             if (typeof data.createdAt === 'string') {
               createdAt = data.createdAt;
             } else if (data.createdAt && typeof data.createdAt.toDate === 'function') {
@@ -395,6 +429,7 @@ export default function App() {
               displayName: displayName,
               photoURL: u.photoURL,
               role: role,
+              canIssueWorkerVouchers: false,
               isGoogle: true,
               updatedAt: serverTimestamp(),
             });
@@ -407,6 +442,7 @@ export default function App() {
             email: u.email,
             photoURL: u.photoURL,
             role: role,
+            canIssueWorkerVouchers,
             isCustom: false,
             createdAt,
           };
@@ -419,6 +455,7 @@ export default function App() {
                 const data = profileSnap.data();
                 const nextReceiptName =
                   typeof data.receiptName === 'string' ? data.receiptName.trim() : '';
+                const nextCanIssueWorkerVouchers = data.canIssueWorkerVouchers === true;
                 setUser((prevUser) => {
                   if (!prevUser) return null;
                   return {
@@ -426,6 +463,7 @@ export default function App() {
                     displayName: data.displayName || prevUser.displayName,
                     role: data.role || prevUser.role,
                     receiptName: nextReceiptName,
+                    canIssueWorkerVouchers: nextCanIssueWorkerVouchers,
                   };
                 });
               }
@@ -896,7 +934,43 @@ export default function App() {
     });
   };
 
+  // Route guard for worker voucher pages (prevents direct URL access without explicit permission)
+  useEffect(() => {
+    if (loading || !user) return;
+    const isWorkerTab = activeTab === 'worker_entry' || activeTab === 'worker_log';
+    const hasAccess =
+      user.role !== 'pending' &&
+      user.role !== 'rejected' &&
+      user.canIssueWorkerVouchers === true;
+    if (isWorkerTab && !hasAccess) {
+      setActiveTab('entry');
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('tab');
+        if (url.pathname.toLowerCase().startsWith('/worker-vouchers')) {
+          url.pathname = '/';
+        }
+        window.history.replaceState({}, '', url.pathname + url.search);
+      } catch {
+        // ignore history error
+      }
+      setLastNotification({
+        msg: 'ليس لديك صلاحية الوصول إلى سندات نقل العمال',
+        id: `worker_guard_${Date.now()}`,
+      });
+      setTimeout(() => setLastNotification(null), 5000);
+    }
+  }, [activeTab, user, loading]);
+
   const handleSelectTab = (tab: ActiveTab) => {
+    const hasWorkerAccess =
+      Boolean(user) &&
+      user!.role !== 'pending' &&
+      user!.role !== 'rejected' &&
+      user!.canIssueWorkerVouchers === true;
+    if ((tab === 'worker_entry' || tab === 'worker_log') && !hasWorkerAccess) {
+      return;
+    }
     if (activeTab === 'settings' && tab !== 'settings' && hasUnsavedSettingsChanges) {
       setPendingTabTarget(tab);
       setMobileMenuOpen(false);
@@ -957,6 +1031,10 @@ export default function App() {
   const userRoleLabel = getRoleLabel(user.role);
   const canManageAdmin = user.role === 'general_manager';
   const canManageBuses = user.role === 'general_manager' || user.role === 'supervisor';
+  const canAccessWorkerVouchers =
+    user.role !== 'pending' &&
+    user.role !== 'rejected' &&
+    user.canIssueWorkerVouchers === true;
 
   const renderSidebarContent = (isCollapsed: boolean, isMobileDrawer: boolean) => (
     <div className="flex flex-col h-full">
@@ -1048,6 +1126,24 @@ export default function App() {
                 onClick={() => handleSelectTab('buses')}
                 icon={<BusFront size={19} />}
                 label="إدارة الحافلات"
+                collapsed={isCollapsed}
+              />
+            )}
+            {canAccessWorkerVouchers && (
+              <NavItem
+                active={activeTab === 'worker_entry'}
+                onClick={() => handleSelectTab('worker_entry')}
+                icon={<ClipboardList size={19} />}
+                label="سند استلام - نقل عمال"
+                collapsed={isCollapsed}
+              />
+            )}
+            {canAccessWorkerVouchers && (
+              <NavItem
+                active={activeTab === 'worker_log'}
+                onClick={() => handleSelectTab('worker_log')}
+                icon={<ClipboardList size={19} />}
+                label="سجل سندات العمال"
                 collapsed={isCollapsed}
               />
             )}
@@ -1421,7 +1517,9 @@ export default function App() {
                 {PAGE_TITLES[activeTab]}
               </h1>
 
-              {activeTab !== 'dashboard' && (
+              {activeTab !== 'dashboard' &&
+                activeTab !== 'worker_entry' &&
+                activeTab !== 'worker_log' && (
                 <span className="hidden sm:inline-flex items-center px-[var(--space-3)] py-[var(--space-1)] rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800 text-[var(--primary)] text-xs font-extrabold whitespace-nowrap tabular-nums">
                   موسم حج {activeSeason}هـ
                 </span>
@@ -1625,6 +1723,12 @@ export default function App() {
                   ) : (
                     <VoucherEntry />
                   ))}
+                {activeTab === 'worker_entry' && canAccessWorkerVouchers && (
+                  <VoucherEntry mode="workers" />
+                )}
+                {activeTab === 'worker_log' && canAccessWorkerVouchers && (
+                  <WorkerVoucherLog onNewWorkerVoucher={() => handleSelectTab('worker_entry')} />
+                )}
                 {activeTab === 'dashboard' && user.role !== 'pending' && user.role !== 'rejected' && (
                   <Dashboard
                     onNavigateToEntry={() => handleSelectTab('entry')}
