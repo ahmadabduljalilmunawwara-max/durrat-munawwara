@@ -4,7 +4,6 @@ import { doc, onSnapshot } from 'firebase/firestore';
 import {
   Loader2,
   AlertCircle,
-  Bus,
   Sun,
   Moon,
   X,
@@ -27,15 +26,15 @@ const THEME_STORAGE_KEY = 'dmtc_login_theme';
 // روابط صور اللوحتين الجانبيتين (سهلة الاستبدال بصورك الخاصة)
 // ============================================================================
 const RIGHT_PANEL_IMAGES = [
-  '/images/login/haram-1.jpg',
-  '/images/login/haram-2.jpg',
-  '/images/login/haram-3.jpg',
+  '/images/login/haram-1.webp',
+  '/images/login/haram-2.webp',
+  '/images/login/haram-3.webp',
 ];
 
 const LEFT_PANEL_IMAGES = [
-  '/images/login/buses-1.jpg',
-  '/images/login/buses-2.jpg',
-  '/images/login/buses-3.jpg',
+  '/images/login/buses-1.webp',
+  '/images/login/buses-2.webp',
+  '/images/login/buses-3.webp',
 ];
 
 interface LoginSidePanelProps {
@@ -48,35 +47,103 @@ interface LoginSidePanelProps {
 
 function LoginSidePanel({ images, caption, isDark, enabled, className = '' }: LoginSidePanelProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [shouldLoadRest, setShouldLoadRest] = useState(false);
+  const [loadedMap, setLoadedMap] = useState<Record<number, boolean>>({});
+  const [pendingIndex, setPendingIndex] = useState<number | null>(null);
 
+  const markLoaded = (idx: number) => {
+    setLoadedMap((prev) => (prev[idx] ? prev : { ...prev, [idx]: true }));
+  };
+
+  // Defer loading images 2..N until after first paint & first image loaded
   useEffect(() => {
     if (!enabled || images.length <= 1) return;
-    const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % images.length);
+    if (!loadedMap[0]) {
+      const fallback = window.setTimeout(() => setShouldLoadRest(true), 2500);
+      return () => window.clearTimeout(fallback);
+    }
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(() => setShouldLoadRest(true), { timeout: 1500 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+
+    const timer = window.setTimeout(() => setShouldLoadRest(true), 400);
+    return () => window.clearTimeout(timer);
+  }, [enabled, images.length, loadedMap]);
+
+  // If a transition was waiting for an image to finish loading, switch now
+  useEffect(() => {
+    if (pendingIndex !== null && loadedMap[pendingIndex]) {
+      setActiveIndex(pendingIndex);
+      setPendingIndex(null);
+    }
+  }, [pendingIndex, loadedMap]);
+
+  // Auto-advance only if the next image is completely loaded
+  useEffect(() => {
+    if (!enabled || images.length <= 1) return;
+    const timer = window.setInterval(() => {
+      const nextIdx = (activeIndex + 1) % images.length;
+      if (loadedMap[nextIdx]) {
+        setActiveIndex(nextIdx);
+      } else {
+        setShouldLoadRest(true);
+        setPendingIndex(nextIdx);
+      }
     }, 7000);
-    return () => clearInterval(timer);
-  }, [enabled, images.length]);
+    return () => window.clearInterval(timer);
+  }, [enabled, images.length, activeIndex, loadedMap]);
+
+  const handleSelectSlide = (idx: number) => {
+    if (idx === activeIndex) return;
+    if (loadedMap[idx]) {
+      setActiveIndex(idx);
+      setPendingIndex(null);
+    } else {
+      setShouldLoadRest(true);
+      setPendingIndex(idx);
+    }
+  };
 
   if (!enabled) return null;
 
   return (
     <aside
       aria-label={caption}
-      className={`w-full h-[80vh] max-h-[80vh] rounded-[24px] overflow-hidden relative shadow-xl border border-white/10 select-none bg-[#0f172a] ${className}`}
+      className={`w-full h-[80vh] max-h-[680px] min-[1600px]:h-[82vh] min-[1600px]:max-h-[820px] rounded-[24px] overflow-hidden relative shadow-xl border border-white/10 select-none bg-[#0f172a] ${className}`}
     >
-      {/* Crossfading Lazy-Loaded Photos */}
-      {images.map((src, idx) => (
-        <img
-          key={src}
-          src={src}
-          alt={caption}
-          loading="lazy"
-          decoding="async"
-          className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out ${
-            idx === activeIndex ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.02]'
-          } ${isDark ? 'brightness-75' : 'brightness-95'}`}
-        />
-      ))}
+      {/* Progressive Photos: load first image immediately, defer the rest */}
+      {images.map((src, idx) => {
+        const shouldMount =
+          idx === 0 || shouldLoadRest || pendingIndex === idx || Boolean(loadedMap[idx]);
+        if (!shouldMount) return null;
+        return (
+          <img
+            key={src}
+            ref={(el) => {
+              if (el && el.complete && el.naturalWidth > 0 && !loadedMap[idx]) {
+                markLoaded(idx);
+              }
+            }}
+            src={src}
+            alt={caption}
+            loading="eager"
+            decoding="async"
+            onLoad={() => markLoaded(idx)}
+            className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out ${
+              idx === activeIndex && (loadedMap[idx] || idx === 0)
+                ? 'opacity-100 scale-100'
+                : 'opacity-0 scale-[1.02]'
+            } ${isDark ? 'brightness-75' : 'brightness-95'}`}
+          />
+        );
+      })}
 
       {/* Navy 35% Semi-Transparent Overlay + Bottom Contrast Gradient */}
       <div
@@ -94,7 +161,7 @@ function LoginSidePanel({ images, caption, isDark, enabled, className = '' }: Lo
 
       {/* Bottom Caption & Slide Indicators */}
       <div className="absolute inset-x-0 bottom-0 p-[var(--space-6)] z-10 flex flex-col items-start gap-[var(--space-3)]">
-        <p className="font-display text-white text-xl xl:text-2xl font-black leading-snug drop-shadow-md">
+        <p className="font-display text-white text-xl xl:text-2xl font-black leading-snug drop-shadow-md [text-wrap:balance]">
           {caption}
         </p>
 
@@ -104,7 +171,7 @@ function LoginSidePanel({ images, caption, isDark, enabled, className = '' }: Lo
             <button
               key={idx}
               type="button"
-              onClick={() => setActiveIndex(idx)}
+              onClick={() => handleSelectSlide(idx)}
               aria-label={`الصورة ${idx + 1}`}
               aria-selected={idx === activeIndex}
               className={`h-1.5 rounded-full transition-all duration-500 cursor-pointer ${
@@ -284,16 +351,17 @@ export function LoginScreen({
 
   return (
     <div
-      className="min-h-screen relative flex items-center justify-center p-[var(--space-4)] sm:p-[var(--space-6)] overflow-x-hidden transition-colors duration-300 bg-[var(--bg)] text-[var(--text)]"
+      className="min-h-dvh relative flex flex-col p-[var(--space-4)] sm:p-[var(--space-6)] overflow-x-hidden transition-colors duration-300 bg-[var(--bg)] text-[var(--text)]"
       dir="rtl"
     >
-      {/* Subtle Islamic Geometric Pattern Overlay (4-6% opacity) */}
-      <div
-        aria-hidden="true"
-        className={`absolute inset-0 pointer-events-none select-none ${
-          isDark ? 'text-blue-200 opacity-[0.05]' : 'text-blue-950 opacity-[0.05]'
-        }`}
-      >
+      {/* Fixed Decorative Background Layer (prevents 128px overflow from ambient auras) */}
+      <div aria-hidden="true" className="fixed inset-0 overflow-hidden pointer-events-none select-none">
+        {/* Subtle Islamic Geometric Pattern Overlay (4-6% opacity) */}
+        <div
+          className={`absolute inset-0 ${
+            isDark ? 'text-blue-200 opacity-[0.05]' : 'text-blue-950 opacity-[0.05]'
+          }`}
+        >
         <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <pattern
@@ -358,12 +426,12 @@ export function LoginScreen({
           isDark ? 'bg-blue-600/20' : 'bg-blue-400/20'
         }`}
       />
-      <div
-        aria-hidden="true"
-        className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[32rem] h-[32rem] rounded-full blur-3xl pointer-events-none transition-colors duration-300 ${
-          isDark ? 'bg-blue-700/15' : 'bg-blue-200/20'
-        }`}
-      />
+        <div
+          className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[32rem] h-[32rem] rounded-full blur-3xl transition-colors duration-300 ${
+            isDark ? 'bg-blue-700/15' : 'bg-blue-200/20'
+          }`}
+        />
+      </div>
 
       {/* Dark Mode Toggle Button in Corner */}
       <button
@@ -377,15 +445,15 @@ export function LoginScreen({
       </button>
 
       {showAbout ? (
-        <div className="w-full max-w-4xl relative z-10 pt-[var(--space-4)]">
+        <div className="my-auto w-full max-w-4xl mx-auto relative z-10 pt-[var(--space-4)]">
           <AboutApp onBack={() => setShowAbout(false)} />
         </div>
       ) : (
-        <div className="w-full max-w-[480px] lg:max-w-none mx-auto relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,340px)_minmax(440px,480px)] xl:grid-cols-[minmax(0,340px)_minmax(440px,480px)_minmax(0,340px)] lg:gap-[var(--space-8)] items-center justify-center">
+        <div className="my-auto w-full max-w-[480px] lg:max-w-none mx-auto relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,340px)_minmax(440px,480px)] xl:grid-cols-[minmax(0,360px)_minmax(440px,480px)_minmax(0,360px)] min-[1600px]:grid-cols-[minmax(0,440px)_minmax(440px,480px)_minmax(0,440px)]! lg:gap-[var(--space-8)] min-[1600px]:gap-10! items-center justify-center">
           {/* Right Panel (RTL first column) - Haram / Masjid Nabawi (visible >= 1024px) */}
           <LoginSidePanel
             images={RIGHT_PANEL_IMAGES}
-            caption="خدمة ضيوف الرحمن شرف لنا"
+            caption={'خدمة ضيوف الرحمن شرف\u00A0لنا'}
             isDark={isDark}
             enabled={isDesktop}
             className="hidden lg:block"
@@ -396,7 +464,7 @@ export function LoginScreen({
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-[480px] mx-auto relative z-10 my-[var(--space-4)] lg:my-0"
+            className="w-full max-w-[480px] mx-auto relative z-10"
           >
             <div
               className={`w-full rounded-[2.25rem] shadow-2xl border overflow-hidden relative transition-colors duration-300 bg-[var(--surface)] border-[var(--border)] ${
@@ -419,32 +487,27 @@ export function LoginScreen({
                 </span>
               </div>
 
-              <div className="p-[var(--space-6)] lg:p-[var(--space-8)]">
-                {/* Header: White circular logo (112px) with soft shadow + Title (28px) with bus icon */}
-                <div className="text-center mb-[var(--space-6)]">
-                  <div className="mb-[var(--space-5)] flex justify-center">
-                    <div className="w-[132px] h-[132px] rounded-full bg-white shadow-[0_10px_30px_-8px_rgba(15,23,42,0.18)] flex items-center justify-center p-[var(--space-2)] overflow-hidden">
+              <div className="p-[var(--space-5)] sm:p-[var(--space-6)]">
+                {/* Header: White circular logo (112px) with soft shadow + Title (28px) */}
+                <div className="text-center mb-[var(--space-5)]">
+                  <div className="mb-[var(--space-4)] flex justify-center">
+                    <div className="w-[128px] h-[128px] rounded-full bg-white shadow-[0_10px_30px_-8px_rgba(15,23,42,0.18)] flex items-center justify-center p-[var(--space-2)] overflow-hidden">
                       {appLogo ? (
                         <img
                           src={appLogo}
                           alt="درة المنورة للنقل"
-                          className="w-[112px] h-[112px] object-contain select-none"
+                          className="w-[110px] h-[110px] object-contain select-none"
                         />
                       ) : (
-                        <CompanyLogo size="112px" />
+                        <CompanyLogo size="110px" />
                       )}
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-center gap-[var(--space-3)] mb-[var(--space-2)]">
+                  <div className="flex items-center justify-center mb-[var(--space-2)]">
                     <h1 className="text-[28px] leading-tight font-black tracking-tight text-[var(--text)]">
                       درة المنورة للنقل
                     </h1>
-                    <Bus
-                      size={24}
-                      className="text-[var(--gold)] shrink-0"
-                      aria-hidden="true"
-                    />
                   </div>
                   <p className="text-center text-[15px] font-bold tracking-wide text-[var(--primary)]">
                     نظام إدارة حركة الحافلات والعمليات
@@ -477,12 +540,10 @@ export function LoginScreen({
                   </div>
                 )}
 
-                {/* Guidance Copy */}
-                <div className="mb-[var(--space-6)] p-[var(--space-4)] rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border)] text-center space-y-[var(--space-2)]">
-                  <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200/70 dark:border-blue-800 text-[var(--primary)] mx-auto">
-                    <ShieldCheck size={20} />
-                  </div>
-                  <p className="text-[15px] font-bold leading-relaxed text-[var(--text)]">
+                {/* Compact One-Line Guidance Copy */}
+                <div className="mb-[var(--space-5)] px-[var(--space-3)] sm:px-[var(--space-4)] py-[var(--space-3)] rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] flex items-center justify-center gap-[var(--space-2)]">
+                  <ShieldCheck size={18} className="text-[var(--primary)] shrink-0" aria-hidden="true" />
+                  <p className="text-[13.5px] sm:text-[14.5px] font-bold leading-snug text-[var(--text)] text-center">
                     سجّل دخولك بحساب Google المعتمد لدى المدير العام
                   </p>
                 </div>
@@ -523,11 +584,11 @@ export function LoginScreen({
                 )}
 
                 {/* About Link */}
-                <div className="mt-[var(--space-6)] pt-[var(--space-4)] border-t border-[var(--border)] flex items-center justify-center text-[15px] font-bold">
+                <div className="mt-[var(--space-5)] pt-[var(--space-4)] border-t border-[var(--border)] flex items-center justify-center text-[16px] font-extrabold">
                   <button
                     type="button"
                     onClick={() => setShowAbout(true)}
-                    className="whitespace-nowrap transition-colors cursor-pointer py-[var(--space-1)] text-[var(--text-secondary)] hover:text-[var(--primary)]"
+                    className="whitespace-nowrap transition-colors cursor-pointer py-[var(--space-1)] text-slate-700 dark:text-slate-100 hover:text-[var(--primary)] dark:hover:text-[#60A5FA]"
                   >
                     حول تطبيق درة المنورة
                   </button>
@@ -535,12 +596,12 @@ export function LoginScreen({
 
                 <PWAInstallButton variant="login" />
 
-                {/* High-Contrast Footer Credits (13px) */}
-                <div className="mt-[var(--space-6)] pt-[var(--space-4)] border-t border-[var(--border)] flex justify-between items-center select-none">
-                  <span className="text-[13px] font-black uppercase tracking-widest text-[var(--primary)]">
+                {/* High-Contrast Footer Credits (14px) */}
+                <div className="mt-[var(--space-4)] pt-[var(--space-4)] border-t border-[var(--border)] flex justify-between items-center select-none">
+                  <span className="text-[14px] font-black uppercase text-[var(--primary)]">
                     DMTC TRANSPORT
                   </span>
-                  <span className="text-[13px] font-bold text-[var(--text-secondary)]">
+                  <span className="text-[14px] font-extrabold text-slate-700 dark:text-slate-100">
                     أحمد عبد الجليل
                   </span>
                 </div>
@@ -551,7 +612,7 @@ export function LoginScreen({
           {/* Left Panel (RTL third column) - Hajj & Umrah Buses (visible >= 1280px only) */}
           <LoginSidePanel
             images={LEFT_PANEL_IMAGES}
-            caption="أسطول جاهز لموسم حج 1448هـ"
+            caption={'أسطول جاهز لموسم حج\u00A01448هـ'}
             isDark={isDark}
             enabled={isXlDesktop}
             className="hidden xl:block"
