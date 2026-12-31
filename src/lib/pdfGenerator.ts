@@ -1334,7 +1334,9 @@ export async function generateStatementReportPDF(
   const logoCrossOrigin = isBase64OrRelative(logoUrl) ? '' : 'crossOrigin="anonymous"';
   const sloganCrossOrigin = isBase64OrRelative(sloganUrl) ? '' : 'crossOrigin="anonymous"';
 
-  const vouchers = config.vouchers || [];
+  const vouchers = (config.vouchers || []).filter(
+    (v) => v?.status !== 'cancelled' && v?.cancelled !== true
+  );
   
   // Calculate summary metrics
   let totalBusesCount = 0;

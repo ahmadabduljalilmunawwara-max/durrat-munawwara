@@ -6,7 +6,7 @@ import {
   Search, History, Bus, FileText, Calendar, Printer, Loader2, Trash2, X, 
   ChevronLeft, ChevronRight, Edit2, Save, ClipboardList, Download, 
   Layers, Filter, CalendarDays, CheckCircle2, Building2, UserCheck, Sparkles,
-  AlertCircle, ExternalLink, FileDown, Archive, RotateCcw, PlusCircle, AlertTriangle
+  AlertCircle, ExternalLink, FileDown, Archive, RotateCcw, PlusCircle, AlertTriangle, Ban
 } from 'lucide-react';
 import { generateVoucherPDF, exportVoucherLegacyPDF, generateBulkOfficePDF, generateStatementReportPDF } from '../lib/pdfGenerator';
 import { handleFirestoreError, OperationType } from '../lib/firebase';
@@ -64,6 +64,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
   const [customStartDate, setCustomStartDate] = useState<string>(format(new Date(), 'yyyy-MM-01'));
   const [customEndDate, setCustomEndDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
   const [selectedOrg, setSelectedOrg] = useState<string>('all');
+  const [showCancelled, setShowCancelled] = useState<boolean>(false);
   
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
@@ -254,25 +255,38 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
     return () => unsub();
   }, []);
 
-  // Distinct organizations list for filter
+  const isCancelledVoucher = (v: any): boolean =>
+    v?.status === 'cancelled' || v?.cancelled === true;
+
+  const nonCancelledVouchers = useMemo(
+    () => allVouchers.filter(v => !isCancelledVoucher(v)),
+    [allVouchers]
+  );
+
+  const cancelledCount = useMemo(
+    () => allVouchers.length - nonCancelledVouchers.length,
+    [allVouchers.length, nonCancelledVouchers.length]
+  );
+
+  // Distinct organizations list for filter (excluding cancelled vouchers)
   const organizationsList = useMemo(() => {
     const orgs = new Set<string>();
-    allVouchers.forEach(v => {
+    nonCancelledVouchers.forEach(v => {
       if (v.organization && String(v.organization).trim()) {
         orgs.add(String(v.organization).trim());
       }
     });
     return Array.from(orgs);
-  }, [allVouchers]);
+  }, [nonCancelledVouchers]);
 
-  // Season count helpers
+  // Season count helpers (excluding cancelled vouchers)
   const countSeason1448 = useMemo(() => {
-    return allVouchers.filter(v => v.hajjSeason === '1448').length;
-  }, [allVouchers]);
+    return nonCancelledVouchers.filter(v => v.hajjSeason === '1448').length;
+  }, [nonCancelledVouchers]);
 
   const countSeason1447 = useMemo(() => {
-    return allVouchers.filter(v => v.hajjSeason === '1447' || (!v.hajjSeason && v.archived === true) || !v.hajjSeason).length;
-  }, [allVouchers]);
+    return nonCancelledVouchers.filter(v => v.hajjSeason === '1447' || (!v.hajjSeason && v.archived === true) || !v.hajjSeason).length;
+  }, [nonCancelledVouchers]);
 
   // Filter logic
   const filteredVouchers = useMemo(() => {
@@ -281,6 +295,9 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
     const currentMonthStr = format(new Date(), 'yyyy-MM');
 
     return allVouchers.filter(v => {
+      // 0. Hide cancelled vouchers unless user toggles "إظهار الملغاة"
+      if (!showCancelled && isCancelledVoucher(v)) return false;
+
       // 1. Season Filter
       if (selectedSeason === '1448') {
         if (v.hajjSeason !== '1448') return false;
@@ -359,16 +376,21 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
 
       return true;
     });
-  }, [allVouchers, usersLookupMap, selectedSeason, selectedPeriod, customMonth, customStartDate, customEndDate, selectedOrg, searchTerm]);
+  }, [allVouchers, usersLookupMap, selectedSeason, selectedPeriod, customMonth, customStartDate, customEndDate, selectedOrg, searchTerm, showCancelled]);
 
-  // Aggregate Metrics for Filtered Data
+  const activeFilteredVouchers = useMemo(
+    () => filteredVouchers.filter(v => !isCancelledVoucher(v)),
+    [filteredVouchers]
+  );
+
+  // Aggregate Metrics for Filtered Data (always excluding cancelled vouchers)
   const metrics = useMemo(() => {
     let totalBuses = 0;
     let totalPilgrims = 0;
     let totalTickets = 0;
     const orgs = new Set<string>();
 
-    filteredVouchers.forEach(v => {
+    activeFilteredVouchers.forEach(v => {
       const bCount = Array.isArray(v.buses) && v.buses.length > 0
         ? v.buses.length
         : (Number(v.busesQuantity) || (v.busNumber ? 1 : 0));
@@ -379,13 +401,13 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
     });
 
     return {
-      vouchersCount: filteredVouchers.length,
+      vouchersCount: activeFilteredVouchers.length,
       totalBuses,
       totalPilgrims,
       totalTickets,
       organizationsCount: orgs.size
     };
-  }, [filteredVouchers]);
+  }, [activeFilteredVouchers]);
 
   // Paginated Slices
   const totalPages = Math.ceil(filteredVouchers.length / itemsPerPage) || 1;
@@ -397,7 +419,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
   // Reset page to 1 when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [selectedSeason, selectedPeriod, customMonth, customStartDate, customEndDate, selectedOrg, searchTerm]);
+  }, [selectedSeason, selectedPeriod, customMonth, customStartDate, customEndDate, selectedOrg, searchTerm, showCancelled]);
 
   // Allowed to delete / edit / archive check
   const isAllowedToDelete =
@@ -500,15 +522,15 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
     }
   };
 
-  // Printing Bulk Office Report (matches single voucher layout & pagination)
+  // Printing Bulk Office Report (matches single voucher layout & pagination; excludes cancelled vouchers)
   const printOfficeReport = async () => {
-    if (filteredVouchers.length === 0) return;
+    if (activeFilteredVouchers.length === 0) return;
 
     const allBuses: any[] = [];
     let totalTickets = 0;
     let totalPilgrims = 0;
 
-    filteredVouchers.forEach(v => {
+    activeFilteredVouchers.forEach(v => {
       totalTickets += Number(v.ticketsCount) || 0;
       totalPilgrims += Number(v.pilgrimsCount) || 0;
 
@@ -538,7 +560,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
       return;
     }
 
-    const template = filteredVouchers[0];
+    const template = activeFilteredVouchers[0];
     const targetWindow = window.open('', '_blank');
     const reportData = {
       ...template,
@@ -607,7 +629,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
         const monthName = monthNamesArabic[parseInt(month, 10) - 1] || month;
         periodTitle = `شهر ${monthName} ${year} م`;
         defaultTitle = `كشف السندات والعمليات التشغيلية - ${periodTitle}`;
-        targetVouchers = allVouchers.filter(v => {
+        targetVouchers = nonCancelledVouchers.filter(v => {
           const dKey = v.customDate || v.dateKey || (v.timestamp ? format(new Date(v.timestamp), 'yyyy-MM') : '');
           return dKey.startsWith(reportMonth);
         });
@@ -615,22 +637,22 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
         const seasonName = reportSeason === '1448' ? 'موسم حج 1448 هـ' : 'موسم حج 1447 هـ';
         periodTitle = seasonName;
         defaultTitle = `كشف السندات والعمليات التشغيلية - ${seasonName}`;
-        targetVouchers = allVouchers.filter(v => {
+        targetVouchers = nonCancelledVouchers.filter(v => {
           if (reportSeason === '1448') return v.hajjSeason === '1448';
           return v.hajjSeason === '1447' || (!v.hajjSeason && v.archived === true) || !v.hajjSeason;
         });
       } else if (reportType === 'custom') {
         periodTitle = `من ${reportStartDate} إلى ${reportEndDate}`;
         defaultTitle = `كشف السندات التشغيلية للفترة من ${reportStartDate} إلى ${reportEndDate}`;
-        targetVouchers = allVouchers.filter(v => {
+        targetVouchers = nonCancelledVouchers.filter(v => {
           const dKey = v.customDate || v.dateKey || (v.timestamp ? format(new Date(v.timestamp), 'yyyy-MM-dd') : '');
           return dKey >= reportStartDate && dKey <= reportEndDate;
         });
       } else {
-        // Filtered view
-        periodTitle = `السجلات المحددة في البحث (${filteredVouchers.length} سند)`;
+        // Filtered view (always excluding cancelled vouchers)
+        periodTitle = `السجلات المحددة في البحث (${activeFilteredVouchers.length} سند)`;
         defaultTitle = `كشف تقرير السندات والعمليات التشغيلية`;
-        targetVouchers = filteredVouchers;
+        targetVouchers = activeFilteredVouchers;
       }
 
       if (targetVouchers.length === 0) {
@@ -895,7 +917,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
               <Sparkles size={16} className="text-[var(--gold)]" />
             </button>
 
-            {filteredVouchers.length > 0 && (
+            {activeFilteredVouchers.length > 0 && (
               <button
                 onClick={printOfficeReport}
                 disabled={isPrinting === '__bulk_office__'}
@@ -976,9 +998,24 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
             <span className={`px-[var(--space-2)] py-[var(--space-1)] rounded-full text-[11px] font-black tabular-nums ${
               selectedSeason === 'all' ? 'bg-slate-700 text-white' : 'bg-[var(--surface)] text-[var(--text)] border border-[var(--border)]'
             }`}>
-              {allVouchers.length}
+              {nonCancelledVouchers.length}
             </span>
           </button>
+
+          <label className="mr-auto inline-flex items-center gap-[var(--space-2)] px-[var(--space-4)] py-[var(--space-2)] rounded-xl text-xs font-black border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:bg-red-50/40 dark:hover:bg-red-950/30 cursor-pointer select-none transition-colors">
+            <input
+              type="checkbox"
+              checked={showCancelled}
+              onChange={(e) => setShowCancelled(e.target.checked)}
+              className="w-4 h-4 rounded border-[var(--border)] accent-[var(--danger)] cursor-pointer"
+            />
+            <span>إظهار الملغاة</span>
+            {cancelledCount > 0 && (
+              <span className="px-[var(--space-2)] py-0.5 rounded-full text-[11px] font-black tabular-nums bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800">
+                {cancelledCount}
+              </span>
+            )}
+          </label>
         </div>
 
         {/* Search Bar & Instant Filters */}
@@ -1181,6 +1218,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                 ? v.buses.length
                 : (Number(v.busesQuantity) || (v.busNumber ? 1 : 0));
               const issuerName = resolveVoucherIssuerForUI(v, usersLookupMap);
+              const cancelled = isCancelledVoucher(v);
 
               return (
                 <div key={v.id} className="p-[var(--space-4)] lg:p-[var(--space-8)] flex flex-col lg:flex-row lg:items-center justify-between gap-[var(--space-6)] hover:bg-[var(--surface-subtle)]/70 transition-colors group">
@@ -1190,6 +1228,12 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                       <span className="text-base font-black text-[var(--primary)] bg-blue-50 dark:bg-blue-950/50 px-[var(--space-3)] py-[var(--space-1)] rounded-xl border border-blue-200/80 dark:border-blue-800/70 tabular-nums">
                         سند #{v.voucherNumber}
                       </span>
+
+                      {cancelled && (
+                        <span className="px-[var(--space-2)] py-[var(--space-1)] rounded-xl text-[11px] font-black bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-300/80 dark:border-red-800">
+                          ملغي
+                        </span>
+                      )}
 
                       {v.approvalNumber && (
                         <span className="flex items-center gap-[var(--space-1)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] border border-[var(--border)] px-[var(--space-3)] py-[var(--space-1)] rounded-xl text-xs font-bold tabular-nums">
@@ -1214,7 +1258,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                         </span>
                       )}
 
-                      {v.archived === true && (
+                      {!cancelled && v.archived === true && (
                         <span className="px-[var(--space-2)] py-[var(--space-1)] rounded-xl text-[11px] font-black bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300/70 dark:border-amber-800">
                           مؤرشف
                         </span>
@@ -1388,8 +1432,8 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                         <span>تصدير بديل</span>
                       </button>
 
-                      <div className="flex items-center gap-[var(--space-2)]">
-                        {isAllowedToDelete && (
+                      {!cancelled && isAllowedToDelete && (
+                        <div className="flex items-center gap-[var(--space-2)]">
                           <button
                             onClick={() => handleEditVoucher(v)}
                             className="p-[var(--space-3)] rounded-xl bg-blue-50 dark:bg-blue-950/40 text-[var(--primary)] hover:bg-blue-100 dark:hover:bg-blue-950/60 transition-all cursor-pointer"
@@ -1397,10 +1441,8 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                           >
                             <Edit2 size={16} />
                           </button>
-                        )}
 
-                        {isAllowedToDelete && (
-                          v.archived === true ? (
+                          {v.archived === true ? (
                             <button
                               onClick={() => handleUnarchiveVoucher(v)}
                               disabled={unarchivingId === v.id}
@@ -1421,19 +1463,17 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                             >
                               <Archive size={16} />
                             </button>
-                          )
-                        )}
+                          )}
 
-                        {isAllowedToDelete && (
                           <button
                             onClick={() => handleConfirmDelete(v)}
                             className="p-[var(--space-3)] rounded-xl bg-red-50 dark:bg-red-950/40 text-[var(--danger)] hover:bg-red-100 dark:hover:bg-red-950/60 transition-all cursor-pointer"
-                            title="حذف السند"
+                            title="إلغاء السند"
                           >
-                            <Trash2 size={16} />
+                            <Ban size={16} />
                           </button>
-                        )}
-                      </div>
+                        </div>
+                      )}
                     </div>
                     <p className="text-[10px] font-semibold text-[var(--text-muted)] max-w-[200px] text-left lg:text-center leading-relaxed">
                       اختر: الوجهة = حفظ كملف PDF، والهوامش = بلا، والرؤوس والتذييلات = معطّلة
@@ -1595,7 +1635,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                       <Filter className={reportType === 'filtered' ? 'text-[var(--primary)]' : 'text-[var(--text-muted)]'} size={20} />
                       <div>
                         <p className="font-black text-sm">السجلات المفلترة حالياً</p>
-                        <p className="text-[10px] text-[var(--text-muted)] font-bold mt-[var(--space-1)]">({filteredVouchers.length} سند معروض)</p>
+                        <p className="text-[10px] text-[var(--text-muted)] font-bold mt-[var(--space-1)]">({activeFilteredVouchers.length} سند معروض)</p>
                       </div>
                     </button>
                   </div>
@@ -2039,11 +2079,11 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
               dir="rtl"
             >
               <div className="w-16 h-16 bg-red-50 dark:bg-red-950/40 rounded-2xl flex items-center justify-center mx-auto mb-[var(--space-4)] border border-red-200 dark:border-red-800/70 text-[var(--danger)]">
-                <Trash2 size={28} />
+                <Ban size={28} />
               </div>
-              <h3 className="text-xl font-black text-[var(--text)] mb-[var(--space-2)]">تأكيد حذف السند</h3>
+              <h3 className="text-xl font-black text-[var(--text)] mb-[var(--space-2)]">تأكيد إلغاء السند</h3>
               <p className="text-[var(--text-secondary)] text-sm leading-relaxed mb-[var(--space-6)]">
-                هل أنت متأكد من حذف السند رقم <strong className="text-[var(--danger)]">#{voucherToDelete.voucherNumber}</strong>؟ سيتم إزالة السند نهائياً من قاعدة البيانات.
+                هل أنت متأكد من إلغاء السند رقم <strong className="text-[var(--danger)]">#{voucherToDelete.voucherNumber}</strong>؟ سيبقى السند محفوظاً في السجل بحالة «ملغي» ولا يُمسح، كما سيتم تحرير حافلاته لتصبح متاحة لسندات جديدة.
               </p>
               <div className="flex gap-[var(--space-3)]">
                 <button
@@ -2051,8 +2091,8 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                   disabled={isDeleting}
                   className="flex-1 bg-[#B91C1C] hover:bg-[#991B1B] text-white font-black py-[var(--space-3)] rounded-2xl transition-all flex items-center justify-center gap-[var(--space-2)] disabled:opacity-50 shadow-lg"
                 >
-                  {isDeleting ? <Loader2 size={18} className="animate-spin" /> : <Trash2 size={18} />}
-                  <span>نعم، حذف السند</span>
+                  {isDeleting ? <Loader2 size={18} className="animate-spin" /> : <Ban size={18} />}
+                  <span>نعم، إلغاء السند</span>
                 </button>
                 <button
                   onClick={() => setIsDeleteModalOpen(false)}

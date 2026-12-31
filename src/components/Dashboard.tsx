@@ -284,6 +284,7 @@ export function Dashboard({
         const list: any[] = [];
         snap.forEach((docSnap) => {
           const data = docSnap.data();
+          if (data.status === "cancelled" || data.cancelled === true) return;
           list.push({ id: docSnap.id, ...data });
         });
         // Sort by timestamp desc
