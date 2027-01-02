@@ -1058,14 +1058,14 @@ export function Dashboard({
     if (active && payload && payload.length) {
       return (
         <div className="bg-[var(--navy)] text-white p-[var(--space-3)] rounded-2xl shadow-2xl border border-slate-700/60">
-          <p className="text-xs font-bold text-slate-300 mb-[var(--space-1)] tabular-nums">
+          <p className="text-[13px] font-bold text-slate-300 mb-[var(--space-1)] tabular-nums">
             {payload[0].payload.fullDate}
           </p>
           <div className="flex items-center gap-[var(--space-2)]">
             <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
             <p className="text-sm font-black tabular-nums">
               {Number(payload[0].value || 0).toLocaleString("en-US")}{" "}
-              <span className="text-xs text-slate-300 font-normal">سند</span>
+              <span className="text-[13px] text-slate-300 font-normal">سند</span>
             </p>
           </div>
         </div>
@@ -1124,7 +1124,7 @@ export function Dashboard({
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] gap-[var(--space-4)]">
         <Loader2 size={40} className="text-[var(--primary)] animate-spin" />
-        <p className="text-[var(--text-muted)] font-bold text-xs animate-pulse">
+        <p className="text-[var(--text-muted)] font-bold text-[13px] animate-pulse">
           جاري تحميل البيانات...
         </p>
       </div>
@@ -1149,12 +1149,12 @@ export function Dashboard({
               <AlertTriangle size={18} />
             </div>
             <div>
-              <p className="text-xs font-black">
+              <p className="text-[13px] font-black">
                 {backupStatusInfo.daysAgo === null
                   ? "تنبيه: لم يتم أخذ نسخة احتياطية للنظام حتى الآن"
                   : `تنبيه: مضى ${backupStatusInfo.daysAgo} يوماً (أكثر من 7 أيام) على آخر نسخة احتياطية`}
               </p>
-              <p className="text-xs font-semibold text-amber-800/90 dark:text-amber-200/80 mt-0.5">
+              <p className="text-[13px] font-semibold text-amber-800/90 dark:text-amber-200/80 mt-0.5">
                 {lastBackupAt
                   ? `تاريخ آخر نسخة احتياطية: ${format(new Date(lastBackupAt), "yyyy-MM-dd HH:mm")}. يُنصح بتصدير نسخة احتياطية جديدة وحفظها في مكان آمن.`
                   : "يُنصح بالدخول إلى إعدادات التطبيق وتصدير نسخة احتياطية كاملة وحفظها في مكان آمن."}
@@ -1165,7 +1165,7 @@ export function Dashboard({
             <button
               type="button"
               onClick={onNavigateToSettings}
-              className="px-[var(--space-4)] py-[var(--space-2)] bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-black transition-colors cursor-pointer shrink-0 self-end sm:self-center"
+              className="px-[var(--space-4)] py-[var(--space-2)] bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-[13px] font-black transition-colors cursor-pointer shrink-0 self-end sm:self-center"
             >
               تصدير نسخة الآن
             </button>
@@ -1180,7 +1180,7 @@ export function Dashboard({
           <button
             type="button"
             onClick={() => setDashboardTab("analytics")}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-[var(--space-2)] px-[var(--space-5)] py-[var(--space-3)] rounded-lg font-black text-xs transition-all cursor-pointer ${
+            className={`flex-1 sm:flex-initial flex items-center justify-center gap-[var(--space-2)] px-[var(--space-5)] py-[var(--space-3)] rounded-lg font-black text-[13px] transition-all cursor-pointer ${
               dashboardTab === "analytics"
                 ? "bg-[var(--primary)] text-white shadow-sm"
                 : "text-[var(--text-secondary)] hover:text-[var(--text)]"
@@ -1192,7 +1192,7 @@ export function Dashboard({
           <button
             type="button"
             onClick={() => setDashboardTab("archiving")}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-[var(--space-2)] px-[var(--space-5)] py-[var(--space-3)] rounded-lg font-black text-xs transition-all cursor-pointer ${
+            className={`flex-1 sm:flex-initial flex items-center justify-center gap-[var(--space-2)] px-[var(--space-5)] py-[var(--space-3)] rounded-lg font-black text-[13px] transition-all cursor-pointer ${
               dashboardTab === "archiving"
                 ? "bg-[var(--primary)] text-white shadow-sm"
                 : "text-[var(--text-secondary)] hover:text-[var(--text)]"
@@ -1211,7 +1211,7 @@ export function Dashboard({
               aria-label="اختيار موسم الحج"
               value={selectedSeason}
               onChange={(e) => setSelectedSeason(e.target.value as "1448" | "1447")}
-              className="appearance-none bg-[var(--surface-subtle)] hover:bg-[var(--surface)] border border-[var(--border)] rounded-xl py-[var(--space-3)] pr-[var(--space-4)] pl-[var(--space-8)] text-xs font-black text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20 focus:border-[var(--primary)] cursor-pointer transition-colors"
+              className="appearance-none bg-[var(--surface-subtle)] hover:bg-[var(--surface)] border border-[var(--border)] rounded-xl py-[var(--space-3)] pr-[var(--space-4)] pl-[var(--space-8)] text-[13px] font-black text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20 focus:border-[var(--primary)] cursor-pointer transition-colors"
             >
               <option value="1448">موسم حج 1448 هـ</option>
               <option value="1447">موسم حج 1447 هـ</option>
@@ -1225,7 +1225,7 @@ export function Dashboard({
           {/* Cloud Live Status */}
           <div className="flex items-center gap-[var(--space-2)] px-[var(--space-4)] py-[var(--space-3)] bg-[var(--surface-subtle)] rounded-xl border border-[var(--border)]">
             <div className="w-2 h-2 bg-[var(--success)] rounded-full animate-pulse"></div>
-            <span className="text-xs font-bold text-[var(--text)]">
+            <span className="text-[13px] font-bold text-[var(--text)]">
               تحديث سحابي فوري
             </span>
           </div>
@@ -1236,7 +1236,7 @@ export function Dashboard({
               type="button"
               onClick={() => setIsExportMenuOpen((prev) => !prev)}
               disabled={isAnyExporting}
-              className="flex items-center gap-[var(--space-2)] px-[var(--space-4)] py-[var(--space-3)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[var(--text)] border border-[var(--border)] rounded-xl text-xs font-black shadow-xs transition-all cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-[var(--space-2)] px-[var(--space-4)] py-[var(--space-3)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[var(--text)] border border-[var(--border)] rounded-xl text-[13px] font-black shadow-xs transition-all cursor-pointer disabled:opacity-50"
             >
               {isAnyExporting ? (
                 <Loader2 size={16} className="animate-spin text-[var(--primary)]" />
@@ -1268,7 +1268,7 @@ export function Dashboard({
                       setIsExportMenuOpen(false);
                       handleExportExcel();
                     }}
-                    className="w-full flex items-center justify-between px-[var(--space-4)] py-[var(--space-3)] text-right text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer disabled:opacity-50"
+                    className="w-full flex items-center justify-between px-[var(--space-4)] py-[var(--space-3)] text-right text-[13px] font-bold text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <span>تقرير اليوم</span>
                     <Download size={14} className="text-[var(--primary)]" />
@@ -1280,7 +1280,7 @@ export function Dashboard({
                       setIsExportMenuOpen(false);
                       handleExportStatsExcel(true);
                     }}
-                    className="w-full flex items-center justify-between px-[var(--space-4)] py-[var(--space-3)] text-right text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer disabled:opacity-50"
+                    className="w-full flex items-center justify-between px-[var(--space-4)] py-[var(--space-3)] text-right text-[13px] font-bold text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <span>إحصائيات اليوم</span>
                     <Download size={14} className="text-[var(--primary)]" />
@@ -1292,7 +1292,7 @@ export function Dashboard({
                       setIsExportMenuOpen(false);
                       handleExportStatsExcel(false);
                     }}
-                    className="w-full flex items-center justify-between px-[var(--space-4)] py-[var(--space-3)] text-right text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer disabled:opacity-50"
+                    className="w-full flex items-center justify-between px-[var(--space-4)] py-[var(--space-3)] text-right text-[13px] font-bold text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <span>كافة الإحصائيات</span>
                     <Download size={14} className="text-[var(--primary)]" />
@@ -1304,7 +1304,7 @@ export function Dashboard({
                       setIsExportMenuOpen(false);
                       handleExportAllExcel();
                     }}
-                    className="w-full flex items-center justify-between px-[var(--space-4)] py-[var(--space-3)] text-right text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer disabled:opacity-50"
+                    className="w-full flex items-center justify-between px-[var(--space-4)] py-[var(--space-3)] text-right text-[13px] font-bold text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <span>الأرشيف الكامل</span>
                     <Download size={14} className="text-[var(--primary)]" />
@@ -1316,7 +1316,7 @@ export function Dashboard({
                       setIsExportMenuOpen(false);
                       handleExportApprovalBusesExcel();
                     }}
-                    className="w-full flex items-center justify-between px-[var(--space-4)] py-[var(--space-3)] text-right text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer disabled:opacity-50"
+                    className="w-full flex items-center justify-between px-[var(--space-4)] py-[var(--space-3)] text-right text-[13px] font-bold text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <span>حافلات الاعتمادات</span>
                     <Download size={14} className="text-[var(--primary)]" />
@@ -1339,7 +1339,7 @@ export function Dashboard({
             >
               <div className="absolute top-0 right-0 left-0 h-1 bg-[var(--primary)]"></div>
               <div className="flex items-center justify-between mb-[var(--space-4)]">
-                <span className="text-xs font-black text-[var(--text-secondary)]">
+                <span className="text-[13px] font-black text-[var(--text-secondary)]">
                   سندات اليوم
                 </span>
                 <div className="w-10 h-10 bg-blue-50 dark:bg-blue-500/15 rounded-xl flex items-center justify-center border border-blue-200/80 dark:border-blue-500/30">
@@ -1350,7 +1350,7 @@ export function Dashboard({
                 <div className="text-3xl sm:text-4xl font-black text-[var(--text)] leading-none tabular-nums">
                   {todayCount.toLocaleString("en-US")}
                 </div>
-                <p className="text-xs text-[var(--text-muted)] font-bold mt-[var(--space-2)]">
+                <p className="text-[13px] text-[var(--text-muted)] font-bold mt-[var(--space-2)]">
                   سند صادر اليوم
                 </p>
               </div>
@@ -1363,7 +1363,7 @@ export function Dashboard({
             >
               <div className="absolute top-0 right-0 left-0 h-1 bg-[var(--primary)]"></div>
               <div className="flex items-center justify-between mb-[var(--space-4)]">
-                <span className="text-xs font-black text-[var(--text-secondary)]">
+                <span className="text-[13px] font-black text-[var(--text-secondary)]">
                   حافلات سُلّمت اليوم
                 </span>
                 <div className="w-10 h-10 bg-blue-50 dark:bg-blue-500/15 rounded-xl flex items-center justify-center border border-blue-200/80 dark:border-blue-500/30">
@@ -1374,7 +1374,7 @@ export function Dashboard({
                 <div className="text-3xl sm:text-4xl font-black text-[var(--text)] leading-none tabular-nums">
                   {distributedBusesToday.length.toLocaleString("en-US")}
                 </div>
-                <p className="text-xs text-[var(--text-muted)] font-bold mt-[var(--space-2)]">
+                <p className="text-[13px] text-[var(--text-muted)] font-bold mt-[var(--space-2)]">
                   حافلة تم تسليمها اليوم
                 </p>
               </div>
@@ -1387,7 +1387,7 @@ export function Dashboard({
             >
               <div className="absolute top-0 right-0 left-0 h-1 bg-[var(--primary)]"></div>
               <div className="flex items-center justify-between mb-[var(--space-4)]">
-                <span className="text-xs font-black text-[var(--text-secondary)]">
+                <span className="text-[13px] font-black text-[var(--text-secondary)]">
                   إجمالي الحافلات المسجلة
                 </span>
                 <div className="w-10 h-10 bg-blue-50 dark:bg-blue-500/15 rounded-xl flex items-center justify-center border border-blue-200/80 dark:border-blue-500/30">
@@ -1398,7 +1398,7 @@ export function Dashboard({
                 <div className="text-3xl sm:text-4xl font-black text-[var(--text)] leading-none tabular-nums">
                   {totalBuses.toLocaleString("en-US")}
                 </div>
-                <p className="text-xs text-[var(--text-muted)] font-bold mt-[var(--space-2)]">
+                <p className="text-[13px] text-[var(--text-muted)] font-bold mt-[var(--space-2)]">
                   إجمالي الأسطول المسجل
                 </p>
               </div>
@@ -1411,7 +1411,7 @@ export function Dashboard({
             >
               <div className="absolute top-0 right-0 left-0 h-1 bg-[var(--primary)]"></div>
               <div className="flex items-center justify-between mb-[var(--space-4)]">
-                <span className="text-xs font-black text-[var(--text-secondary)]">
+                <span className="text-[13px] font-black text-[var(--text-secondary)]">
                   العقود بالفترة
                 </span>
                 <div className="w-10 h-10 bg-blue-50 dark:bg-blue-500/15 rounded-xl flex items-center justify-center border border-blue-200/80 dark:border-blue-500/30">
@@ -1422,7 +1422,7 @@ export function Dashboard({
                 <div className="text-3xl sm:text-4xl font-black text-[var(--text)] leading-none tabular-nums">
                   {distributedBusesOverall.length.toLocaleString("en-US")}
                 </div>
-                <p className="text-xs text-[var(--text-muted)] font-bold mt-[var(--space-2)]">
+                <p className="text-[13px] text-[var(--text-muted)] font-bold mt-[var(--space-2)]">
                   حافلة موزعة ضمن الفترة المحددة
                 </p>
               </div>
@@ -1444,7 +1444,7 @@ export function Dashboard({
                   <h2 className="text-lg font-black text-[var(--text)]">
                     الحافلات الموزعة في العقود
                   </h2>
-                  <p className="text-xs text-[var(--text-secondary)] font-bold mt-[var(--space-1)]">
+                  <p className="text-[13px] text-[var(--text-secondary)] font-bold mt-[var(--space-1)]">
                     متابعة الحافلات الموزعة اليوم أو خلال فترة زمنية محددة مع عرض التفاصيل
                   </p>
                 </div>
@@ -1453,27 +1453,29 @@ export function Dashboard({
               {/* Date Range Inputs (من / إلى) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--space-4)] w-full lg:w-auto">
                 <div className="flex flex-col gap-[var(--space-2)]">
-                  <label className="text-xs font-black text-[var(--text-secondary)] pr-[var(--space-1)]">
+                  <label className="text-[13px] font-black text-[var(--text-secondary)] pr-[var(--space-1)]">
                     من
                   </label>
                   <input
                     type="date"
+                    dir="ltr"
+                    lang="en-GB"
                     value={distributedBusesStartDate}
                     onChange={(e) => setDistributedBusesStartDate(e.target.value)}
                     className="w-full sm:w-44 text-[14px] font-bold text-[var(--text)] bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl py-[var(--space-3)] px-[var(--space-4)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20 focus:border-[var(--primary)] cursor-pointer tabular-nums"
-                    dir="rtl"
                   />
                 </div>
                 <div className="flex flex-col gap-[var(--space-2)]">
-                  <label className="text-xs font-black text-[var(--text-secondary)] pr-[var(--space-1)]">
+                  <label className="text-[13px] font-black text-[var(--text-secondary)] pr-[var(--space-1)]">
                     إلى
                   </label>
                   <input
                     type="date"
+                    dir="ltr"
+                    lang="en-GB"
                     value={distributedBusesEndDate}
                     onChange={(e) => setDistributedBusesEndDate(e.target.value)}
                     className="w-full sm:w-44 text-[14px] font-bold text-[var(--text)] bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl py-[var(--space-3)] px-[var(--space-4)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20 focus:border-[var(--primary)] cursor-pointer tabular-nums"
-                    dir="rtl"
                   />
                 </div>
               </div>
@@ -1490,14 +1492,14 @@ export function Dashboard({
                 className="flex items-center justify-between p-[var(--space-4)] lg:p-[var(--space-5)] rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border)] hover:border-[var(--primary)]/40 hover:bg-blue-50/40 dark:hover:bg-blue-500/10 transition-all text-right cursor-pointer"
               >
                 <div>
-                  <span className="block text-xs font-black text-[var(--text-secondary)] mb-[var(--space-1)]">
+                  <span className="block text-[13px] font-black text-[var(--text-secondary)] mb-[var(--space-1)]">
                     الموزعة اليوم
                   </span>
                   <span className="text-2xl font-black text-[var(--text)] tabular-nums">
                     {distributedBusesToday.length.toLocaleString("en-US")}
                   </span>
                 </div>
-                <span className="inline-flex items-center gap-[var(--space-1)] text-xs font-black text-[var(--primary)]">
+                <span className="inline-flex items-center gap-[var(--space-1)] text-[13px] font-black text-[var(--primary)]">
                   <span>عرض التفاصيل</span>
                   <ArrowLeft size={16} />
                 </span>
@@ -1513,14 +1515,14 @@ export function Dashboard({
                 className="flex items-center justify-between p-[var(--space-4)] lg:p-[var(--space-5)] rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border)] hover:border-[var(--primary)]/40 hover:bg-blue-50/40 dark:hover:bg-blue-500/10 transition-all text-right cursor-pointer"
               >
                 <div>
-                  <span className="block text-xs font-black text-[var(--text-secondary)] mb-[var(--space-1)]">
+                  <span className="block text-[13px] font-black text-[var(--text-secondary)] mb-[var(--space-1)]">
                     عقود بالفترة
                   </span>
                   <span className="text-2xl font-black text-[var(--text)] tabular-nums">
                     {distributedBusesOverall.length.toLocaleString("en-US")}
                   </span>
                 </div>
-                <span className="inline-flex items-center gap-[var(--space-1)] text-xs font-black text-[var(--primary)]">
+                <span className="inline-flex items-center gap-[var(--space-1)] text-[13px] font-black text-[var(--primary)]">
                   <span>عرض التفاصيل</span>
                   <ArrowLeft size={16} />
                 </span>
@@ -1545,7 +1547,7 @@ export function Dashboard({
                     <h2 className="text-base font-black text-[var(--text)]">
                       السندات اليومية خلال الموسم
                     </h2>
-                    <p className="text-xs text-[var(--text-muted)] font-bold mt-[var(--space-1)]">
+                    <p className="text-[13px] text-[var(--text-muted)] font-bold mt-[var(--space-1)]">
                       {selectedSeason === "1448"
                         ? "توزيع عدد السندات يومياً — موسم حج 1448 هـ"
                         : "توزيع عدد السندات يومياً — موسم حج 1447 هـ"}
@@ -1568,13 +1570,13 @@ export function Dashboard({
                       />
                       <XAxis
                         dataKey="date"
-                        tick={{ fontSize: 12, fill: "var(--text-secondary)", fontWeight: 700 }}
+                        tick={{ fontSize: 13, fill: "var(--text-secondary)", fontWeight: 700 }}
                         axisLine={{ stroke: "var(--border)" }}
                         tickLine={false}
                       />
                       <YAxis
                         allowDecimals={false}
-                        tick={{ fontSize: 12, fill: "var(--text-secondary)", fontWeight: 700 }}
+                        tick={{ fontSize: 13, fill: "var(--text-secondary)", fontWeight: 700 }}
                         axisLine={false}
                         tickLine={false}
                       />
@@ -1599,14 +1601,14 @@ export function Dashboard({
                   <p className="text-sm font-black text-[var(--text-secondary)]">
                     لا توجد عمليات مسجلة لعرض الرسم البياني
                   </p>
-                  <p className="text-xs text-[var(--text-muted)] font-bold mt-[var(--space-1)] mb-[var(--space-4)]">
+                  <p className="text-[13px] text-[var(--text-muted)] font-bold mt-[var(--space-1)] mb-[var(--space-4)]">
                     ابدأ بإصدار أول سند في هذا الموسم لعرض النشاط اليومي
                   </p>
                   {onNavigateToEntry && (
                     <button
                       type="button"
                       onClick={onNavigateToEntry}
-                      className="inline-flex items-center gap-[var(--space-2)] px-[var(--space-5)] py-[var(--space-3)] bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white text-xs font-black rounded-xl transition-all cursor-pointer shadow-sm"
+                      className="inline-flex items-center gap-[var(--space-2)] px-[var(--space-5)] py-[var(--space-3)] bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white text-[13px] font-black rounded-xl transition-all cursor-pointer shadow-sm"
                     >
                       <PlusCircle size={16} />
                       <span>إصدار سند جديد</span>
@@ -1631,7 +1633,7 @@ export function Dashboard({
                     <h2 className="text-base font-black text-[var(--text)]">
                       آخر العمليات
                     </h2>
-                    <p className="text-xs text-[var(--text-muted)] font-bold mt-[var(--space-1)]">
+                    <p className="text-[13px] text-[var(--text-muted)] font-bold mt-[var(--space-1)]">
                       أحدث 5 سندات صادرة في الموسم المحدد
                     </p>
                   </div>
@@ -1643,7 +1645,7 @@ export function Dashboard({
                     setDashboardTab("archiving");
                     setFilterMode("all");
                   }}
-                  className="inline-flex items-center gap-[var(--space-1)] text-xs font-black text-[var(--primary)] hover:underline cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-[var(--space-1)] text-[13px] font-black text-[var(--primary)] hover:underline cursor-pointer shrink-0"
                 >
                   <span>عرض الكل</span>
                   <ArrowLeft size={14} />
@@ -1670,18 +1672,18 @@ export function Dashboard({
                             <span className="font-mono font-black text-sm text-[var(--primary)] tabular-nums">
                               #{v.voucherNumber}
                             </span>
-                            <span className="inline-flex items-center gap-[var(--space-1)] text-xs font-bold text-[var(--text)] truncate">
+                            <span className="inline-flex items-center gap-[var(--space-1)] text-[13px] font-bold text-[var(--text)] truncate">
                               <Building2 size={14} className="text-[var(--text-muted)] shrink-0" />
                               <span className="truncate">{formatOfficeLabel(v)}</span>
                             </span>
                           </div>
-                          <div className="flex items-center flex-wrap gap-x-[var(--space-3)] gap-y-[var(--space-1)] text-xs text-[var(--text-secondary)] font-semibold">
+                          <div className="flex items-center flex-wrap gap-x-[var(--space-3)] gap-y-[var(--space-1)] text-[13px] text-[var(--text-secondary)] font-semibold">
                             <span className="inline-flex items-center gap-[var(--space-2)] min-w-0">
                               <Bus size={14} className="text-[var(--text-muted)] shrink-0" />
                               <span className="truncate tabular-nums">{formatBusesLabel(v)}</span>
                             </span>
                             {issuerName && (
-                              <span className="text-[11px] font-bold text-[var(--text-muted)] truncate">
+                              <span className="text-[13px] font-bold text-[var(--text-muted)] truncate">
                                 أصدره: <span className="text-[var(--text-secondary)]">{issuerName}</span>
                               </span>
                             )}
@@ -1689,7 +1691,7 @@ export function Dashboard({
                         </div>
 
                         <div className="flex items-center gap-[var(--space-2)] shrink-0">
-                          <span className="text-xs font-bold text-[var(--text-muted)] tabular-nums">
+                          <span className="text-[13px] font-bold text-[var(--text-muted)] tabular-nums">
                             {timeStr}
                           </span>
                         </div>
@@ -1705,14 +1707,14 @@ export function Dashboard({
                   <p className="text-sm font-black text-[var(--text-secondary)]">
                     لا توجد عمليات مسجلة حالياً
                   </p>
-                  <p className="text-xs text-[var(--text-muted)] font-bold mt-[var(--space-1)] mb-[var(--space-4)]">
+                  <p className="text-[13px] text-[var(--text-muted)] font-bold mt-[var(--space-1)] mb-[var(--space-4)]">
                     لم يتم إصدار أي سندات في هذا الموسم حتى الآن
                   </p>
                   {onNavigateToEntry && (
                     <button
                       type="button"
                       onClick={onNavigateToEntry}
-                      className="inline-flex items-center gap-[var(--space-2)] px-[var(--space-5)] py-[var(--space-3)] bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white text-xs font-black rounded-xl transition-all cursor-pointer shadow-sm"
+                      className="inline-flex items-center gap-[var(--space-2)] px-[var(--space-5)] py-[var(--space-3)] bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white text-[13px] font-black rounded-xl transition-all cursor-pointer shadow-sm"
                     >
                       <PlusCircle size={16} />
                       <span>إصدار سند جديد</span>
@@ -1741,13 +1743,13 @@ export function Dashboard({
                     <h2 className="text-lg font-black text-[var(--text)]">
                       سجل العمليات
                     </h2>
-                    <span className="px-[var(--space-3)] py-[var(--space-1)] rounded-full text-xs font-black bg-blue-100 dark:bg-blue-500/15 text-[var(--primary)] border border-blue-200 dark:border-blue-500/30">
+                    <span className="px-[var(--space-3)] py-[var(--space-1)] rounded-full text-[13px] font-black bg-blue-100 dark:bg-blue-500/15 text-[var(--primary)] border border-blue-200 dark:border-blue-500/30">
                       {selectedSeason === "1448"
                         ? "موسم حج 1448 هـ"
                         : "موسم حج 1447 هـ"}
                     </span>
                   </div>
-                  <p className="text-xs text-[var(--text-secondary)] font-bold mt-[var(--space-1)]">
+                  <p className="text-[13px] text-[var(--text-secondary)] font-bold mt-[var(--space-1)]">
                     {filterMode === "today"
                       ? "عرض السندات المسجلة اليوم فقط للموسم المحدد"
                       : `عرض كافة سندات ${selectedSeason === "1448" ? "موسم حج 1448 هـ" : "موسم حج 1447 هـ"}`}
@@ -1762,7 +1764,7 @@ export function Dashboard({
                     placeholder="بحث في السجل الحالي..."
                     value={tableSearchTerm}
                     onChange={(e) => setTableSearchTerm(e.target.value)}
-                    className="w-full pl-[var(--space-12)] pr-[var(--space-4)] py-[var(--space-3)] bg-[var(--surface)] border border-[var(--border)] rounded-xl text-xs font-bold text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] outline-none transition-all shadow-sm"
+                    className="w-full pl-[var(--space-12)] pr-[var(--space-4)] py-[var(--space-3)] bg-[var(--surface)] border border-[var(--border)] rounded-xl text-[13px] font-bold text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] outline-none transition-all shadow-sm"
                   />
                   <Activity
                     size={14}
@@ -1775,7 +1777,7 @@ export function Dashboard({
                   <button
                     type="button"
                     onClick={() => setFilterMode("all")}
-                    className={`px-[var(--space-4)] py-[var(--space-2)] rounded-lg text-xs font-black transition-all cursor-pointer ${
+                    className={`px-[var(--space-4)] py-[var(--space-2)] rounded-lg text-[13px] font-black transition-all cursor-pointer ${
                       filterMode === "all"
                         ? "bg-[var(--btn-primary)] text-white shadow-sm"
                         : "text-[var(--text-secondary)] hover:text-[var(--text)]"
@@ -1786,7 +1788,7 @@ export function Dashboard({
                   <button
                     type="button"
                     onClick={() => setFilterMode("today")}
-                    className={`px-[var(--space-4)] py-[var(--space-2)] rounded-lg text-xs font-black transition-all cursor-pointer ${
+                    className={`px-[var(--space-4)] py-[var(--space-2)] rounded-lg text-[13px] font-black transition-all cursor-pointer ${
                       filterMode === "today"
                         ? "bg-[var(--btn-primary)] text-white shadow-sm"
                         : "text-[var(--text-secondary)] hover:text-[var(--text)]"
@@ -1799,7 +1801,7 @@ export function Dashboard({
             </div>
 
             <div className="flex-1 overflow-x-auto overflow-y-auto max-h-[600px] relative">
-              <table className="w-full text-right text-xs">
+              <table className="w-full text-right text-[13px]">
                 <thead className="sticky top-0 z-20 bg-[var(--surface)] text-[var(--text-secondary)] text-[13px] font-black border-b border-[var(--border)]">
                   <tr>
                     <th className="px-[var(--space-4)] lg:px-[var(--space-8)] py-[var(--space-4)]">رقم السند</th>
@@ -1835,11 +1837,11 @@ export function Dashboard({
                                 #{v.voucherNumber}
                               </span>
                               <div className="flex items-center gap-[var(--space-1)] flex-wrap">
-                                <span className="inline-block px-[var(--space-2)] py-[var(--space-1)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] rounded text-xs font-bold border border-[var(--border)] tabular-nums">
+                                <span className="inline-block px-[var(--space-2)] py-[var(--space-1)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] rounded text-[13px] font-bold border border-[var(--border)] tabular-nums">
                                   {v.hajjSeason === "1448" ? "1448 هـ" : "1447 هـ"}
                                 </span>
                                 {v.archived && (
-                                  <span className="inline-block px-[var(--space-2)] py-[var(--space-1)] bg-amber-50 dark:bg-amber-500/15 text-[var(--warning)] border border-amber-200 dark:border-amber-500/30 rounded text-xs font-bold">
+                                  <span className="inline-block px-[var(--space-2)] py-[var(--space-1)] bg-amber-50 dark:bg-amber-500/15 text-[var(--warning)] border border-amber-200 dark:border-amber-500/30 rounded text-[13px] font-bold">
                                     مؤرشف
                                   </span>
                                 )}
@@ -1848,14 +1850,14 @@ export function Dashboard({
                           </td>
                           <td className="px-[var(--space-4)] lg:px-[var(--space-8)] py-[var(--space-5)]">
                             <div className="flex items-center gap-[var(--space-3)]">
-                              <div className="min-w-10 h-10 px-[var(--space-2)] rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] flex items-center justify-center font-black text-[var(--text)] text-xs tabular-nums">
+                              <div className="min-w-10 h-10 px-[var(--space-2)] rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] flex items-center justify-center font-black text-[var(--text)] text-[13px] tabular-nums">
                                 {v.busNumber || "---"}
                               </div>
                               <div className="flex flex-col">
-                                <span className="text-xs font-black text-[var(--text)]">
+                                <span className="text-[13px] font-black text-[var(--text)]">
                                   {v.busType || "حافلة نقل"}
                                 </span>
-                                <span className="text-xs text-[var(--text-muted)] font-bold">
+                                <span className="text-[13px] text-[var(--text-muted)] font-bold">
                                   {formatOfficeLabel(v)}
                                 </span>
                               </div>
@@ -1863,32 +1865,32 @@ export function Dashboard({
                           </td>
                           <td className="px-[var(--space-4)] lg:px-[var(--space-8)] py-[var(--space-5)]">
                             <div className="flex items-center gap-[var(--space-2)]">
-                              <div className="w-8 h-8 rounded-full bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--text-secondary)] font-black text-xs border border-[var(--border)]">
+                              <div className="w-8 h-8 rounded-full bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--text-secondary)] font-black text-[13px] border border-[var(--border)]">
                                 {v.driverName?.charAt(0) || "س"}
                               </div>
-                              <span className="font-bold text-xs text-[var(--text)] truncate max-w-[150px]">
+                              <span className="font-bold text-[13px] text-[var(--text)] truncate max-w-[150px]">
                                 {v.driverName || "غير محدد"}
                               </span>
                             </div>
                           </td>
                           <td className="px-[var(--space-4)] lg:px-[var(--space-8)] py-[var(--space-5)] text-center">
                             <div className="inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-1)] bg-[var(--surface-subtle)] rounded-lg border border-[var(--border)]">
-                              <span className="text-xs font-black text-[var(--text)] tabular-nums">
+                              <span className="text-[13px] font-black text-[var(--text)] tabular-nums">
                                 {v.approvalNumber || "---"}
                               </span>
                             </div>
                           </td>
                           <td className="px-[var(--space-4)] lg:px-[var(--space-8)] py-[var(--space-5)]">
-                            <span className="text-[var(--text)] font-bold text-xs">
+                            <span className="text-[var(--text)] font-bold text-[13px]">
                               {resolveVoucherIssuerForUI(v, usersLookupMap)}
                             </span>
                           </td>
                           <td className="px-[var(--space-4)] lg:px-[var(--space-8)] py-[var(--space-5)]">
                             <div className="flex flex-col items-center">
-                              <span className="font-black text-[var(--text)] text-xs tabular-nums">
+                              <span className="font-black text-[var(--text)] text-[13px] tabular-nums">
                                 {isValidTimestamp ? format(timestampDate, "HH:mm") : "--:--"}
                               </span>
-                              <span className="text-xs text-[var(--text-muted)] font-bold tabular-nums mt-[var(--space-1)]">
+                              <span className="text-[13px] text-[var(--text-muted)] font-bold tabular-nums mt-[var(--space-1)]">
                                 {isValidTimestamp
                                   ? format(timestampDate, "yyyy/MM/dd")
                                   : v.customDate || v.dateKey || "---"}
@@ -1969,7 +1971,7 @@ export function Dashboard({
                             ? "لا توجد نتائج مطابقة لبحثك"
                             : "لا توجد عمليات مسجلة حالياً"}
                         </p>
-                        <p className="text-[var(--text-muted)] text-xs font-bold mt-[var(--space-1)] mb-[var(--space-4)]">
+                        <p className="text-[var(--text-muted)] text-[13px] font-bold mt-[var(--space-1)] mb-[var(--space-4)]">
                           {tableSearchTerm
                             ? "جرّب البحث بكلمات مختلفة أو رقم سند آخر"
                             : "ابدأ بإصدار أول سند ليظهر هنا مباشرة"}
@@ -1978,7 +1980,7 @@ export function Dashboard({
                           <button
                             type="button"
                             onClick={onNavigateToEntry}
-                            className="inline-flex items-center gap-[var(--space-2)] px-[var(--space-5)] py-[var(--space-3)] bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white text-xs font-black rounded-xl transition-all cursor-pointer shadow-sm"
+                            className="inline-flex items-center gap-[var(--space-2)] px-[var(--space-5)] py-[var(--space-3)] bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white text-[13px] font-black rounded-xl transition-all cursor-pointer shadow-sm"
                           >
                             <PlusCircle size={16} />
                             <span>إصدار سند جديد</span>
@@ -2001,15 +2003,15 @@ export function Dashboard({
             >
               <div className="absolute top-0 right-0 left-0 h-1 bg-[var(--primary)]"></div>
               {/* Main Season 1447 Archive & 1448 Season Transition Card */}
-              <div className="bg-[var(--navy)] rounded-3xl p-[var(--space-4)] lg:p-[var(--space-8)] border border-slate-700 text-white shadow-lg relative overflow-hidden">
+              <div className="bg-[var(--navy)] dark:bg-slate-800/95 rounded-3xl p-[var(--space-4)] lg:p-[var(--space-8)] border border-slate-700 dark:border-slate-600/80 text-white shadow-lg relative overflow-hidden">
                 <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-[var(--space-6)] relative z-10">
                   <div className="space-y-[var(--space-3)] max-w-2xl">
                     <div className="flex items-center gap-[var(--space-2)] flex-wrap">
-                      <span className="px-[var(--space-3)] py-[var(--space-1)] rounded-full bg-white/10 text-slate-200 text-xs font-black border border-white/15 flex items-center gap-[var(--space-2)]">
+                      <span className="px-[var(--space-3)] py-[var(--space-1)] rounded-full bg-white/10 text-slate-200 text-[13px] font-black border border-white/15 flex items-center gap-[var(--space-2)]">
                         <Archive size={14} />
                         أرشفة المواسم الرسمية
                       </span>
-                      <span className="px-[var(--space-3)] py-[var(--space-1)] rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-black border border-emerald-400/30 flex items-center gap-[var(--space-2)]">
+                      <span className="px-[var(--space-3)] py-[var(--space-1)] rounded-full bg-emerald-500/20 text-emerald-300 text-[13px] font-black border border-emerald-400/30 flex items-center gap-[var(--space-2)]">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                         الموسم النشط الحالي: حج {activeAppSeason} هـ
                       </span>
@@ -2017,12 +2019,12 @@ export function Dashboard({
                     <h3 className="text-xl lg:text-2xl font-black text-white leading-snug">
                       أرشفة جميع السندات الحالية في تبويب موسم حج 1447 هـ وفتح موسم حج 1448 هـ
                     </h3>
-                    <p className="text-xs text-slate-200 leading-relaxed">
+                    <p className="text-[13px] text-slate-200 leading-relaxed">
                       سيقوم هذا الإجراء بنقل وأرشفة كافة السندات والعمليات المسجلة حالياً وتوثيقها تحت{" "}
                       <strong>"موسم حج 1447 هـ"</strong> كأرشيف محفوظ، وتحرير كافة الحافلات لتكون شاغرة وجاهزة فوراً، وضبط النظام بشكل كامل لاستقبال عمليات{" "}
                       <strong>"موسم حج 1448 هـ"</strong> الجديدة.
                     </p>
-                    <div className="flex items-center flex-wrap gap-[var(--space-4)] text-xs pt-[var(--space-1)] text-slate-200 font-bold tabular-nums">
+                    <div className="flex items-center flex-wrap gap-[var(--space-4)] text-[13px] pt-[var(--space-1)] text-slate-200 font-bold tabular-nums">
                       <span>سندات موسم 1447 هـ: <strong>{season1447Count.toLocaleString("en-US")}</strong></span>
                       <span>|</span>
                       <span>سندات موسم 1448 هـ: <strong>{season1448Count.toLocaleString("en-US")}</strong></span>
@@ -2053,7 +2055,7 @@ export function Dashboard({
                     <h2 className="text-lg font-black text-[var(--text)]">
                       أرشفة السندات حسب تاريخ محدد
                     </h2>
-                    <p className="text-xs text-[var(--text-muted)] font-bold mt-[var(--space-1)]">
+                    <p className="text-[13px] text-[var(--text-muted)] font-bold mt-[var(--space-1)]">
                       تفريغ الحافلات وتصفية السجلات النشطة حسب تاريخ يومي أو نطاق زمني
                     </p>
                   </div>
@@ -2061,11 +2063,11 @@ export function Dashboard({
               </div>
 
               <div className="bg-amber-50/60 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 p-[var(--space-4)] lg:p-[var(--space-6)] rounded-2xl text-[var(--text-secondary)] space-y-[var(--space-2)]">
-                <h4 className="text-xs font-black text-[var(--warning)] flex items-center gap-[var(--space-2)]">
+                <h4 className="text-[13px] font-black text-[var(--warning)] flex items-center gap-[var(--space-2)]">
                   <AlertTriangle size={14} className="text-[var(--warning)]" />
                   <span>مفهوم وآلية الأرشفة وإعادة إتاحة الحافلات:</span>
                 </h4>
-                <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
                   أرشفة السندات تقوم بتغيير حالة السند في النظام إلى{" "}
                   <strong className="text-[var(--text)] font-bold">"مؤرشف"</strong>. هذا الإجراء يقوم بـ{" "}
                   <strong className="text-[var(--primary)] font-bold">
@@ -2077,11 +2079,13 @@ export function Dashboard({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-[var(--space-6)] bg-[var(--surface-subtle)] p-[var(--space-4)] lg:p-[var(--space-6)] rounded-2xl border border-[var(--border)]">
                 <div>
-                  <label className="block text-xs font-black text-[var(--text-muted)] px-[var(--space-1)] mb-[var(--space-2)]">
+                  <label className="block text-[13px] font-black text-[var(--text-muted)] px-[var(--space-1)] mb-[var(--space-2)]">
                     تحديد تاريخ الأرشفة المستهدف
                   </label>
                   <input
                     type="date"
+                    dir="ltr"
+                    lang="en-GB"
                     value={archiveTargetDate}
                     onChange={(e) => setArchiveTargetDate(e.target.value)}
                     className="w-full px-[var(--space-4)] py-[var(--space-3)] bg-[var(--surface)] border border-[var(--border)] rounded-xl font-black text-[var(--text)] focus:ring-2 focus:ring-[var(--primary)] focus:border-[var(--primary)] transition-all text-sm outline-none shadow-sm tabular-nums"
@@ -2089,14 +2093,14 @@ export function Dashboard({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-black text-[var(--text-muted)] px-[var(--space-1)] mb-[var(--space-2)]">
+                  <label className="block text-[13px] font-black text-[var(--text-muted)] px-[var(--space-1)] mb-[var(--space-2)]">
                     نطاق الأرشفة والمطابقة
                   </label>
                   <div className="flex gap-[var(--space-4)]">
                     <button
                       type="button"
                       onClick={() => setArchiveMode("older")}
-                      className={`flex-1 py-[var(--space-3)] px-[var(--space-4)] rounded-xl border font-bold text-xs transition-all cursor-pointer ${
+                      className={`flex-1 py-[var(--space-3)] px-[var(--space-4)] rounded-xl border font-bold text-[13px] transition-all cursor-pointer ${
                         archiveMode === "older"
                           ? "bg-[var(--btn-primary)] text-white border-[var(--btn-primary)] shadow-sm"
                           : "bg-[var(--surface)] text-[var(--text-secondary)] border-[var(--border)] hover:bg-[var(--surface-subtle)]"
@@ -2107,7 +2111,7 @@ export function Dashboard({
                     <button
                       type="button"
                       onClick={() => setArchiveMode("exact")}
-                      className={`flex-1 py-[var(--space-3)] px-[var(--space-4)] rounded-xl border font-bold text-xs transition-all cursor-pointer ${
+                      className={`flex-1 py-[var(--space-3)] px-[var(--space-4)] rounded-xl border font-bold text-[13px] transition-all cursor-pointer ${
                         archiveMode === "exact"
                           ? "bg-[var(--btn-primary)] text-white border-[var(--btn-primary)] shadow-sm"
                           : "bg-[var(--surface)] text-[var(--text-secondary)] border-[var(--border)] hover:bg-[var(--surface-subtle)]"
@@ -2120,7 +2124,7 @@ export function Dashboard({
               </div>
 
               <div className="space-y-[var(--space-4)]">
-                <h3 className="text-xs font-black text-[var(--text)] px-[var(--space-1)]">
+                <h3 className="text-[13px] font-black text-[var(--text)] px-[var(--space-1)]">
                   السندات التي تطابق الاختيار والتاريخ (غير مؤرشفة حالياً):
                 </h3>
 
@@ -2128,13 +2132,13 @@ export function Dashboard({
                   <div className="space-y-[var(--space-4)]">
                     <div className="flex items-center gap-[var(--space-3)] p-[var(--space-4)] bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 rounded-2xl text-[var(--warning)]">
                       <AlertTriangle className="text-[var(--warning)] shrink-0" size={18} />
-                      <span className="text-xs font-black tabular-nums">
+                      <span className="text-[13px] font-black tabular-nums">
                         تم العثور على عدد {matchingVouchers.length.toLocaleString("en-US")} سند نشط وغير مؤرشف يطابق الفئات المختارة. هل ترغب في أرشفتها الآن لإعادة إتاحة حافلاتها؟
                       </span>
                     </div>
 
                     <div className="border border-[var(--border)] rounded-2xl overflow-hidden max-h-[300px] overflow-y-auto bg-[var(--surface)] shadow-inner">
-                      <table className="w-full text-right text-xs">
+                      <table className="w-full text-right text-[13px]">
                         <thead className="bg-[var(--surface-subtle)] text-[var(--text-secondary)] text-[13px] font-black sticky top-0 text-right border-b border-[var(--border)]">
                           <tr>
                             <th className="px-[var(--space-6)] py-[var(--space-4)] text-right">رقم السند</th>
@@ -2175,7 +2179,7 @@ export function Dashboard({
                         type="button"
                         onClick={() => setIsArchiveModalOpen(true)}
                         disabled={isArchivingInProgress}
-                        className="w-full md:w-auto bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white font-black text-xs px-[var(--space-8)] py-[var(--space-4)] rounded-2xl shadow-lg flex items-center justify-center gap-[var(--space-2)] transition-all disabled:opacity-50 cursor-pointer"
+                        className="w-full md:w-auto bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white font-black text-[13px] px-[var(--space-8)] py-[var(--space-4)] rounded-2xl shadow-lg flex items-center justify-center gap-[var(--space-2)] transition-all disabled:opacity-50 cursor-pointer"
                       >
                         {isArchivingInProgress ? (
                           <Loader2 size={18} className="animate-spin" />
@@ -2193,10 +2197,10 @@ export function Dashboard({
                     <div className="w-14 h-14 bg-emerald-50 dark:bg-emerald-500/15 rounded-2xl flex items-center justify-center border border-emerald-200 dark:border-emerald-500/30 mb-[var(--space-4)]">
                       <CheckCircle2 size={26} className="text-[var(--success)]" />
                     </div>
-                    <p className="text-[var(--text-secondary)] font-black text-xs">
+                    <p className="text-[var(--text-secondary)] font-black text-[13px]">
                       لا توجد سندات نشطة مطابقة للاختيار والتاريخ
                     </p>
-                    <p className="text-[var(--text-muted)] text-xs font-bold mt-[var(--space-1)]">
+                    <p className="text-[var(--text-muted)] text-[13px] font-bold mt-[var(--space-1)]">
                       كافة السندات في هذا النطاق مؤرشفة بالفعل أو لا توجد سندات مسجلة.
                     </p>
                   </div>
@@ -2210,7 +2214,7 @@ export function Dashboard({
                     <h3 className="text-sm font-black text-[var(--text)]">
                       حالة حجز الحافلات والترحيل (busAssignments)
                     </h3>
-                    <p className="text-xs text-[var(--text-muted)] font-bold mt-[var(--space-1)]">
+                    <p className="text-[13px] text-[var(--text-muted)] font-bold mt-[var(--space-1)]">
                       ترحيل آمن لمرة واحدة لا يكتب فوق السجلات الموجودة، ويعرض الحافلات المحجوزة والمحررة والتعارضات.
                     </p>
                   </div>
@@ -2218,7 +2222,7 @@ export function Dashboard({
                     type="button"
                     onClick={handleManualMigrationRun}
                     disabled={isRunningMigration}
-                    className="inline-flex items-center justify-center gap-[var(--space-2)] px-[var(--space-4)] py-[var(--space-2)] rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-black text-[var(--text)] cursor-pointer disabled:opacity-50 shrink-0"
+                    className="inline-flex items-center justify-center gap-[var(--space-2)] px-[var(--space-4)] py-[var(--space-2)] rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] hover:border-[var(--primary)] text-[13px] font-black text-[var(--text)] cursor-pointer disabled:opacity-50 shrink-0"
                   >
                     <RefreshCw size={14} className={isRunningMigration ? "animate-spin" : ""} />
                     <span>{isRunningMigration ? "جاري الفحص والترحيل..." : "فحص وتحديث التقرير"}</span>
@@ -2226,7 +2230,7 @@ export function Dashboard({
                 </div>
 
                 {migrationError && (
-                  <div className="p-[var(--space-3)] rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-300 dark:border-red-800 text-xs font-bold text-red-700 dark:text-red-300">
+                  <div className="p-[var(--space-3)] rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-300 dark:border-red-800 text-[13px] font-bold text-red-700 dark:text-red-300">
                     {migrationError}
                   </div>
                 )}
@@ -2235,19 +2239,19 @@ export function Dashboard({
                   <div className="space-y-[var(--space-4)]">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-[var(--space-4)]">
                       <div className="p-[var(--space-4)] rounded-2xl bg-red-50/70 dark:bg-red-950/30 border border-red-200 dark:border-red-800/70">
-                        <p className="text-xs font-bold text-[var(--text-secondary)]">الحافلات المحجوزة (active)</p>
+                        <p className="text-[13px] font-bold text-[var(--text-secondary)]">الحافلات المحجوزة (active)</p>
                         <p className="text-2xl font-black text-[var(--danger)] tabular-nums mt-[var(--space-1)]">
                           {Number(migrationReport.totalActiveCount || 0).toLocaleString("en-US")}
                         </p>
                       </div>
                       <div className="p-[var(--space-4)] rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70">
-                        <p className="text-xs font-bold text-[var(--text-secondary)]">الحافلات المحررة (released)</p>
+                        <p className="text-[13px] font-bold text-[var(--text-secondary)]">الحافلات المحررة (released)</p>
                         <p className="text-2xl font-black text-[var(--success)] tabular-nums mt-[var(--space-1)]">
                           {Number(migrationReport.totalReleasedCount || 0).toLocaleString("en-US")}
                         </p>
                       </div>
                       <div className="p-[var(--space-4)] rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70">
-                        <p className="text-xs font-bold text-[var(--text-secondary)]">تعارضات السندات غير المؤرشفة</p>
+                        <p className="text-[13px] font-bold text-[var(--text-secondary)]">تعارضات السندات غير المؤرشفة</p>
                         <p className="text-2xl font-black text-[var(--warning)] tabular-nums mt-[var(--space-1)]">
                           {(migrationReport.conflicts?.length || 0).toLocaleString("en-US")}
                         </p>
@@ -2256,15 +2260,15 @@ export function Dashboard({
 
                     {migrationReport.conflicts && migrationReport.conflicts.length > 0 ? (
                       <div className="border border-amber-300 dark:border-amber-700 rounded-2xl overflow-hidden bg-[var(--surface)]">
-                        <div className="px-[var(--space-4)] py-[var(--space-3)] bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-800 text-xs font-black text-[var(--warning)] flex items-center gap-[var(--space-2)]">
+                        <div className="px-[var(--space-4)] py-[var(--space-3)] bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-800 text-[13px] font-black text-[var(--warning)] flex items-center gap-[var(--space-2)]">
                           <AlertTriangle size={15} />
                           <span>قائمة التعارضات (حافلات وردت في أكثر من سند غير مؤرشف — حُجزت لأحدث سند):</span>
                         </div>
-                        <div className="max-h-64 overflow-y-auto divide-y divide-[var(--border)] text-xs">
+                        <div className="max-h-64 overflow-y-auto divide-y divide-[var(--border)] text-[13px]">
                           {migrationReport.conflicts.map((c) => (
                             <div key={c.busNumber} className="p-[var(--space-3)] flex flex-col gap-[var(--space-1)]">
                               <div className="flex flex-wrap items-center gap-[var(--space-2)] font-black text-[var(--text)]">
-                                <span className="px-2 py-0.5 rounded bg-[var(--navy)] text-white tabular-nums">
+                                <span className="px-2 py-0.5 rounded bg-[var(--navy)] dark:bg-slate-700 dark:ring-1 dark:ring-slate-500/60 text-white tabular-nums">
                                   حافلة {c.busNumber}
                                 </span>
                                 <span className="text-[var(--primary)]">
@@ -2282,7 +2286,7 @@ export function Dashboard({
                         </div>
                       </div>
                     ) : (
-                      <div className="p-[var(--space-3)] rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/60 text-xs font-bold text-[var(--success)]">
+                      <div className="p-[var(--space-3)] rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/60 text-[13px] font-bold text-[var(--success)]">
                         لا توجد أي تعارضات لحافلات مسجّلة في أكثر من سند غير مؤرشف.
                       </div>
                     )}
@@ -2311,14 +2315,14 @@ export function Dashboard({
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
               className="bg-[var(--surface)] rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl relative z-10 border border-[var(--border)]"
             >
-              <div className="bg-[var(--navy)] px-[var(--space-4)] lg:px-[var(--space-8)] py-[var(--space-6)] text-white flex justify-between items-center">
+              <div className="bg-[var(--navy)] dark:bg-slate-800 border-b border-slate-700/60 px-[var(--space-4)] lg:px-[var(--space-8)] py-[var(--space-6)] text-white flex justify-between items-center">
                 <div className="flex items-center gap-[var(--space-3)]">
                   <div className="w-10 h-10 bg-[var(--btn-primary)] rounded-xl flex items-center justify-center">
                     <Edit2 size={18} />
                   </div>
                   <div>
                     <h3 className="text-lg font-bold">تعديل بيانات السند</h3>
-                    <p className="text-xs text-slate-300 font-bold tabular-nums">
+                    <p className="text-[13px] text-slate-300 font-bold tabular-nums">
                       سند رقم #{editingVoucher.voucherNumber}
                     </p>
                   </div>
@@ -2335,7 +2339,7 @@ export function Dashboard({
               <form onSubmit={handleUpdateVoucher} className="p-[var(--space-4)] lg:p-[var(--space-8)] space-y-[var(--space-5)]">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--space-5)]">
                   <div>
-                    <label className="block text-xs font-black text-[var(--text-muted)] px-[var(--space-1)] mb-[var(--space-2)]">
+                    <label className="block text-[13px] font-black text-[var(--text-muted)] px-[var(--space-1)] mb-[var(--space-2)]">
                       رقم الحافلة
                     </label>
                     <input
@@ -2352,7 +2356,7 @@ export function Dashboard({
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-black text-[var(--text-muted)] px-[var(--space-1)] mb-[var(--space-2)]">
+                    <label className="block text-[13px] font-black text-[var(--text-muted)] px-[var(--space-1)] mb-[var(--space-2)]">
                       كود الاعتماد
                     </label>
                     <input
@@ -2371,7 +2375,7 @@ export function Dashboard({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-black text-[var(--text-muted)] px-[var(--space-1)] mb-[var(--space-2)]">
+                  <label className="block text-[13px] font-black text-[var(--text-muted)] px-[var(--space-1)] mb-[var(--space-2)]">
                     اسم السائق
                   </label>
                   <input
@@ -2389,7 +2393,7 @@ export function Dashboard({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-black text-[var(--text-muted)] px-[var(--space-1)] mb-[var(--space-2)]">
+                  <label className="block text-[13px] font-black text-[var(--text-muted)] px-[var(--space-1)] mb-[var(--space-2)]">
                     نوع الحافلة
                   </label>
                   <select
@@ -2409,7 +2413,7 @@ export function Dashboard({
                 </div>
 
                 {editModalError && (
-                  <div className="p-[var(--space-3)] rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-300 dark:border-red-800 text-xs font-bold text-red-700 dark:text-red-300">
+                  <div className="p-[var(--space-3)] rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-300 dark:border-red-800 text-[13px] font-bold text-red-700 dark:text-red-300">
                     {editModalError}
                   </div>
                 )}
@@ -2418,7 +2422,7 @@ export function Dashboard({
                   <button
                     type="submit"
                     disabled={isSaving}
-                    className="flex-1 bg-[var(--btn-primary)] text-white font-black py-[var(--space-4)] rounded-2xl shadow-lg hover:bg-[var(--btn-primary-hover)] transition-all flex items-center justify-center gap-[var(--space-2)] disabled:opacity-50 text-xs cursor-pointer"
+                    className="flex-1 bg-[var(--btn-primary)] text-white font-black py-[var(--space-4)] rounded-2xl shadow-lg hover:bg-[var(--btn-primary-hover)] transition-all flex items-center justify-center gap-[var(--space-2)] disabled:opacity-50 text-[13px] cursor-pointer"
                   >
                     {isSaving ? (
                       <Loader2 size={20} className="animate-spin" />
@@ -2430,7 +2434,7 @@ export function Dashboard({
                   <button
                     type="button"
                     onClick={() => setIsEditModalOpen(false)}
-                    className="px-[var(--space-6)] py-[var(--space-4)] border border-[var(--border)] text-[var(--text-secondary)] font-bold rounded-2xl hover:bg-[var(--surface-subtle)] transition-all text-xs cursor-pointer"
+                    className="px-[var(--space-6)] py-[var(--space-4)] border border-[var(--border)] text-[var(--text-secondary)] font-bold rounded-2xl hover:bg-[var(--surface-subtle)] transition-all text-[13px] cursor-pointer"
                   >
                     إلغاء
                   </button>
@@ -2478,7 +2482,7 @@ export function Dashboard({
                   type="button"
                   onClick={handleDeleteVoucher}
                   disabled={isDeleting}
-                  className="flex-1 bg-[var(--danger)] text-white font-black py-[var(--space-4)] rounded-2xl shadow-lg hover:bg-red-800 transition-all flex items-center justify-center gap-[var(--space-2)] disabled:opacity-50 text-xs cursor-pointer"
+                  className="flex-1 bg-[var(--danger)] text-white font-black py-[var(--space-4)] rounded-2xl shadow-lg hover:bg-red-800 transition-all flex items-center justify-center gap-[var(--space-2)] disabled:opacity-50 text-[13px] cursor-pointer"
                 >
                   {isDeleting ? (
                     <Loader2 size={20} className="animate-spin" />
@@ -2491,7 +2495,7 @@ export function Dashboard({
                   type="button"
                   onClick={() => setIsDeleteModalOpen(false)}
                   disabled={isDeleting}
-                  className="px-[var(--space-6)] py-[var(--space-4)] border border-[var(--border)] text-[var(--text-secondary)] font-bold rounded-2xl hover:bg-[var(--surface-subtle)] transition-all disabled:opacity-50 text-xs cursor-pointer"
+                  className="px-[var(--space-6)] py-[var(--space-4)] border border-[var(--border)] text-[var(--text-secondary)] font-bold rounded-2xl hover:bg-[var(--surface-subtle)] transition-all disabled:opacity-50 text-[13px] cursor-pointer"
                 >
                   تراجع
                 </button>
@@ -2541,7 +2545,7 @@ export function Dashboard({
                   type="button"
                   onClick={handleExecuteArchive}
                   disabled={isArchivingInProgress}
-                  className="flex-1 bg-[var(--btn-primary)] text-white font-black py-[var(--space-4)] rounded-2xl shadow-lg hover:bg-[var(--btn-primary-hover)] transition-all flex items-center justify-center gap-[var(--space-2)] disabled:opacity-50 text-xs cursor-pointer"
+                  className="flex-1 bg-[var(--btn-primary)] text-white font-black py-[var(--space-4)] rounded-2xl shadow-lg hover:bg-[var(--btn-primary-hover)] transition-all flex items-center justify-center gap-[var(--space-2)] disabled:opacity-50 text-[13px] cursor-pointer"
                 >
                   {isArchivingInProgress ? (
                     <Loader2 size={20} className="animate-spin" />
@@ -2554,7 +2558,7 @@ export function Dashboard({
                   type="button"
                   onClick={() => setIsArchiveModalOpen(false)}
                   disabled={isArchivingInProgress}
-                  className="px-[var(--space-6)] py-[var(--space-4)] border border-[var(--border)] text-[var(--text-secondary)] font-bold rounded-2xl hover:bg-[var(--surface-subtle)] transition-all disabled:opacity-50 text-xs cursor-pointer"
+                  className="px-[var(--space-6)] py-[var(--space-4)] border border-[var(--border)] text-[var(--text-secondary)] font-bold rounded-2xl hover:bg-[var(--surface-subtle)] transition-all disabled:opacity-50 text-[13px] cursor-pointer"
                 >
                   تراجع
                 </button>
@@ -2599,7 +2603,7 @@ export function Dashboard({
                   type="button"
                   onClick={() => handleExecuteSingleArchive(singleArchiveTarget)}
                   disabled={Boolean(isSingleArchiveProcessing)}
-                  className="flex-1 bg-[var(--btn-primary)] text-white font-black py-[var(--space-4)] rounded-2xl shadow-lg hover:bg-[var(--btn-primary-hover)] transition-all flex items-center justify-center gap-[var(--space-2)] disabled:opacity-50 text-xs cursor-pointer"
+                  className="flex-1 bg-[var(--btn-primary)] text-white font-black py-[var(--space-4)] rounded-2xl shadow-lg hover:bg-[var(--btn-primary-hover)] transition-all flex items-center justify-center gap-[var(--space-2)] disabled:opacity-50 text-[13px] cursor-pointer"
                 >
                   {isSingleArchiveProcessing ? (
                     <Loader2 size={20} className="animate-spin" />
@@ -2612,7 +2616,7 @@ export function Dashboard({
                   type="button"
                   onClick={() => setSingleArchiveTarget(null)}
                   disabled={Boolean(isSingleArchiveProcessing)}
-                  className="px-[var(--space-6)] py-[var(--space-4)] border border-[var(--border)] text-[var(--text-secondary)] font-bold rounded-2xl hover:bg-[var(--surface-subtle)] transition-all disabled:opacity-50 text-xs cursor-pointer"
+                  className="px-[var(--space-6)] py-[var(--space-4)] border border-[var(--border)] text-[var(--text-secondary)] font-bold rounded-2xl hover:bg-[var(--surface-subtle)] transition-all disabled:opacity-50 text-[13px] cursor-pointer"
                 >
                   تراجع
                 </button>
@@ -2665,7 +2669,7 @@ export function Dashboard({
               <button
                 type="button"
                 onClick={() => setIsArchiveSuccessModalOpen(false)}
-                className="w-full bg-[var(--navy)] text-white font-black py-[var(--space-4)] rounded-2xl shadow-lg hover:bg-slate-800 transition-all flex items-center justify-center gap-[var(--space-2)] text-xs cursor-pointer"
+                className="w-full bg-[var(--navy)] dark:bg-slate-700 dark:border dark:border-slate-500/70 text-white font-black py-[var(--space-4)] rounded-2xl shadow-lg hover:bg-slate-800 dark:hover:bg-slate-600 transition-all flex items-center justify-center gap-[var(--space-2)] text-[13px] cursor-pointer"
               >
                 <span>حسناً</span>
               </button>
@@ -2696,7 +2700,7 @@ export function Dashboard({
               </div>
 
               <div className="flex items-center justify-center gap-[var(--space-2)] mb-[var(--space-2)]">
-                <span className="px-[var(--space-3)] py-[var(--space-1)] rounded-full text-xs font-black bg-blue-50 dark:bg-blue-500/15 text-[var(--primary)] border border-blue-200 dark:border-blue-500/30">
+                <span className="px-[var(--space-3)] py-[var(--space-1)] rounded-full text-[13px] font-black bg-blue-50 dark:bg-blue-500/15 text-[var(--primary)] border border-blue-200 dark:border-blue-500/30">
                   إجراء رسمي للمواسم
                 </span>
               </div>
@@ -2705,13 +2709,13 @@ export function Dashboard({
                 أرشفة موسم حج 1447 هـ وفتح موسم 1448 هـ
               </h3>
 
-              <p className="text-[var(--text-secondary)] text-xs leading-relaxed mb-[var(--space-6)] px-[var(--space-2)]">
+              <p className="text-[var(--text-secondary)] text-[13px] leading-relaxed mb-[var(--space-6)] px-[var(--space-2)]">
                 سيقوم هذا الإجراء بنقل وأرشفة كافة السندات والعمليات السابقة وتوثيقها تحت{" "}
                 <strong className="text-[var(--text)] font-black">"موسم حج 1447 هـ"</strong> في الأرشيف الدائم، وتحرير جميع الحافلات وإعادتها فوراً لحالة التوفر لتكون جاهزة لـ{" "}
                 <strong className="text-[var(--primary)] font-black">"موسم حج 1448 هـ"</strong> الجديد.
               </p>
 
-              <div className="bg-[var(--surface-subtle)] p-[var(--space-4)] rounded-2xl border border-[var(--border)] text-right space-y-[var(--space-2)] mb-[var(--space-6)] text-xs font-semibold text-[var(--text-secondary)]">
+              <div className="bg-[var(--surface-subtle)] p-[var(--space-4)] rounded-2xl border border-[var(--border)] text-right space-y-[var(--space-2)] mb-[var(--space-6)] text-[13px] font-semibold text-[var(--text-secondary)]">
                 <div className="flex justify-between items-center py-[var(--space-1)] border-b border-[var(--border)]">
                   <span className="text-[var(--text-muted)]">نطاق التحرير والأرشفة:</span>
                   <span className="font-black text-[var(--warning)] tabular-nums">
@@ -2739,7 +2743,7 @@ export function Dashboard({
                   type="button"
                   onClick={handleExecuteSeasonArchive}
                   disabled={isSeasonArchiving}
-                  className="flex-1 bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white font-black py-[var(--space-4)] rounded-2xl shadow-lg transition-all flex items-center justify-center gap-[var(--space-2)] disabled:opacity-50 text-xs cursor-pointer"
+                  className="flex-1 bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white font-black py-[var(--space-4)] rounded-2xl shadow-lg transition-all flex items-center justify-center gap-[var(--space-2)] disabled:opacity-50 text-[13px] cursor-pointer"
                 >
                   {isSeasonArchiving ? (
                     <>
@@ -2757,7 +2761,7 @@ export function Dashboard({
                   type="button"
                   onClick={() => setIsSeasonArchiveModalOpen(false)}
                   disabled={isSeasonArchiving}
-                  className="px-[var(--space-6)] py-[var(--space-4)] border border-[var(--border)] text-[var(--text-secondary)] font-bold rounded-2xl hover:bg-[var(--surface-subtle)] transition-all disabled:opacity-50 text-xs cursor-pointer"
+                  className="px-[var(--space-6)] py-[var(--space-4)] border border-[var(--border)] text-[var(--text-secondary)] font-bold rounded-2xl hover:bg-[var(--surface-subtle)] transition-all disabled:opacity-50 text-[13px] cursor-pointer"
                 >
                   إلغاء
                 </button>
@@ -2789,7 +2793,7 @@ export function Dashboard({
               </div>
 
               <div className="flex items-center justify-center gap-[var(--space-2)] mb-[var(--space-2)]">
-                <span className="px-[var(--space-3)] py-[var(--space-1)] rounded-full text-xs font-black bg-emerald-100 dark:bg-emerald-500/15 text-[var(--success)] border border-emerald-300 dark:border-emerald-500/30">
+                <span className="px-[var(--space-3)] py-[var(--space-1)] rounded-full text-[13px] font-black bg-emerald-100 dark:bg-emerald-500/15 text-[var(--success)] border border-emerald-300 dark:border-emerald-500/30">
                   تم بنجاح تام
                 </span>
               </div>
@@ -2798,7 +2802,7 @@ export function Dashboard({
                 مرحباً بموسم حج 1448 هـ!
               </h3>
 
-              <p className="text-[var(--text-secondary)] text-xs leading-relaxed mb-[var(--space-6)] px-[var(--space-2)]">
+              <p className="text-[var(--text-secondary)] text-[13px] leading-relaxed mb-[var(--space-6)] px-[var(--space-2)]">
                 تمت أرشفة وتوثيق عدد{" "}
                 <span className="font-bold text-[var(--success)] font-mono text-sm tabular-nums">
                   {seasonArchiveResult.totalArchived.toLocaleString("en-US")}
@@ -2809,7 +2813,7 @@ export function Dashboard({
               <button
                 type="button"
                 onClick={() => setIsSeasonArchiveSuccessModalOpen(false)}
-                className="w-full bg-[var(--btn-primary)] text-white font-black py-[var(--space-4)] rounded-2xl shadow-lg hover:bg-[var(--btn-primary-hover)] transition-all flex items-center justify-center gap-[var(--space-2)] text-xs cursor-pointer"
+                className="w-full bg-[var(--btn-primary)] text-white font-black py-[var(--space-4)] rounded-2xl shadow-lg hover:bg-[var(--btn-primary-hover)] transition-all flex items-center justify-center gap-[var(--space-2)] text-[13px] cursor-pointer"
               >
                 <span>الانتقال لمتابعة موسم حج 1448 هـ</span>
               </button>
@@ -2843,7 +2847,7 @@ export function Dashboard({
                 {archiveActionErrorTitle}
               </h3>
               <p className="text-[var(--text-secondary)] text-sm leading-relaxed mb-[var(--space-8)] px-[var(--space-4)]">
-                <span className="text-[var(--danger)] font-bold text-xs block mt-[var(--space-2)] p-[var(--space-3)] bg-[var(--surface-subtle)] rounded-xl border border-[var(--border)] leading-relaxed">
+                <span className="text-[var(--danger)] font-bold text-[13px] block mt-[var(--space-2)] p-[var(--space-3)] bg-[var(--surface-subtle)] rounded-xl border border-[var(--border)] leading-relaxed">
                   {archiveErrorMsg}
                 </span>
               </p>
@@ -2851,7 +2855,7 @@ export function Dashboard({
               <button
                 type="button"
                 onClick={() => setIsArchiveErrorModalOpen(false)}
-                className="w-full bg-[var(--danger)] text-white font-black py-[var(--space-4)] rounded-2xl shadow-lg hover:bg-red-800 transition-all flex items-center justify-center gap-[var(--space-2)] text-xs cursor-pointer"
+                className="w-full bg-[var(--danger)] text-white font-black py-[var(--space-4)] rounded-2xl shadow-lg hover:bg-red-800 transition-all flex items-center justify-center gap-[var(--space-2)] text-[13px] cursor-pointer"
               >
                 <span>موافق</span>
               </button>
@@ -2889,7 +2893,7 @@ export function Dashboard({
                         ? "الحافلات الموزعة اليوم"
                         : `الحافلات الموزعة بالفترة من ${distributedBusesStartDate} إلى ${distributedBusesEndDate}`}
                     </h3>
-                    <p className="text-xs text-[var(--text-muted)] font-bold mt-[var(--space-1)]">
+                    <p className="text-[13px] text-[var(--text-muted)] font-bold mt-[var(--space-1)]">
                       {busDetailModalMode === "today"
                         ? "تفاصيل الحافلات الموزعة ضمن العقود الحالية لهذا اليوم"
                         : `سجل نشاط الحافلات الموزعة في العقود للفترة من ${distributedBusesStartDate} إلى ${distributedBusesEndDate}`}
@@ -2912,7 +2916,7 @@ export function Dashboard({
                   placeholder="ابحث برقم الحافلة، اسم السائق، أو رقم السند..."
                   value={busModalSearchTerm}
                   onChange={(e) => setBusModalSearchTerm(e.target.value)}
-                  className="w-full bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl py-[var(--space-3)] px-[var(--space-4)] text-xs font-semibold text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20 focus:border-[var(--primary)] text-right"
+                  className="w-full bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl py-[var(--space-3)] px-[var(--space-4)] text-[13px] font-semibold text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20 focus:border-[var(--primary)] text-right"
                   dir="rtl"
                 />
               </div>
@@ -2946,7 +2950,7 @@ export function Dashboard({
                   if (filtered.length === 0) {
                     return (
                       <div className="text-center py-[var(--space-12)]">
-                        <p className="text-[var(--text-muted)] font-bold text-xs">
+                        <p className="text-[var(--text-muted)] font-bold text-[13px]">
                           لا توجد حافلات موزعة مطابقة للبحث
                         </p>
                       </div>
@@ -2961,14 +2965,14 @@ export function Dashboard({
                     >
                       <div className="space-y-[var(--space-2)] flex-1">
                         <div className="flex items-center gap-[var(--space-2)]">
-                          <span className="text-xs bg-[var(--navy)] text-white font-black px-[var(--space-2)] py-[var(--space-1)] rounded-lg tabular-nums">
+                          <span className="text-[13px] bg-[var(--navy)] dark:bg-slate-700 dark:ring-1 dark:ring-slate-500/60 text-white font-black px-[var(--space-2)] py-[var(--space-1)] rounded-lg tabular-nums">
                             حافلة رقم #{item.busNumber}
                           </span>
-                          <span className="text-xs bg-[var(--surface)] text-[var(--text-secondary)] font-bold px-[var(--space-2)] py-[var(--space-1)] rounded-lg border border-[var(--border)]">
+                          <span className="text-[13px] bg-[var(--surface)] text-[var(--text-secondary)] font-bold px-[var(--space-2)] py-[var(--space-1)] rounded-lg border border-[var(--border)]">
                             {item.busType}
                           </span>
                         </div>
-                        <div className="grid grid-cols-2 gap-x-[var(--space-4)] gap-y-[var(--space-1)] text-xs text-[var(--text-secondary)] font-semibold pt-[var(--space-1)]">
+                        <div className="grid grid-cols-2 gap-x-[var(--space-4)] gap-y-[var(--space-1)] text-[13px] text-[var(--text-secondary)] font-semibold pt-[var(--space-1)]">
                           <p>
                             السائق:{" "}
                             <span className="font-bold text-[var(--text)]">
@@ -2998,10 +3002,10 @@ export function Dashboard({
                         </div>
                       </div>
                       <div className="flex flex-col items-end gap-[var(--space-1)] border-t md:border-t-0 pt-[var(--space-2)] md:pt-0 border-[var(--border)]">
-                        <span className="text-xs text-[var(--text-muted)] font-bold">
+                        <span className="text-[13px] text-[var(--text-muted)] font-bold">
                           رقم السند المرتبط
                         </span>
-                        <span className="text-xs bg-blue-50 dark:bg-blue-500/15 text-[var(--primary)] font-black px-[var(--space-3)] py-[var(--space-1)] rounded-xl border border-blue-200 dark:border-blue-500/30 tabular-nums">
+                        <span className="text-[13px] bg-blue-50 dark:bg-blue-500/15 text-[var(--primary)] font-black px-[var(--space-3)] py-[var(--space-1)] rounded-xl border border-blue-200 dark:border-blue-500/30 tabular-nums">
                           #{item.voucherNumber}
                         </span>
                       </div>
@@ -3015,7 +3019,7 @@ export function Dashboard({
                 <button
                   type="button"
                   onClick={() => setIsBusDetailModalOpen(false)}
-                  className="px-[var(--space-6)] py-[var(--space-3)] bg-[var(--navy)] hover:bg-slate-800 text-white font-black text-xs rounded-xl transition-all cursor-pointer shadow-lg"
+                  className="px-[var(--space-6)] py-[var(--space-3)] bg-[var(--navy)] dark:bg-slate-700 dark:border dark:border-slate-500/70 hover:bg-slate-800 dark:hover:bg-slate-600 text-white font-black text-[13px] rounded-xl transition-all cursor-pointer shadow-lg"
                 >
                   إغلاق النافذة
                 </button>

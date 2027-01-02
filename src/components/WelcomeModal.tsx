@@ -194,12 +194,12 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
               </h2>
 
               <div className="flex flex-wrap items-center justify-center gap-[var(--space-2)]">
-                <p className="text-[var(--text-secondary)] font-semibold text-xs sm:text-sm">
+                <p className="text-[var(--text-secondary)] font-semibold text-[13px] sm:text-sm">
                   نظام درة المنورة جاهز لموسم حج {resolvedSeason}هـ
                 </p>
                 <span
                   dir="ltr"
-                  className="inline-flex items-center px-[var(--space-2)] py-0.5 rounded-md text-[11px] font-mono font-bold tabular-nums bg-blue-50 dark:bg-blue-950/60 text-[var(--primary)] border border-blue-200/80 dark:border-blue-800"
+                  className="inline-flex items-center px-[var(--space-2)] py-0.5 rounded-md text-[13px] font-mono font-bold tabular-nums bg-blue-50 dark:bg-blue-950/60 text-[var(--primary)] border border-blue-200/80 dark:border-blue-800"
                 >
                   {version}
                 </span>
@@ -210,7 +210,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
             <div className="flex-1 overflow-y-auto px-[var(--space-4)] py-[var(--space-3)] sm:px-[var(--space-6)] sm:py-[var(--space-4)] space-y-[var(--space-2)]">
               {resolvedMessage && (
                 <div className="p-[var(--space-4)] rounded-2xl bg-blue-50/70 dark:bg-blue-950/35 border border-blue-200/80 dark:border-blue-800/80 text-right mb-[var(--space-2)]">
-                  <p className="text-xs sm:text-sm font-bold text-[var(--text)] leading-relaxed whitespace-pre-line">
+                  <p className="text-[13px] sm:text-sm font-bold text-[var(--text)] leading-relaxed whitespace-pre-line">
                     {resolvedMessage}
                   </p>
                 </div>
@@ -228,10 +228,10 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
                     {feature.icon}
                   </div>
                   <p className="flex-1 min-w-0 leading-relaxed text-right">
-                    <span className="font-bold text-xs sm:text-sm text-[var(--text)]">
+                    <span className="font-bold text-[13px] sm:text-sm text-[var(--text)]">
                       {feature.title}
                     </span>{' '}
-                    <span className="text-xs text-[var(--text-secondary)] font-medium">
+                    <span className="text-[13px] text-[var(--text-secondary)] font-medium">
                       {feature.description}
                     </span>
                   </p>
@@ -241,7 +241,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
 
             {/* Pinned Modal Footer */}
             <div className="px-[var(--space-4)] py-[var(--space-3)] sm:px-[var(--space-6)] sm:py-[var(--space-4)] border-t border-[var(--border)] bg-[var(--surface)] shrink-0 flex flex-col gap-[var(--space-3)]">
-              <label className="inline-flex items-center justify-center gap-[var(--space-2)] text-xs sm:text-sm font-semibold text-[var(--text-secondary)] cursor-pointer select-none">
+              <label className="inline-flex items-center justify-center gap-[var(--space-2)] text-[13px] sm:text-sm font-semibold text-[var(--text-secondary)] cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={dontShowAgain}

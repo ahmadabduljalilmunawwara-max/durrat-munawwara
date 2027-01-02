@@ -1057,7 +1057,7 @@ export default function App() {
               <h2 className="text-base font-extrabold text-[var(--text)] leading-snug truncate">
                 درة المنورة
               </h2>
-              <p className="text-[11px] text-[var(--primary)] font-bold mt-[var(--space-1)] truncate">
+              <p className="text-[13px] text-[var(--primary)] font-bold mt-[var(--space-1)] truncate">
                 لنقل الحجاج والمعتمرين
               </p>
             </div>
@@ -1091,7 +1091,7 @@ export default function App() {
         {/* Operations Group */}
         <div>
           {!isCollapsed && (
-            <p className="px-[var(--space-3)] mb-[var(--space-2)] text-[11px] font-extrabold text-[var(--text-muted)]">
+            <p className="px-[var(--space-3)] mb-[var(--space-2)] text-[13px] font-extrabold text-[var(--text-muted)]">
               العمليات
             </p>
           )}
@@ -1155,7 +1155,7 @@ export default function App() {
         {canManageAdmin && (
           <div className="pt-[var(--space-2)] border-t border-[var(--border)]">
             {!isCollapsed && (
-              <p className="px-[var(--space-3)] mb-[var(--space-2)] text-[11px] font-extrabold text-[var(--text-muted)]">
+              <p className="px-[var(--space-3)] mb-[var(--space-2)] text-[13px] font-extrabold text-[var(--text-muted)]">
                 الإدارة
               </p>
             )}
@@ -1196,12 +1196,12 @@ export default function App() {
         >
           <span className="flex items-center gap-[var(--space-3)] min-w-0">
             <Info size={17} className={activeTab === 'about' ? 'text-[var(--gold)] shrink-0' : 'text-[var(--primary)] shrink-0'} />
-            {!isCollapsed && <span className="text-xs truncate">حول التطبيق</span>}
+            {!isCollapsed && <span className="text-[13px] truncate">حول التطبيق</span>}
           </span>
           {!isCollapsed && (
             <span
               dir="ltr"
-              className={`text-[11px] font-mono font-bold tabular-nums px-[var(--space-2)] py-[var(--space-1)] rounded-md ${
+              className={`text-[13px] font-mono font-bold tabular-nums px-[var(--space-2)] py-[var(--space-1)] rounded-md ${
                 activeTab === 'about'
                   ? 'bg-white/15 text-amber-200'
                   : 'bg-[var(--surface-subtle)] text-[var(--text-secondary)] border border-[var(--border)]'
@@ -1220,7 +1220,7 @@ export default function App() {
         >
           <div className={`flex items-center gap-[var(--space-3)] ${isCollapsed ? 'justify-center' : ''}`}>
             {!user.photoURL ? (
-              <div className="w-9 h-9 rounded-xl bg-[var(--navy)] flex items-center justify-center text-white font-bold text-sm shrink-0 border border-slate-700/40">
+              <div className="w-9 h-9 rounded-xl bg-[var(--navy)] dark:bg-slate-700 flex items-center justify-center text-white font-bold text-sm shrink-0 border border-slate-700/40 dark:border-slate-500/60">
                 {userDisplayName[0] || 'U'}
               </div>
             ) : (
@@ -1232,10 +1232,10 @@ export default function App() {
             )}
             {!isCollapsed && (
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-extrabold text-[var(--text)] truncate">
+                <p className="text-[13px] font-extrabold text-[var(--text)] truncate">
                   {userDisplayName}
                 </p>
-                <p className="text-[11px] font-bold text-[var(--primary)] truncate">
+                <p className="text-[13px] font-bold text-[var(--primary)] truncate">
                   {userRoleLabel}
                 </p>
               </div>
@@ -1246,7 +1246,7 @@ export default function App() {
             type="button"
             onClick={logout}
             title="تسجيل الخروج"
-            className={`w-full flex items-center justify-center gap-[var(--space-2)] text-xs font-bold text-[var(--danger)] bg-red-50/70 dark:bg-red-950/40 hover:bg-red-100/80 dark:hover:bg-red-950/70 rounded-xl transition-colors cursor-pointer ${
+            className={`w-full flex items-center justify-center gap-[var(--space-2)] text-[13px] font-bold text-[var(--danger)] bg-red-50/70 dark:bg-red-950/40 hover:bg-red-100/80 dark:hover:bg-red-950/70 rounded-xl transition-colors cursor-pointer ${
               isCollapsed ? 'p-[var(--space-2)]' : 'px-[var(--space-3)] py-[var(--space-2)]'
             }`}
           >
@@ -1309,7 +1309,7 @@ export default function App() {
                   </div>
                   <div>
                     <h3 className="text-base font-black text-[var(--text)]">تغييرات غير محفوظة</h3>
-                    <p className="text-xs font-bold text-[var(--text-secondary)] mt-1 leading-relaxed">
+                    <p className="text-[13px] font-bold text-[var(--text-secondary)] mt-1 leading-relaxed">
                       لديك تعديلات غير محفوظة في إعدادات التطبيق. هل تريد تجاهل التغييرات والانتقال إلى الصفحة المختارة؟
                     </p>
                   </div>
@@ -1318,14 +1318,14 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setPendingTabTarget(null)}
-                    className="px-[var(--space-4)] py-[var(--space-2)] rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)] font-bold text-xs cursor-pointer hover:bg-slate-200/70 dark:hover:bg-slate-800"
+                    className="px-[var(--space-4)] py-[var(--space-2)] rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)] font-bold text-[13px] cursor-pointer hover:bg-slate-200/70 dark:hover:bg-slate-800"
                   >
                     البقاء في الإعدادات
                   </button>
                   <button
                     type="button"
                     onClick={confirmLeaveSettings}
-                    className="px-[var(--space-4)] py-[var(--space-2)] rounded-xl bg-[var(--danger)] hover:opacity-95 text-white font-black text-xs cursor-pointer"
+                    className="px-[var(--space-4)] py-[var(--space-2)] rounded-xl bg-[var(--danger)] hover:opacity-95 text-white font-black text-[13px] cursor-pointer"
                   >
                     تجاهل التغييرات والمتابعة
                   </button>
@@ -1409,7 +1409,7 @@ export default function App() {
                   <span>{idleWarningSeconds}</span>
                   <span className="text-sm font-bold">ثانية</span>
                 </div>
-                <p className="text-xs font-bold text-[var(--text-secondary)] leading-relaxed mb-[var(--space-6)]">
+                <p className="text-[13px] font-bold text-[var(--text-secondary)] leading-relaxed mb-[var(--space-6)]">
                   في حال عدم الاستجابة سيتم حفظ مسودة السند الجاري إدخاله مؤقتاً وتسجيل الخروج تلقائياً لحماية البيانات.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-[var(--space-3)]">
@@ -1485,7 +1485,7 @@ export default function App() {
                   initial={{ x: 60, opacity: 0 }}
                   animate={{ x: 0, opacity: 1 }}
                   exit={{ x: -60, opacity: 0 }}
-                  className="absolute inset-0 bg-[var(--navy)] rounded-2xl flex items-center justify-between px-[var(--space-6)] z-30"
+                  className="absolute inset-0 bg-[var(--navy)] dark:bg-slate-800 dark:border dark:border-slate-600/80 rounded-2xl flex items-center justify-between px-[var(--space-6)] z-30"
                 >
                   <div className="flex items-center gap-[var(--space-3)] text-white min-w-0">
                     <div className="w-7 h-7 rounded-lg bg-[var(--gold)] text-[#0F172A] flex items-center justify-center shrink-0">
@@ -1495,7 +1495,7 @@ export default function App() {
                   </div>
                   <button
                     onClick={() => setLastNotification(null)}
-                    className="text-white/90 hover:text-white font-bold text-xs bg-white/10 hover:bg-white/20 px-[var(--space-3)] py-[var(--space-2)] rounded-lg transition-colors cursor-pointer shrink-0"
+                    className="text-white/90 hover:text-white font-bold text-[13px] bg-white/10 hover:bg-white/20 px-[var(--space-3)] py-[var(--space-2)] rounded-lg transition-colors cursor-pointer shrink-0"
                   >
                     إغلاق
                   </button>
@@ -1521,7 +1521,7 @@ export default function App() {
               {activeTab !== 'dashboard' &&
                 activeTab !== 'worker_entry' &&
                 activeTab !== 'worker_log' && (
-                <span className="hidden sm:inline-flex items-center px-[var(--space-3)] py-[var(--space-1)] rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800 text-[var(--primary)] text-xs font-extrabold whitespace-nowrap tabular-nums">
+                <span className="hidden sm:inline-flex items-center px-[var(--space-3)] py-[var(--space-1)] rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800 text-[var(--primary)] text-[13px] font-extrabold whitespace-nowrap tabular-nums">
                   موسم حج {activeSeason}هـ
                 </span>
               )}
@@ -1530,7 +1530,7 @@ export default function App() {
             {/* Left Group: Combined Date Badge + Connection Status + Dark Mode + Notifications + User Menu */}
             <div className="flex flex-wrap items-center gap-[var(--space-3)]">
               {/* Single Combined Date Badge (Hijri + Gregorian) */}
-              <div className="hidden lg:inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-1)] rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] text-xs font-bold text-[var(--text)] tabular-nums whitespace-nowrap">
+              <div className="hidden lg:inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-1)] rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] text-[13px] font-bold text-[var(--text)] tabular-nums whitespace-nowrap">
                 <Calendar size={14} className="text-[var(--gold)] shrink-0" />
                 <span>{formatHijriLongWithOffset(new Date(), hijriOffsetDays)}</span>
                 <span aria-hidden="true" className="text-[var(--text-muted)]">|</span>
@@ -1539,7 +1539,7 @@ export default function App() {
 
               {/* Connection Indicator (متصل / غير متصل) */}
               <div
-                className={`inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-1)] rounded-xl border text-xs font-bold whitespace-nowrap ${
+                className={`inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-1)] rounded-xl border text-[13px] font-bold whitespace-nowrap ${
                   isOnline
                     ? 'bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-200/80 dark:border-emerald-800 text-[var(--success)]'
                     : 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800 text-[var(--danger)]'
@@ -1580,7 +1580,7 @@ export default function App() {
                 >
                   <Bell size={17} />
                   {unreadCount > 0 && (
-                    <span className="absolute -top-1 -left-1 min-w-[18px] h-[18px] px-[var(--space-1)] rounded-full bg-[var(--gold)] text-[#0F172A] text-[10px] font-black flex items-center justify-center tabular-nums shadow-xs">
+                    <span className="absolute -top-1 -left-1 min-w-[18px] h-[18px] px-[var(--space-1)] rounded-full bg-[var(--gold)] text-[#0F172A] text-[13px] font-black flex items-center justify-center tabular-nums shadow-xs">
                       {unreadCount}
                     </span>
                   )}
@@ -1596,21 +1596,21 @@ export default function App() {
                       className="absolute left-0 top-full mt-[var(--space-2)] w-72 bg-[var(--surface)] border border-[var(--border)] rounded-2xl shadow-xl z-40 overflow-hidden"
                     >
                       <div className="px-[var(--space-4)] py-[var(--space-3)] border-b border-[var(--border)] flex items-center justify-between">
-                        <span className="text-xs font-extrabold text-[var(--text)]">
+                        <span className="text-[13px] font-extrabold text-[var(--text)]">
                           الإشعارات
                         </span>
                         {unreadCount > 0 && (
                           <button
                             type="button"
                             onClick={markNotificationsAsRead}
-                            className="inline-flex items-center gap-[var(--space-1)] text-[11px] font-bold text-[var(--primary)] hover:underline cursor-pointer"
+                            className="inline-flex items-center gap-[var(--space-1)] text-[13px] font-bold text-[var(--primary)] hover:underline cursor-pointer"
                           >
                             <CheckCheck size={13} />
                             <span>تحديد كمقروء</span>
                           </button>
                         )}
                       </div>
-                      <div className="p-[var(--space-4)] space-y-[var(--space-3)] text-xs">
+                      <div className="p-[var(--space-4)] space-y-[var(--space-3)] text-[13px]">
                         {unreadCount > 0 ? (
                           <p className="font-bold text-[var(--text)] tabular-nums">
                             يوجد <span className="text-[var(--primary)]">{unreadCount}</span> سندات جديدة منذ آخر مراجعة.
@@ -1649,7 +1649,7 @@ export default function App() {
                   className="inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-1)] rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] hover:border-[var(--primary)] transition-colors cursor-pointer"
                 >
                   {!user.photoURL ? (
-                    <div className="w-7 h-7 rounded-lg bg-[var(--navy)] text-white flex items-center justify-center text-xs font-extrabold shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-[var(--navy)] dark:bg-slate-700 dark:ring-1 dark:ring-slate-500/60 text-white flex items-center justify-center text-[13px] font-extrabold shrink-0">
                       {userDisplayName[0] || 'U'}
                     </div>
                   ) : (
@@ -1660,10 +1660,10 @@ export default function App() {
                     />
                   )}
                   <div className="hidden sm:block text-right leading-tight max-w-[130px]">
-                    <p className="text-xs font-extrabold text-[var(--text)] truncate">
+                    <p className="text-[13px] font-extrabold text-[var(--text)] truncate">
                       {userDisplayName}
                     </p>
-                    <p className="text-[10px] font-bold text-[var(--primary)] truncate">
+                    <p className="text-[13px] font-bold text-[var(--primary)] truncate">
                       {userRoleLabel}
                     </p>
                   </div>
@@ -1683,7 +1683,7 @@ export default function App() {
                         <p className="text-sm font-extrabold text-[var(--text)] truncate">
                           {userDisplayName}
                         </p>
-                        <p className="text-xs font-bold text-[var(--primary)] mt-[var(--space-1)]">
+                        <p className="text-[13px] font-bold text-[var(--primary)] mt-[var(--space-1)]">
                           {userRoleLabel}
                         </p>
                       </div>
@@ -1691,7 +1691,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={logout}
-                          className="w-full flex items-center gap-[var(--space-3)] px-[var(--space-3)] py-[var(--space-2)] text-xs font-bold text-[var(--danger)] hover:bg-red-50 dark:hover:bg-red-950/50 rounded-xl transition-colors cursor-pointer"
+                          className="w-full flex items-center gap-[var(--space-3)] px-[var(--space-3)] py-[var(--space-2)] text-[13px] font-bold text-[var(--danger)] hover:bg-red-50 dark:hover:bg-red-950/50 rounded-xl transition-colors cursor-pointer"
                         >
                           <LogOut size={15} />
                           <span>تسجيل الخروج</span>
@@ -1806,7 +1806,7 @@ function NavItem({
       )}
       {!collapsed && badge !== undefined && (
         <span
-          className="relative z-10 px-[var(--space-2)] py-[var(--space-1)] rounded-full text-xs font-bold tabular-nums bg-[var(--gold)] text-[#0F172A]"
+          className="relative z-10 px-[var(--space-2)] py-[var(--space-1)] rounded-full text-[13px] font-bold tabular-nums bg-[var(--gold)] text-[#0F172A]"
         >
           {badge}
         </span>

@@ -363,20 +363,20 @@ export function WorkerVoucherLog({ onNewWorkerVoucher }: WorkerVoucherLogProps) 
   const renderStatusBadge = (status: WorkerVoucherStatus) => {
     if (status === 'active') {
       return (
-        <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+        <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[13px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
           نشط
         </span>
       );
     }
     if (status === 'archived') {
       return (
-        <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+        <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[13px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
           مؤرشف
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800">
+      <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[13px] font-bold bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800">
         ملغى
       </span>
     );
@@ -401,40 +401,12 @@ export function WorkerVoucherLog({ onNewWorkerVoucher }: WorkerVoucherLogProps) 
 
   return (
     <div className="w-full max-w-6xl mx-auto px-[var(--space-2)] sm:px-[var(--space-4)] pt-[var(--space-1)] sm:pt-[var(--space-2)] pb-[var(--space-6)] space-y-[var(--space-5)]">
-      {/* Header Card */}
-      <div className="bg-[var(--surface)] rounded-3xl border border-[var(--border)] shadow-xs p-[var(--space-5)] sm:p-[var(--space-7)] relative overflow-hidden">
+      {/* Compact Single-Row Toolbar Card */}
+      <div className="bg-[var(--surface)] rounded-2xl border border-[var(--border)] shadow-xs p-[var(--space-4)] sm:p-[var(--space-5)] relative overflow-hidden">
         <div className="absolute top-0 right-0 left-0 h-1 bg-[var(--primary)]" />
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[var(--space-4)]">
-          <div className="flex items-center gap-[var(--space-4)]">
-            <div className="w-12 h-12 bg-[var(--navy)] rounded-2xl flex items-center justify-center text-white shadow-sm shrink-0 border border-slate-700/40">
-              <ClipboardList size={24} className="text-[var(--gold)]" />
-            </div>
-            <div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--text)]">
-                سجل سندات العمال
-              </h2>
-              <p className="text-xs sm:text-sm font-medium text-[var(--text-secondary)] mt-1">
-                عرض، إعادة طباعة، أرشفة، أو إلغاء سندات استلام حافلات نقل العمال
-              </p>
-            </div>
-          </div>
-
-          {onNewWorkerVoucher && (
-            <button
-              type="button"
-              onClick={onNewWorkerVoucher}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white font-bold text-sm shadow-sm transition-colors cursor-pointer shrink-0"
-            >
-              <Plus size={18} />
-              <span>سند نقل عمال جديد</span>
-            </button>
-          )}
-        </div>
-
-        {/* Search & Status Filters */}
-        <div className="mt-[var(--space-6)] flex flex-col lg:flex-row items-stretch lg:items-center gap-[var(--space-3)]">
-          <div className="relative flex-1">
+        <div className="flex flex-col xl:flex-row items-stretch xl:items-center gap-[var(--space-3)] pt-1">
+          <div className="relative flex-1 min-w-0">
             <Search
               size={18}
               className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none"
@@ -444,11 +416,11 @@ export function WorkerVoucherLog({ onNewWorkerVoucher }: WorkerVoucherLogProps) 
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="ابحث برقم السند (W-1)، اسم العميل، المستلم، رقم العقد، أو رقم الحافلة..."
-              className="w-full pr-11 pl-4 py-3 bg-[var(--surface-subtle)] border border-[var(--border)] rounded-2xl text-sm font-semibold text-[var(--text)] outline-none focus:bg-[var(--surface)] focus:border-[var(--primary)] focus:ring-4 focus:ring-blue-500/15 transition-all"
+              className="w-full pr-11 pl-4 py-2.5 bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl text-sm font-semibold text-[var(--text)] outline-none focus:bg-[var(--surface)] focus:border-[var(--primary)] focus:ring-4 focus:ring-blue-500/15 transition-all"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             {(
               [
                 { key: 'all', label: 'الكل', count: statusCounts.all },
@@ -463,7 +435,7 @@ export function WorkerVoucherLog({ onNewWorkerVoucher }: WorkerVoucherLogProps) 
                   key={f.key}
                   type="button"
                   onClick={() => setStatusFilter(f.key)}
-                  className={`px-3.5 py-2.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  className={`px-3.5 py-2 rounded-xl text-[13px] font-bold border transition-colors cursor-pointer flex items-center gap-1.5 ${
                     active
                       ? 'bg-[var(--primary)] text-white border-[var(--primary)] shadow-xs'
                       : 'bg-[var(--surface-subtle)] text-[var(--text-secondary)] border-[var(--border)] hover:border-[var(--primary)] hover:text-[var(--text)]'
@@ -471,7 +443,7 @@ export function WorkerVoucherLog({ onNewWorkerVoucher }: WorkerVoucherLogProps) 
                 >
                   <span>{f.label}</span>
                   <span
-                    className={`px-1.5 py-0.5 rounded-md text-[10px] tabular-nums ${
+                    className={`px-1.5 py-0.5 rounded-md text-[13px] leading-none tabular-nums ${
                       active ? 'bg-white/20 text-white' : 'bg-[var(--surface)] text-[var(--text-muted)]'
                     }`}
                   >
@@ -480,6 +452,17 @@ export function WorkerVoucherLog({ onNewWorkerVoucher }: WorkerVoucherLogProps) 
                 </button>
               );
             })}
+
+            {onNewWorkerVoucher && (
+              <button
+                type="button"
+                onClick={onNewWorkerVoucher}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white font-bold text-[13px] shadow-sm transition-colors cursor-pointer shrink-0"
+              >
+                <Plus size={17} />
+                <span>سند نقل عمال جديد</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -519,7 +502,7 @@ export function WorkerVoucherLog({ onNewWorkerVoucher }: WorkerVoucherLogProps) 
 
       {/* Print Alert Banner */}
       {printAlert && (
-        <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 flex flex-wrap items-center justify-between gap-3 text-[13px]">
           <div className="flex items-center gap-2 font-bold text-[var(--gold-text)]">
             <AlertCircle size={16} className="shrink-0" />
             <span>{printAlert.msg}</span>
@@ -572,7 +555,7 @@ export function WorkerVoucherLog({ onNewWorkerVoucher }: WorkerVoucherLogProps) 
             <p className="text-base font-extrabold text-[var(--text)]">
               لا توجد سندات مطابقة للعرض
             </p>
-            <p className="text-xs font-medium text-[var(--text-secondary)]">
+            <p className="text-[13px] font-medium text-[var(--text-secondary)]">
               {vouchers.length === 0
                 ? 'لم يتم إصدار أي سندات لنقل العمال حتى الآن.'
                 : 'جرّب تغيير عبارة البحث أو عامل التصفية.'}
@@ -582,7 +565,7 @@ export function WorkerVoucherLog({ onNewWorkerVoucher }: WorkerVoucherLogProps) 
           <div className="overflow-x-auto">
             <table className="w-full text-right border-collapse">
               <thead>
-                <tr className="bg-[var(--surface-subtle)] border-b border-[var(--border)] text-xs font-extrabold text-[var(--text-secondary)]">
+                <tr className="bg-[var(--surface-subtle)] border-b border-[var(--border)] text-[13px] font-extrabold text-[var(--text-secondary)]">
                   <th className="py-3.5 px-4 whitespace-nowrap">رقم السند</th>
                   <th className="py-3.5 px-4 whitespace-nowrap">التاريخ</th>
                   <th className="py-3.5 px-4">العميل</th>
@@ -622,7 +605,7 @@ export function WorkerVoucherLog({ onNewWorkerVoucher }: WorkerVoucherLogProps) 
                       <td className="py-3.5 px-4">
                         <div className="font-bold text-[var(--text)]">{v.clientName || '—'}</div>
                         {v.contractNumber && (
-                          <div className="text-[11px] font-medium text-[var(--text-secondary)] mt-0.5 tabular-nums">
+                          <div className="text-[13px] font-medium text-[var(--text-secondary)] mt-0.5 tabular-nums">
                             عقد/اتفاقية:{' '}
                             <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>
                               {v.contractNumber}
@@ -639,7 +622,7 @@ export function WorkerVoucherLog({ onNewWorkerVoucher }: WorkerVoucherLogProps) 
                           {v.status === 'cancelled' && v.cancelReason && (
                             <span
                               title={v.cancelReason}
-                              className="text-[11px] text-red-600 dark:text-red-400 font-medium max-w-[180px] truncate"
+                              className="text-[13px] text-red-600 dark:text-red-400 font-medium max-w-[180px] truncate"
                             >
                               {v.cancelReason}
                             </span>
@@ -656,7 +639,7 @@ export function WorkerVoucherLog({ onNewWorkerVoucher }: WorkerVoucherLogProps) 
                             onClick={() => handleReprint(v)}
                             disabled={printingId === v.id}
                             title="إعادة طباعة السند"
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-[var(--primary)] border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-[var(--primary)] border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-[13px] font-bold transition-colors cursor-pointer disabled:opacity-50"
                           >
                             {printingId === v.id ? (
                               <Loader2 size={14} className="animate-spin" />
@@ -672,7 +655,7 @@ export function WorkerVoucherLog({ onNewWorkerVoucher }: WorkerVoucherLogProps) 
                                 type="button"
                                 onClick={() => setArchiveTarget(v)}
                                 title="أرشفة السند وتحرير حافلاته"
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 text-[13px] font-bold transition-colors cursor-pointer"
                               >
                                 <Archive size={14} />
                                 <span>أرشفة</span>
@@ -685,7 +668,7 @@ export function WorkerVoucherLog({ onNewWorkerVoucher }: WorkerVoucherLogProps) 
                                   setCancelError('');
                                 }}
                                 title="إلغاء السند مع ذكر السبب وتحرير حافلاته"
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800 hover:bg-red-100 dark:hover:bg-red-900/60 text-xs font-bold transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800 hover:bg-red-100 dark:hover:bg-red-900/60 text-[13px] font-bold transition-colors cursor-pointer"
                               >
                                 <Ban size={14} />
                                 <span>إلغاء</span>
@@ -704,7 +687,7 @@ export function WorkerVoucherLog({ onNewWorkerVoucher }: WorkerVoucherLogProps) 
 
         {/* Pagination */}
         {!loading && filteredVouchers.length > PAGE_SIZE && (
-          <div className="px-5 py-4 border-t border-[var(--border)] bg-[var(--surface-subtle)]/50 flex items-center justify-between gap-3 text-xs font-bold text-[var(--text-secondary)]">
+          <div className="px-5 py-4 border-t border-[var(--border)] bg-[var(--surface-subtle)]/50 flex items-center justify-between gap-3 text-[13px] font-bold text-[var(--text-secondary)]">
             <span className="tabular-nums">
               عرض {(currentPage - 1) * PAGE_SIZE + 1} –{' '}
               {Math.min(currentPage * PAGE_SIZE, filteredVouchers.length)} من{' '}
@@ -758,7 +741,7 @@ export function WorkerVoucherLog({ onNewWorkerVoucher }: WorkerVoucherLogProps) 
                       {archiveTarget.displayNumber}
                     </span>
                   </h3>
-                  <p className="text-xs font-medium text-[var(--text-secondary)]">
+                  <p className="text-[13px] font-medium text-[var(--text-secondary)]">
                     {archiveTarget.clientName}
                   </p>
                 </div>
@@ -817,13 +800,13 @@ export function WorkerVoucherLog({ onNewWorkerVoucher }: WorkerVoucherLogProps) 
                       {cancelTarget.displayNumber}
                     </span>
                   </h3>
-                  <p className="text-xs font-medium text-[var(--text-secondary)]">
+                  <p className="text-[13px] font-medium text-[var(--text-secondary)]">
                     {cancelTarget.clientName}
                   </p>
                 </div>
               </div>
 
-              <p className="text-xs font-semibold text-[var(--text-secondary)] leading-relaxed">
+              <p className="text-[13px] font-semibold text-[var(--text-secondary)] leading-relaxed">
                 سيبقى السند محفوظاً في السجل بحالة "ملغى"، وسيتم تحرير{' '}
                 <span className="font-extrabold text-[var(--text)] tabular-nums">
                   {extractVoucherBusNumbers(cancelTarget).length}
@@ -832,7 +815,7 @@ export function WorkerVoucherLog({ onNewWorkerVoucher }: WorkerVoucherLogProps) 
               </p>
 
               <div className="space-y-2">
-                <label className="block text-xs font-bold text-[var(--text)]">
+                <label className="block text-[13px] font-bold text-[var(--text)]">
                   سبب الإلغاء <span className="text-red-500">*</span> (5 أحرف على الأقل)
                 </label>
                 <textarea
@@ -849,7 +832,7 @@ export function WorkerVoucherLog({ onNewWorkerVoucher }: WorkerVoucherLogProps) 
                   className="w-full px-4 py-3 bg-[var(--surface-subtle)] border border-[var(--border)] rounded-2xl text-sm font-semibold text-[var(--text)] outline-none focus:bg-[var(--surface)] focus:border-red-500 focus:ring-4 focus:ring-red-500/15 resize-none"
                 />
                 {cancelError && (
-                  <p className="text-xs font-bold text-red-600 dark:text-red-400 flex items-center gap-1">
+                  <p className="text-[13px] font-bold text-red-600 dark:text-red-400 flex items-center gap-1">
                     <AlertCircle size={13} className="shrink-0" />
                     <span>{cancelError}</span>
                   </p>

@@ -36,6 +36,8 @@ import {
   FileDown,
   WifiOff,
   ShieldAlert,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { generateVoucherPDF, exportVoucherLegacyPDF } from '../lib/pdfGenerator';
 import { motion, AnimatePresence } from 'motion/react';
@@ -1487,186 +1489,155 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
     'w-full px-[var(--space-4)] py-[var(--space-3)] bg-amber-50/40 dark:bg-amber-950/20 border border-amber-400 dark:border-amber-600 rounded-2xl focus:bg-[var(--surface)] focus:ring-4 focus:ring-amber-500/15 focus:border-amber-500 outline-none transition-all font-semibold text-[var(--text)] text-sm';
 
   const hasRedErrors = redErrors.length > 0;
+  const hasAnyInteraction =
+    submitAttempted ||
+    isFormDirty ||
+    Object.values(touched).some(Boolean) ||
+    busNumber.trim().length > 0 ||
+    selectedBuses.length > 0;
+  const showValidationAlerts = hasRedErrors && hasAnyInteraction;
   const canSubmit = !isSubmitting && isOnline && !hasRedErrors;
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-[var(--space-2)] sm:px-[var(--space-4)] pt-[var(--space-1)] sm:pt-[var(--space-2)] pb-[var(--space-6)]">
+    <div className="w-full max-w-5xl min-[1600px]:max-w-[1440px] mx-auto px-[var(--space-2)] sm:px-[var(--space-4)] pt-[var(--space-1)] sm:pt-[var(--space-2)] pb-28 sm:pb-24">
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: 'easeOut' }}
-        className="bg-[var(--surface)] rounded-3xl border border-[var(--border)] shadow-xs p-[var(--space-5)] sm:p-[var(--space-8)] lg:p-10 relative overflow-hidden"
+        className="bg-[var(--surface)] rounded-3xl border border-[var(--border)] shadow-xs p-[var(--space-4)] sm:p-[var(--space-6)] lg:p-8 relative overflow-hidden"
       >
         <div className="absolute top-0 right-0 left-0 h-1 bg-[var(--primary)]" />
 
-        {/* Header Row */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-[var(--space-5)] mb-[var(--space-6)] pb-[var(--space-6)] border-b border-[var(--border)]">
-          <div className="flex items-center gap-[var(--space-4)]">
-            <div className="w-12 h-12 bg-[var(--navy)] rounded-2xl flex items-center justify-center text-white shadow-sm shrink-0 border border-slate-700/40">
-              <ClipboardList size={24} className="text-[var(--gold)]" />
-            </div>
-            <div>
-              <div className="flex items-center gap-[var(--space-3)]">
-                <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--text)]">
-                  {isWorkers ? 'سند استلام - نقل عمال' : 'إصدار سند جديد'}
-                </h2>
-                {/* Mobile/Tablet (<1024px) "?" Shortcut Button */}
-                <button
-                  type="button"
-                  onClick={() => setShowMobileShortcuts((v) => !v)}
-                  aria-label="عرض اختصارات لوحة المفاتيح"
-                  title="اختصارات لوحة المفاتيح"
-                  className="lg:hidden w-8 h-8 rounded-full bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text)] hover:border-[var(--primary)] hover:text-[var(--primary)] flex items-center justify-center cursor-pointer transition-colors"
-                >
-                  <HelpCircle size={17} />
-                </button>
-              </div>
-              <div className="flex items-center gap-[var(--space-3)] mt-[var(--space-2)]">
-                {!isWorkers && (
-                  <span className="px-[var(--space-3)] py-[var(--space-1)] rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[var(--primary)] font-bold text-xs border border-blue-200/80 dark:border-blue-800 tabular-nums">
-                    موسم حج {activeSeason}هـ
-                  </span>
-                )}
-                <span className={`text-xs font-bold ${isOnline ? 'text-[var(--success)]' : 'text-[var(--danger)]'}`}>
-                  {isOnline ? 'جاهز للترحيل' : 'غير متصل بالإنترنت'}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Atomic Voucher Number Box: "يُخصَّص عند الحفظ" before save, final number after save */}
-          <div className="bg-[var(--surface-subtle)] px-[var(--space-5)] py-[var(--space-3)] rounded-2xl border border-[var(--border)] flex flex-col items-end min-w-[175px]">
-            <span className="text-[11px] text-[var(--text-secondary)] font-bold block mb-[var(--space-1)]">
-              {issuedDisplayNumber !== null ? 'رقم السند النهائي (تم الحفظ)' : 'رقم السند'}
+        {/* Compact Single-Row Header Bar (no duplicated page title) */}
+        <div className="flex flex-wrap items-center justify-between gap-[var(--space-3)] mb-[var(--space-5)] pb-[var(--space-4)] border-b border-[var(--border)]">
+          <div className="flex flex-wrap items-center gap-[var(--space-2)] sm:gap-[var(--space-3)]">
+            {!isWorkers && (
+              <span className="px-[var(--space-3)] py-[var(--space-1)] rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[var(--primary)] font-bold text-[13px] border border-blue-200/80 dark:border-blue-800 tabular-nums">
+                موسم حج {activeSeason}هـ
+              </span>
+            )}
+            <span className={`inline-flex items-center gap-1.5 text-[13px] font-bold ${isOnline ? 'text-[var(--success)]' : 'text-[var(--danger)]'}`}>
+              <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-[var(--success)]' : 'bg-[var(--danger)]'}`} />
+              {isOnline ? 'جاهز للترحيل' : 'غير متصل بالإنترنت'}
             </span>
-            {issuedDisplayNumber !== null ? (
-              isWorkers ? (
-                <span
-                  className="text-xl font-mono font-extrabold tabular-nums text-[var(--success)]"
-                  lang="en"
-                  dir="ltr"
-                  style={{ unicodeBidi: 'isolate' }}
-                >
-                  {formatWorkerVoucherNumber(issuedDisplayNumber)}
-                </span>
-              ) : (
-                <div className="flex items-center gap-[var(--space-2)]">
-                  <span className="text-[var(--gold-text)] font-mono font-bold text-lg">#</span>
-                  <span
-                    className="text-xl font-mono font-extrabold tabular-nums text-[var(--success)]"
-                    lang="en"
-                    dir="ltr"
-                  >
-                    {issuedDisplayNumber}
-                  </span>
-                </div>
-              )
+
+            {currentReceiptName ? (
+              <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--text-secondary)]">
+                <UserIcon size={14} className="text-[var(--primary)] shrink-0" />
+                <span>المُصدر:</span>
+                <span className="font-extrabold text-[var(--primary)]">{currentReceiptName}</span>
+              </span>
+            ) : !isGeneralManager ? (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-[13px] font-bold text-amber-700 dark:text-amber-300">
+                <AlertCircle size={14} className="shrink-0" />
+                <span>لم يُحدد اسمك في السند، راجع المدير العام</span>
+              </span>
             ) : (
-              <span className="text-sm font-extrabold text-[var(--primary)]">
-                يُخصَّص عند الحفظ
+              <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--text-secondary)]">
+                <UserIcon size={14} className="text-[var(--primary)] shrink-0" />
+                <span>المُصدر:</span>
+                {resolvedIssuerName ? (
+                  <span className="font-extrabold text-[var(--primary)]">{resolvedIssuerName}</span>
+                ) : (
+                  <span className="font-bold text-amber-600 dark:text-amber-400">لم يُحدد بعد</span>
+                )}
               </span>
             )}
           </div>
+
+          <div className="flex flex-wrap items-center gap-[var(--space-2)] sm:gap-[var(--space-3)]">
+            {/* Collapsible Keyboard Shortcuts Toggle (collapsed by default on all screens) */}
+            <button
+              type="button"
+              onClick={() => setShowMobileShortcuts((v) => !v)}
+              aria-expanded={showMobileShortcuts}
+              aria-label="عرض اختصارات لوحة المفاتيح"
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[13px] font-bold cursor-pointer transition-colors ${
+                showMobileShortcuts
+                  ? 'bg-blue-50 dark:bg-blue-950/60 border-[var(--primary)] text-[var(--primary)]'
+                  : 'bg-[var(--surface-subtle)] border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--primary)] hover:text-[var(--primary)]'
+              }`}
+            >
+              <Keyboard size={15} />
+              <span>الاختصارات</span>
+              {showMobileShortcuts ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </button>
+
+            {/* Atomic Voucher Number Badge */}
+            <div className="bg-[var(--surface-subtle)] px-[var(--space-3)] py-1.5 rounded-xl border border-[var(--border)] flex items-center gap-[var(--space-2)]">
+              <span className="text-[13px] text-[var(--text-secondary)] font-bold">
+                {issuedDisplayNumber !== null ? 'رقم السند:' : 'رقم السند:'}
+              </span>
+              {issuedDisplayNumber !== null ? (
+                isWorkers ? (
+                  <span
+                    className="text-base font-mono font-extrabold tabular-nums text-[var(--success)]"
+                    lang="en"
+                    dir="ltr"
+                    style={{ unicodeBidi: 'isolate' }}
+                  >
+                    {formatWorkerVoucherNumber(issuedDisplayNumber)}
+                  </span>
+                ) : (
+                  <span
+                    className="text-base font-mono font-extrabold tabular-nums text-[var(--success)]"
+                    lang="en"
+                    dir="ltr"
+                  >
+                    #{issuedDisplayNumber}
+                  </span>
+                )
+              ) : (
+                <span className="text-[13px] font-extrabold text-[var(--primary)]">
+                  يُخصَّص عند الحفظ
+                </span>
+              )}
+            </div>
+          </div>
         </div>
 
-        {/* Receipt Issuer Name Status Line */}
-        {currentReceiptName ? (
-          <div className="mb-[var(--space-5)] flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)]">
-            <UserIcon size={14} className="text-[var(--primary)] shrink-0" />
-            <span>سيصدر السند باسم:</span>
-            <span className="font-extrabold text-[var(--primary)]">{currentReceiptName}</span>
-          </div>
-        ) : !isGeneralManager ? (
-          <div className="mb-[var(--space-5)] px-[var(--space-4)] py-[var(--space-2)] rounded-xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 flex items-center gap-[var(--space-2)] text-xs font-bold text-amber-700 dark:text-amber-300">
-            <AlertCircle size={15} className="shrink-0 text-amber-600 dark:text-amber-400" />
-            <span>لم يُحدد اسمك في السند، راجع المدير العام</span>
-          </div>
-        ) : (
-          <div className="mb-[var(--space-5)] flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)]">
-            <UserIcon size={14} className="text-[var(--primary)] shrink-0" />
-            <span>سيصدر السند باسم:</span>
-            {resolvedIssuerName ? (
-              <span className="font-extrabold text-[var(--primary)]">{resolvedIssuerName}</span>
-            ) : (
-              <span className="font-bold text-amber-600 dark:text-amber-400">لم يُحدد بعد</span>
-            )}
-          </div>
-        )}
-
-        {/* Mobile/Tablet (<1024px) Shortcuts Popover toggled by "?" */}
+        {/* Collapsible Keyboard Shortcuts Panel (all viewports) */}
         <AnimatePresence>
           {showMobileShortcuts && (
             <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              className="lg:hidden mb-[var(--space-6)] p-[var(--space-4)] rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border)] text-xs space-y-[var(--space-3)]"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="overflow-hidden"
             >
-              <div className="flex items-center justify-between">
-                <span className="font-extrabold text-[var(--text)] flex items-center gap-[var(--space-2)]">
-                  <Keyboard size={15} className="text-[var(--primary)]" />
-                  اختصارات لوحة المفاتيح
-                </span>
+              <div className="mb-[var(--space-5)] px-[var(--space-4)] py-[var(--space-3)] rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-[var(--space-3)] text-[13px]">
+                <div className="flex flex-wrap items-center gap-[var(--space-2)]">
+                  <div className="inline-flex items-center gap-[var(--space-2)] bg-[var(--surface)] border border-[var(--border)] px-[var(--space-3)] py-[var(--space-1)] rounded-lg text-[var(--text)] font-semibold">
+                    <kbd className="font-mono bg-blue-50 dark:bg-blue-950 text-[var(--primary)] px-[var(--space-2)] py-0.5 rounded border border-blue-200 dark:border-blue-800 text-[13px] font-bold" dir="ltr">
+                      Ctrl + Enter
+                    </kbd>
+                    <span>إرسال وطباعة</span>
+                  </div>
+                  <div className="inline-flex items-center gap-[var(--space-2)] bg-[var(--surface)] border border-[var(--border)] px-[var(--space-3)] py-[var(--space-1)] rounded-lg text-[var(--text)] font-semibold">
+                    <kbd className="font-mono bg-amber-50 dark:bg-amber-950 text-[var(--gold-text)] px-[var(--space-2)] py-0.5 rounded border border-amber-200 dark:border-amber-800 text-[13px] font-bold" dir="ltr">
+                      Enter ↵
+                    </kbd>
+                    <span>إضافة حافلة</span>
+                  </div>
+                  <div className="inline-flex items-center gap-[var(--space-2)] bg-[var(--surface)] border border-[var(--border)] px-[var(--space-3)] py-[var(--space-1)] rounded-lg text-[var(--text)] font-semibold">
+                    <kbd className="font-mono bg-[var(--surface-subtle)] text-[var(--text-secondary)] px-[var(--space-2)] py-0.5 rounded border border-[var(--border)] text-[13px] font-bold" dir="ltr">
+                      Alt + C
+                    </kbd>
+                    <span>مسح الحقول</span>
+                  </div>
+                </div>
                 <button
                   type="button"
                   onClick={() => setShowMobileShortcuts(false)}
-                  aria-label="إغلاق"
-                  className="text-[var(--text-secondary)] hover:text-[var(--text)] cursor-pointer"
+                  aria-label="إغلاق الاختصارات"
+                  className="text-[var(--text-secondary)] hover:text-[var(--text)] cursor-pointer p-1"
                 >
                   <X size={16} />
                 </button>
               </div>
-              <div className="flex flex-wrap gap-[var(--space-2)]">
-                <div className="inline-flex items-center gap-[var(--space-2)] bg-[var(--surface)] border border-[var(--border)] px-[var(--space-3)] py-[var(--space-1)] rounded-lg font-semibold text-[var(--text)]">
-                  <kbd className="font-mono bg-blue-50 dark:bg-blue-950 text-[var(--primary)] px-[var(--space-2)] py-[var(--space-1)] rounded text-[11px] font-bold" dir="ltr">
-                    Ctrl + Enter
-                  </kbd>
-                  <span>إرسال وطباعة</span>
-                </div>
-                <div className="inline-flex items-center gap-[var(--space-2)] bg-[var(--surface)] border border-[var(--border)] px-[var(--space-3)] py-[var(--space-1)] rounded-lg font-semibold text-[var(--text)]">
-                  <kbd className="font-mono bg-amber-50 dark:bg-amber-950 text-[var(--gold-text)] px-[var(--space-2)] py-[var(--space-1)] rounded text-[11px] font-bold" dir="ltr">
-                    Enter ↵
-                  </kbd>
-                  <span>إضافة حافلة</span>
-                </div>
-                <div className="inline-flex items-center gap-[var(--space-2)] bg-[var(--surface)] border border-[var(--border)] px-[var(--space-3)] py-[var(--space-1)] rounded-lg font-semibold text-[var(--text)]">
-                  <kbd className="font-mono bg-[var(--surface-subtle)] text-[var(--text-secondary)] px-[var(--space-2)] py-[var(--space-1)] rounded text-[11px] font-bold" dir="ltr">
-                    Alt + C
-                  </kbd>
-                  <span>مسح الحقول</span>
-                </div>
-              </div>
             </motion.div>
           )}
         </AnimatePresence>
-
-        {/* Desktop (>=1024px) Keyboard Shortcuts Bar */}
-        <div className="hidden lg:flex bg-[var(--surface-subtle)] border border-[var(--border)] rounded-2xl px-[var(--space-5)] py-[var(--space-3)] mb-[var(--space-6)] items-center justify-between gap-[var(--space-3)] text-xs">
-          <div className="flex items-center gap-[var(--space-2)] text-[var(--text)] font-bold">
-            <Keyboard size={16} className="text-[var(--primary)] shrink-0" />
-            <span>اختصارات لوحة المفاتيح:</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-[var(--space-2)]">
-            <div className="inline-flex items-center gap-[var(--space-2)] bg-[var(--surface)] border border-[var(--border)] px-[var(--space-3)] py-[var(--space-1)] rounded-lg text-[var(--text)] font-semibold">
-              <kbd className="font-mono bg-blue-50 dark:bg-blue-950 text-[var(--primary)] px-[var(--space-2)] py-[var(--space-1)] rounded border border-blue-200 dark:border-blue-800 text-[11px] font-bold" dir="ltr">
-                Ctrl + Enter
-              </kbd>
-              <span>إرسال وطباعة</span>
-            </div>
-            <div className="inline-flex items-center gap-[var(--space-2)] bg-[var(--surface)] border border-[var(--border)] px-[var(--space-3)] py-[var(--space-1)] rounded-lg text-[var(--text)] font-semibold">
-              <kbd className="font-mono bg-amber-50 dark:bg-amber-950 text-[var(--gold-text)] px-[var(--space-2)] py-[var(--space-1)] rounded border border-amber-200 dark:border-amber-800 text-[11px] font-bold" dir="ltr">
-                Enter ↵
-              </kbd>
-              <span>إضافة حافلة</span>
-            </div>
-            <div className="inline-flex items-center gap-[var(--space-2)] bg-[var(--surface)] border border-[var(--border)] px-[var(--space-3)] py-[var(--space-1)] rounded-lg text-[var(--text)] font-semibold">
-              <kbd className="font-mono bg-[var(--surface-subtle)] text-[var(--text-secondary)] px-[var(--space-2)] py-[var(--space-1)] rounded border border-[var(--border)] text-[11px] font-bold" dir="ltr">
-                Alt + C
-              </kbd>
-              <span>مسح الحقول</span>
-            </div>
-          </div>
-        </div>
 
         {/* 2-Column Desktop (--space-6 gap) / Stacked Mobile (--space-8 between sections) */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-[var(--space-8)] lg:gap-[var(--space-6)]">
@@ -1678,7 +1649,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
             </div>
 
             <div className="group relative">
-              <label className="flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+              <label className="flex items-center gap-[var(--space-2)] text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
                 <UserIcon size={14} className="text-[var(--primary)]" />
                 {isWorkers ? 'اسم المستلم (مندوب العميل)' : 'اسم المستلم (مندوب الميدان)'}{' '}
                 <span className="text-red-500">*</span>
@@ -1699,7 +1670,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                 placeholder="أدخل اسم المندوب المستلم..."
               />
               {showReceiverNameError && (
-                <p className="mt-1.5 text-xs font-bold text-red-600 dark:text-red-400 flex items-center gap-1">
+                <p className="mt-1.5 text-[13px] font-bold text-red-600 dark:text-red-400 flex items-center gap-1">
                   <AlertCircle size={13} className="shrink-0" />
                   <span>{receiverNameError}</span>
                 </p>
@@ -1735,7 +1706,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--space-5)]">
               <div className="group relative">
-                <label className="flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+                <label className="flex items-center gap-[var(--space-2)] text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
                   <Phone size={14} className="text-[var(--primary)]" />
                   رقم موبايل المستلم <span className="text-red-500">*</span>
                 </label>
@@ -1750,7 +1721,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                   placeholder="05XXXXXXXX"
                 />
                 {showReceiverMobileError && (
-                  <p className="mt-1.5 text-xs font-bold text-red-600 dark:text-red-400 flex items-center gap-1">
+                  <p className="mt-1.5 text-[13px] font-bold text-red-600 dark:text-red-400 flex items-center gap-1">
                     <AlertCircle size={13} className="shrink-0" />
                     <span>{receiverMobileError}</span>
                   </p>
@@ -1785,7 +1756,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
               </div>
 
               <div className="group relative">
-                <label className="flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+                <label className="flex items-center gap-[var(--space-2)] text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
                   <CreditCard size={14} className="text-[var(--primary)]" />
                   رقم هوية المستلم <span className="text-red-500">*</span>
                 </label>
@@ -1812,13 +1783,13 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                   placeholder="10xxxxxxxx"
                 />
                 {showReceiverIdError && (
-                  <p className="mt-1.5 text-xs font-bold text-red-600 dark:text-red-400 flex items-center gap-1">
+                  <p className="mt-1.5 text-[13px] font-bold text-red-600 dark:text-red-400 flex items-center gap-1">
                     <AlertCircle size={13} className="shrink-0" />
                     <span>{receiverIdError}</span>
                   </p>
                 )}
                 {!showReceiverIdError && receiverIdWarning && (
-                  <p className="mt-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1">
+                  <p className="mt-1.5 text-[13px] font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1">
                     <AlertCircle size={13} className="shrink-0 text-amber-600 dark:text-amber-400" />
                     <span>{receiverIdWarning}</span>
                   </p>
@@ -1856,7 +1827,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
             {isWorkers ? (
               <div className="space-y-[var(--space-5)]">
                 <div className="group relative">
-                  <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+                  <label className="block text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
                     اسم العميل / الشركة <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -1875,7 +1846,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                     placeholder="أدخل اسم العميل أو الشركة..."
                   />
                   {showClientNameError && (
-                    <p className="mt-1.5 text-xs font-bold text-red-600 dark:text-red-400 flex items-center gap-1">
+                    <p className="mt-1.5 text-[13px] font-bold text-red-600 dark:text-red-400 flex items-center gap-1">
                       <AlertCircle size={13} className="shrink-0" />
                       <span>{clientNameError}</span>
                     </p>
@@ -1907,7 +1878,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                 </div>
 
                 <div>
-                  <label className="flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+                  <label className="flex items-center gap-[var(--space-2)] text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
                     <Layers size={13} className="text-[var(--primary)]" />
                     بموجب عقد / اتفاقية رقم (اختياري)
                   </label>
@@ -1924,7 +1895,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--space-5)]">
                   <div className="group relative">
-                    <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+                    <label className="block text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
                       رقم المكتب <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -1940,7 +1911,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                       placeholder="رقم المكتب..."
                     />
                     {showDelegateNumberError && (
-                      <p className="mt-1.5 text-xs font-bold text-red-600 dark:text-red-400 flex items-center gap-1">
+                      <p className="mt-1.5 text-[13px] font-bold text-red-600 dark:text-red-400 flex items-center gap-1">
                         <AlertCircle size={13} className="shrink-0" />
                         <span>{delegateNumberError}</span>
                       </p>
@@ -1965,7 +1936,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                                 >
                                   <span>{num}</span>
                                   {officeToOrgMap[num] && (
-                                    <span className="text-[11px] text-[var(--text-muted)] truncate max-w-[140px]">
+                                    <span className="text-[13px] text-[var(--text-muted)] truncate max-w-[140px]">
                                       {officeToOrgMap[num]}
                                     </span>
                                   )}
@@ -1977,7 +1948,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                   </div>
 
                   <div className="group relative">
-                    <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+                    <label className="block text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
                       التابع لمؤسسة
                     </label>
                     <input
@@ -2018,7 +1989,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-[var(--space-5)]">
                   <div className="sm:col-span-1">
-                    <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+                    <label className="block text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
                       عدد التذاكر
                     </label>
                     <input
@@ -2031,7 +2002,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                   </div>
 
                   <div className="sm:col-span-1">
-                    <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+                    <label className="block text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
                       عدد الحجاج
                     </label>
                     <input
@@ -2044,7 +2015,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                   </div>
 
                   <div className="sm:col-span-1">
-                    <label className="flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+                    <label className="flex items-center gap-[var(--space-2)] text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
                       <Layers size={13} className="text-[var(--primary)]" />
                       اعتماد رقم
                     </label>
@@ -2068,17 +2039,17 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                 <Bus size={17} className="text-[var(--primary)]" />
                 <h3 className="text-base font-extrabold text-[var(--text)]">الحافلات</h3>
               </div>
-              <span className="text-xs font-bold text-[var(--primary)] bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-[var(--space-3)] py-[var(--space-1)] rounded-lg tabular-nums">
+              <span className="text-[13px] font-bold text-[var(--primary)] bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-[var(--space-3)] py-[var(--space-1)] rounded-lg tabular-nums">
                 عدد الحافلات: {busesQuantity}
               </span>
             </div>
 
             <div className="bg-[var(--surface-subtle)] p-[var(--space-4)] lg:p-[var(--space-5)] rounded-3xl border border-[var(--border)] space-y-[var(--space-5)]">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-extrabold text-[var(--text)]">
+                <label className="text-[13px] font-extrabold text-[var(--text)]">
                   إضافة الحافلات المشمولة بالسند <span className="text-red-500">*</span>
                 </label>
-                <span className="text-xs font-bold text-[var(--text-secondary)] tabular-nums">
+                <span className="text-[13px] font-bold text-[var(--text-secondary)] tabular-nums">
                   المضافة: {selectedBuses.length}
                 </span>
               </div>
@@ -2134,7 +2105,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                   <motion.div
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="mt-[var(--space-2)] p-[var(--space-3)] rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-300 dark:border-red-800 text-xs space-y-[var(--space-2)]"
+                    className="mt-[var(--space-2)] p-[var(--space-3)] rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-300 dark:border-red-800 text-[13px] space-y-[var(--space-2)]"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 text-red-700 dark:text-red-300 font-bold">
@@ -2155,7 +2126,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                         <button
                           type="button"
                           onClick={() => setShowOverrideForm(true)}
-                          className="px-3 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-[11px] flex items-center gap-1 cursor-pointer transition-colors shrink-0"
+                          className="px-3 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-[13px] flex items-center gap-1 cursor-pointer transition-colors shrink-0"
                         >
                           <ShieldAlert size={13} />
                           <span>تجاوز</span>
@@ -2165,7 +2136,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
 
                     {isGeneralManager && !isWorkers && busConflict.kind !== 'workers' && showOverrideForm && (
                       <div className="pt-2 border-t border-red-200 dark:border-red-800/70 space-y-2">
-                        <label className="block text-[11px] font-bold text-red-700 dark:text-red-300">
+                        <label className="block text-[13px] font-bold text-red-700 dark:text-red-300">
                           سبب التجاوز (مطلوب 5 أحرف على الأقل — يُحفظ مع السند):
                         </label>
                         <input
@@ -2178,10 +2149,10 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                             }
                           }}
                           placeholder="اكتب سبب التجاوز..."
-                          className="w-full px-3 py-2 rounded-lg bg-[var(--surface)] border border-red-300 dark:border-red-700 text-xs font-semibold text-[var(--text)] outline-none focus:border-red-500"
+                          className="w-full px-3 py-2 rounded-lg bg-[var(--surface)] border border-red-300 dark:border-red-700 text-[13px] font-semibold text-[var(--text)] outline-none focus:border-red-500"
                         />
                         {overrideReasonError && (
-                          <p className="text-[11px] font-bold text-red-600 dark:text-red-400">
+                          <p className="text-[13px] font-bold text-red-600 dark:text-red-400">
                             {overrideReasonError}
                           </p>
                         )}
@@ -2189,7 +2160,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                           <button
                             type="button"
                             onClick={handleConfirmBusOverride}
-                            className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-[11px] cursor-pointer transition-colors"
+                            className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-[13px] cursor-pointer transition-colors"
                           >
                             تأكيد التجاوز وإضافة الحافلة
                           </button>
@@ -2200,7 +2171,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                               setOverrideReasonInput('');
                               setOverrideReasonError('');
                             }}
-                            className="px-3 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)] font-bold text-[11px] cursor-pointer"
+                            className="px-3 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)] font-bold text-[13px] cursor-pointer"
                           >
                             إلغاء
                           </button>
@@ -2211,7 +2182,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                 )}
 
                 {showBusesError && !busConflict && (
-                  <p className="mt-1.5 text-xs font-bold text-red-600 dark:text-red-400 flex items-center gap-1">
+                  <p className="mt-1.5 text-[13px] font-bold text-red-600 dark:text-red-400 flex items-center gap-1">
                     <AlertCircle size={13} className="shrink-0" />
                     <span>{busesCountError}</span>
                   </p>
@@ -2244,7 +2215,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                   <Phone size={15} className="absolute left-[var(--space-4)] top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
                 </div>
                 {driverPhoneWarning && (
-                  <p className="mt-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1">
+                  <p className="mt-1.5 text-[13px] font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1">
                     <AlertCircle size={13} className="shrink-0 text-amber-600 dark:text-amber-400" />
                     <span>{driverPhoneWarning}</span>
                   </p>
@@ -2259,7 +2230,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                     exit={{ opacity: 0, height: 0 }}
                     className="bg-[var(--surface)] rounded-2xl p-[var(--space-4)] border border-[var(--border)] overflow-hidden"
                   >
-                    <h4 className="text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-3)] tabular-nums">
+                    <h4 className="text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-3)] tabular-nums">
                       الحافلات المضافة ({selectedBuses.length})
                     </h4>
                     <div className="space-y-[var(--space-2)] max-h-44 overflow-y-auto">
@@ -2285,14 +2256,14 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                                 {bus.busNumber}
                               </span>
                               <span
-                                className={`text-[10px] px-[var(--space-2)] py-[var(--space-1)] rounded-md font-bold text-white ${
+                                className={`text-[13px] px-[var(--space-2)] py-[var(--space-1)] rounded-md font-bold text-white ${
                                   bus.overrideReason ? 'bg-amber-600' : 'bg-[#15803D]'
                                 }`}
                               >
                                 {bus.overrideReason ? 'تجاوز إداري' : 'جاهزة'}
                               </span>
                               {phoneWarn && (
-                                <span className="text-[10px] px-2 py-0.5 rounded-md font-bold bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-700">
+                                <span className="text-[13px] px-2 py-0.5 rounded-md font-bold bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-700">
                                   بدون جوال صحيح
                                 </span>
                               )}
@@ -2316,13 +2287,13 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-[var(--space-5)]">
               <div className="sm:col-span-2">
-                <label className="flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+                <label className="flex items-center gap-[var(--space-2)] text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
                   <UserIcon size={14} className="text-[var(--text-muted)]" />
                   السائق (تعريف تلقائي)
                 </label>
                 <div className="w-full px-[var(--space-4)] py-[var(--space-3)] bg-[var(--surface-subtle)] border border-dashed border-[var(--border)] rounded-2xl text-[var(--text)] font-bold min-h-[46px] flex items-center text-sm">
                   {driverName || (
-                    <span className="text-[var(--text-muted)] font-medium text-xs">
+                    <span className="text-[var(--text-muted)] font-medium text-[13px]">
                       سيظهر اسم السائق عند إدخال رقم الحافلة...
                     </span>
                   )}
@@ -2330,7 +2301,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
               </div>
 
               <div className="sm:col-span-1">
-                <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+                <label className="block text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
                   عدد الحافلات (تلقائي)
                 </label>
                 <input
@@ -2353,16 +2324,18 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-y-[var(--space-5)] lg:gap-x-[var(--space-6)]">
             <div>
-              <label className="flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+              <label className="flex items-center gap-[var(--space-2)] text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
                 <Calendar size={14} className="text-[var(--primary)]" />
                 التاريخ ميلادي / هجري (DD/MM/1448)
               </label>
               <div className="grid grid-cols-2 gap-[var(--space-5)]">
                 <input
                   type="date"
+                  dir="ltr"
+                  lang="en-GB"
                   value={customDate}
                   onChange={(e) => setCustomDate(e.target.value)}
-                  className={`${inputClass} tabular-nums`}
+                  className={`${inputClass} tabular-nums text-left`}
                 />
                 <input
                   type="text"
@@ -2376,7 +2349,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
             </div>
 
             <div>
-              <label className="flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+              <label className="flex items-center gap-[var(--space-2)] text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
                 <MapPin size={14} className="text-[var(--primary)]" />
                 خط السير والاتجاه
               </label>
@@ -2400,7 +2373,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
 
             <div className={`grid grid-cols-1 ${isWorkers ? 'sm:grid-cols-2' : 'sm:grid-cols-3'} gap-[var(--space-5)] lg:col-span-2`}>
               <div>
-                <label className="flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+                <label className="flex items-center gap-[var(--space-2)] text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
                   <MapPin size={14} className="text-[var(--primary)]" />
                   {isWorkers ? 'موقع التسليم' : 'مكان التحميل'}
                 </label>
@@ -2415,7 +2388,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
 
               {!isWorkers && (
                 <div>
-                  <label className="flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+                  <label className="flex items-center gap-[var(--space-2)] text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
                     <Layers size={14} className="text-[var(--primary)]" />
                     اسم الفندق
                   </label>
@@ -2430,7 +2403,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
               )}
 
               <div>
-                <label className="flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+                <label className="flex items-center gap-[var(--space-2)] text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
                   <Clock size={14} className="text-[var(--primary)]" />
                   توقيت الحركة
                 </label>
@@ -2445,7 +2418,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
             </div>
 
             <div className="lg:col-span-2">
-              <label className="flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
+              <label className="flex items-center gap-[var(--space-2)] text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-2)]">
                 <ClipboardList size={14} className="text-[var(--primary)]" />
                 ملاحظات إضافية
               </label>
@@ -2484,38 +2457,38 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                 <p className="text-sm font-bold leading-snug">
                   {isPrinting ? 'جاري تحضير السند للطباعة...' : status.msg}
                 </p>
-                <p className="text-xs opacity-90 font-medium mt-[var(--space-1)]">نظام محطة درة المنورة الرقمي</p>
+                <p className="text-[13px] opacity-90 font-medium mt-[var(--space-1)]">نظام محطة درة المنورة الرقمي</p>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
       </motion.div>
 
-      {/* Sticky Bottom Actions Bar */}
-      <div className="sticky bottom-3 z-30 mt-[var(--space-6)] bg-[var(--surface)]/95 backdrop-blur-md border border-[var(--border)] rounded-2xl p-[var(--space-4)] sm:p-[var(--space-5)] shadow-xl">
+      {/* Compact Single-Row Sticky Bottom Actions Bar */}
+      <div className="sticky bottom-3 z-30 mt-[var(--space-5)] bg-[var(--surface)]/95 backdrop-blur-md border border-[var(--border)] rounded-2xl px-[var(--space-3)] py-2.5 sm:px-[var(--space-4)] shadow-xl">
         {printAlert && (
-          <div className="mb-[var(--space-3)] p-[var(--space-3)] rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 flex flex-wrap items-center justify-between gap-[var(--space-2)] text-xs">
-            <div className="flex items-center gap-[var(--space-2)] font-bold text-[var(--gold-text)]">
-              <AlertCircle size={16} className="shrink-0" />
+          <div className="mb-2.5 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 flex flex-wrap items-center justify-between gap-2 text-[13px]">
+            <div className="flex items-center gap-2 font-bold text-[var(--gold-text)]">
+              <AlertCircle size={15} className="shrink-0" />
               <span>{printAlert.msg}</span>
             </div>
-            <div className="flex items-center gap-[var(--space-2)]">
+            <div className="flex items-center gap-2">
               {printAlert.blobUrl && (
                 <a
                   href={printAlert.blobUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 px-[var(--space-3)] py-[var(--space-1)] rounded-lg bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white font-bold transition-colors"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white font-bold transition-colors text-[13px]"
                 >
                   <ExternalLink size={13} />
-                  <span>فتح السند في تبويب جديد</span>
+                  <span>فتح السند</span>
                 </a>
               )}
               <button
                 type="button"
                 onClick={handleLegacyExport}
                 disabled={isLegacyExporting}
-                className="inline-flex items-center gap-1 px-[var(--space-3)] py-[var(--space-1)] rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] hover:border-[var(--primary)] font-bold cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] hover:border-[var(--primary)] font-bold cursor-pointer text-[13px]"
               >
                 <FileDown size={13} />
                 <span>تصدير بديل</span>
@@ -2533,34 +2506,34 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
         )}
 
         {!isOnline && (
-          <div className="mb-[var(--space-3)] p-[var(--space-3)] rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-300 dark:border-red-800 flex items-center gap-[var(--space-2)] text-xs font-bold text-red-700 dark:text-red-300">
-            <WifiOff size={16} className="shrink-0" />
+          <div className="mb-2.5 p-2.5 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-300 dark:border-red-800 flex items-center gap-2 text-[13px] font-bold text-red-700 dark:text-red-300">
+            <WifiOff size={15} className="shrink-0" />
             <span>الإصدار يحتاج اتصالاً بالإنترنت لضمان عدم تكرار الرقم</span>
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-[var(--space-3)]">
-          {/* Primary Action: إصدار وحفظ (print triggered only after save succeeds) */}
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-2">
+          {/* Primary Action */}
           <button
             type="button"
             disabled={!canSubmit}
             onClick={() => handleRegister()}
             title={!isOnline ? 'الإصدار يحتاج اتصالاً بالإنترنت لضمان عدم تكرار الرقم' : 'إصدار وطباعة / حفظ PDF (Ctrl + Enter)'}
-            className="flex-1 py-[var(--space-3)] px-[var(--space-6)] bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white rounded-xl font-extrabold text-base shadow-md transition-colors disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-[var(--text-muted)] disabled:shadow-none flex items-center justify-center gap-[var(--space-3)] cursor-pointer disabled:cursor-not-allowed"
+            className="flex-1 min-w-[190px] py-2.5 px-4 bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white rounded-xl font-extrabold text-sm shadow-sm transition-colors disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-[var(--text-muted)] disabled:shadow-none flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
           >
             {isSubmitting ? (
-              <Loader2 className="animate-spin" size={20} />
+              <Loader2 className="animate-spin" size={18} />
             ) : (
-              <Printer size={20} className="text-[var(--gold)]" />
+              <Printer size={18} className="text-[var(--gold)]" />
             )}
             <span>إصدار وطباعة / حفظ PDF</span>
           </button>
 
-          {hasRedErrors && (
+          {showValidationAlerts && (
             <button
               type="button"
               onClick={() => setSubmitAttempted(true)}
-              className="py-[var(--space-3)] px-[var(--space-4)] rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-800 text-red-700 dark:text-red-300 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="py-2.5 px-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-800 text-red-700 dark:text-red-300 font-bold text-[13px] flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
               title="اضغط لعرض الحقول التي تحتاج تصحيحاً"
             >
               <AlertCircle size={15} className="shrink-0" />
@@ -2579,92 +2552,72 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
             type="button"
             disabled={isSubmitting}
             onClick={handleSaveDraft}
-            className="py-[var(--space-3)] px-[var(--space-5)] bg-[var(--surface-subtle)] hover:bg-slate-200 dark:hover:bg-slate-800 text-[var(--text)] rounded-xl font-bold text-sm border border-[var(--border)] transition-colors flex items-center justify-center gap-[var(--space-2)] cursor-pointer disabled:opacity-60"
+            className="py-2.5 px-3.5 bg-[var(--surface-subtle)] hover:bg-slate-200 dark:hover:bg-slate-800 text-[var(--text)] rounded-xl font-bold text-[13px] border border-[var(--border)] transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 whitespace-nowrap"
           >
-            <Save size={18} className="text-[var(--primary)]" />
-            <span>حفظ كمسودة</span>
+            <Save size={16} className="text-[var(--primary)]" />
+            <span>مسودة</span>
           </button>
 
-          {/* Clear Fields: مسح الحقول */}
+          {/* Clear Fields */}
           <button
             type="button"
             disabled={!isFormDirty || isSubmitting}
             onClick={handleClear}
             title="مسح الحقول (Alt + C)"
-            className="py-[var(--space-3)] px-[var(--space-5)] bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-950/70 text-[var(--danger)] rounded-xl font-bold text-sm border border-red-200 dark:border-red-800 transition-colors flex items-center justify-center gap-[var(--space-2)] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+            className="py-2.5 px-3.5 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-950/70 text-[var(--danger)] rounded-xl font-bold text-[13px] border border-red-200 dark:border-red-800 transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
           >
-            <Trash2 size={18} />
-            <span>مسح الحقول</span>
+            <Trash2 size={16} />
+            <span>مسح</span>
           </button>
-        </div>
-        <div className="mt-[var(--space-2)] flex flex-wrap items-center justify-between gap-[var(--space-2)]">
-          <p className="text-[11px] font-semibold text-[var(--text-muted)] leading-relaxed">
-            اختر: الوجهة = حفظ كملف PDF، والهوامش = بلا، والرؤوس والتذييلات = معطّلة
-          </p>
-          <div className="flex items-center gap-[var(--space-2)]">
-            <button
-              type="button"
-              onClick={handlePrintLastIssued}
-              disabled={isPrinting || !lastIssuedVoucher}
-              title={
-                !lastIssuedVoucher
-                  ? 'تتفعّل الطباعة بعد حفظ السند بنجاح'
-                  : `إعادة طباعة السند رقم ${
-                      isWorkers
-                        ? lastIssuedVoucher.displayNumber || formatWorkerVoucherNumber(lastIssuedVoucher.voucherNumber)
-                        : lastIssuedVoucher.voucherNumber
-                    }`
-              }
-              className="inline-flex items-center gap-1.5 px-[var(--space-3)] py-[var(--space-1)] rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--primary)] text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-            >
-              {isPrinting ? <Loader2 size={12} className="animate-spin" /> : <Printer size={12} />}
-              <span>
-                {lastIssuedVoucher
-                  ? isWorkers
-                    ? (
-                        <>
-                          طباعة السند{' '}
-                          <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>
-                            {lastIssuedVoucher.displayNumber ||
-                              formatWorkerVoucherNumber(lastIssuedVoucher.voucherNumber)}
-                          </span>
-                        </>
-                      )
-                    : `طباعة السند #${lastIssuedVoucher.voucherNumber}`
-                  : 'طباعة السند'}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={handleLegacyExport}
-              disabled={isLegacyExporting || !lastIssuedVoucher}
-              title={!lastIssuedVoucher ? 'يتفعّل التصدير بعد حفظ السند بنجاح' : 'تصدير آخر سند محفوظ PDF'}
-              className="inline-flex items-center gap-1.5 px-[var(--space-3)] py-[var(--space-1)] rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--primary)] text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-            >
-              {isLegacyExporting ? <Loader2 size={12} className="animate-spin" /> : <FileDown size={12} />}
-              <span>تصدير بديل</span>
-            </button>
-          </div>
-        </div>
-        <div className="mt-[var(--space-2)] flex flex-wrap items-center justify-between gap-[var(--space-2)]">
-          <label className="inline-flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] cursor-pointer select-none">
+
+          {/* Print Last Issued */}
+          <button
+            type="button"
+            onClick={handlePrintLastIssued}
+            disabled={isPrinting || !lastIssuedVoucher}
+            title={
+              !lastIssuedVoucher
+                ? 'تتفعّل الطباعة بعد حفظ السند بنجاح'
+                : `إعادة طباعة السند رقم ${
+                    isWorkers
+                      ? lastIssuedVoucher.displayNumber || formatWorkerVoucherNumber(lastIssuedVoucher.voucherNumber)
+                      : lastIssuedVoucher.voucherNumber
+                  }`
+            }
+            className="py-2.5 px-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--primary)] text-[13px] font-bold transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
+          >
+            {isPrinting ? <Loader2 size={15} className="animate-spin" /> : <Printer size={15} />}
+            <span>
+              {lastIssuedVoucher
+                ? isWorkers
+                  ? (
+                      <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>
+                        {lastIssuedVoucher.displayNumber ||
+                          formatWorkerVoucherNumber(lastIssuedVoucher.voucherNumber)}
+                      </span>
+                    )
+                  : `#${lastIssuedVoucher.voucherNumber}`
+                : 'آخر سند'}
+            </span>
+          </button>
+
+          {/* Two Copies Checkbox */}
+          <label
+            className="inline-flex items-center gap-1.5 px-2 py-1 text-[13px] font-bold text-[var(--text-secondary)] cursor-pointer select-none whitespace-nowrap"
+            title={
+              isWorkers
+                ? 'تضمين نسختين في ملف PDF (نسخة العميل + نسخة الشركة)'
+                : 'تضمين نسختين في ملف PDF (نسخة المكتب + نسخة الشركة)'
+            }
+          >
             <input
               type="checkbox"
               checked={printTwoCopies}
               onChange={(e) => setPrintTwoCopies(e.target.checked)}
               className="w-4 h-4 rounded border-[var(--border)] accent-[var(--primary)] cursor-pointer"
             />
-            <span>
-              {isWorkers
-                ? 'تضمين نسختين في ملف PDF (نسخة العميل + نسخة الشركة)'
-                : 'تضمين نسختين في ملف PDF (نسخة المكتب + نسخة الشركة)'}
-            </span>
+            <span>نسختان</span>
           </label>
-          {selectedBuses.length === 0 && !isSubmitting && (
-            <p className="text-xs text-[var(--gold-text)] font-bold">
-              يجب إضافة حافلة واحدة على الأقل للإرسال
-            </p>
-          )}
         </div>
       </div>
     </div>

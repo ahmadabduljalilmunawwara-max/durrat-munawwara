@@ -230,7 +230,7 @@ export const PendingApproval: React.FC<PendingApprovalProps> = ({
           <button
             type="button"
             onClick={onLogout}
-            className="mt-[var(--space-2)] inline-flex items-center justify-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--danger)] transition-colors cursor-pointer py-[var(--space-2)]"
+            className="mt-[var(--space-2)] inline-flex items-center justify-center gap-[var(--space-2)] text-[13px] font-bold text-[var(--text-secondary)] hover:text-[var(--danger)] transition-colors cursor-pointer py-[var(--space-2)]"
           >
             <LogOut size={14} />
             <span>تسجيل الخروج</span>
@@ -264,7 +264,7 @@ export const PendingApproval: React.FC<PendingApprovalProps> = ({
         aria-label="مراحل تفعيل الحساب"
         className="mt-[var(--space-6)] bg-[var(--surface-subtle)] border border-[var(--border)] rounded-2xl p-[var(--space-3)] sm:p-[var(--space-4)]"
       >
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-[var(--space-2)] text-xs font-bold">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-[var(--space-2)] text-[13px] font-bold">
           {/* المرحلة 1 */}
           <div className="flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-2)] rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800 text-[var(--success)]">
             <span className="w-5 h-5 rounded-lg bg-[var(--success)] text-white flex items-center justify-center shrink-0">
@@ -300,8 +300,8 @@ export const PendingApproval: React.FC<PendingApprovalProps> = ({
         <div className="flex items-start gap-[var(--space-2)] min-w-0">
           <UserIcon size={16} className="text-[var(--primary)] mt-0.5 shrink-0" />
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-[var(--text-muted)]">اسم المستخدم</p>
-            <p className="text-xs sm:text-sm font-extrabold text-[var(--text)] truncate">
+            <p className="text-[13px] font-bold text-[var(--text-muted)]">اسم المستخدم</p>
+            <p className="text-[13px] sm:text-sm font-extrabold text-[var(--text)] truncate">
               {displayUserName}
             </p>
           </div>
@@ -310,10 +310,10 @@ export const PendingApproval: React.FC<PendingApprovalProps> = ({
         <div className="flex items-start gap-[var(--space-2)] min-w-0">
           <Mail size={16} className="text-[var(--primary)] mt-0.5 shrink-0" />
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-[var(--text-muted)]">{contactLabel}</p>
+            <p className="text-[13px] font-bold text-[var(--text-muted)]">{contactLabel}</p>
             <p
               dir="ltr"
-              className="text-xs sm:text-sm font-bold text-[var(--text)] truncate text-right"
+              className="text-[13px] sm:text-sm font-bold text-[var(--text)] truncate text-right"
             >
               {contactValue}
             </p>
@@ -323,8 +323,8 @@ export const PendingApproval: React.FC<PendingApprovalProps> = ({
         <div className="flex items-start gap-[var(--space-2)] min-w-0">
           <Calendar size={16} className="text-[var(--primary)] mt-0.5 shrink-0" />
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-[var(--text-muted)]">تاريخ التسجيل</p>
-            <p className="text-xs sm:text-sm font-extrabold text-[var(--text)] tabular-nums">
+            <p className="text-[13px] font-bold text-[var(--text-muted)]">تاريخ التسجيل</p>
+            <p className="text-[13px] sm:text-sm font-extrabold text-[var(--text)] tabular-nums">
               {formatRegistrationDate(registeredAt)}
             </p>
           </div>
@@ -333,10 +333,10 @@ export const PendingApproval: React.FC<PendingApprovalProps> = ({
 
       {/* فقرة ماذا بعد؟ */}
       <div className="mt-[var(--space-5)] bg-blue-50/50 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-800/70 border-r-4 border-r-[var(--primary)] rounded-2xl p-[var(--space-4)] text-right">
-        <h3 className="text-xs font-extrabold text-[var(--primary)] mb-[var(--space-1)]">
+        <h3 className="text-[13px] font-extrabold text-[var(--primary)] mb-[var(--space-1)]">
           ماذا بعد؟
         </h3>
-        <p className="text-xs sm:text-sm font-medium text-[var(--text-secondary)] leading-relaxed">
+        <p className="text-[13px] sm:text-sm font-medium text-[var(--text-secondary)] leading-relaxed">
           سيتم تحويلك تلقائيًا فور اعتماد حسابك. يمكنك التواصل مع المدير{' '}
           <strong className="font-extrabold text-[var(--text)]">عبد الحميد سالمة</strong> لتسريع
           الاعتماد.
@@ -361,11 +361,11 @@ export const PendingApproval: React.FC<PendingApprovalProps> = ({
 
         {/* منطقة الإعلان الحي لحالة الفحص */}
         <div aria-live="polite" className="text-center space-y-[var(--space-1)]">
-          <p className="text-xs font-semibold text-[var(--text-muted)] tabular-nums">
+          <p className="text-[13px] font-semibold text-[var(--text-muted)] tabular-nums">
             آخر تحقق: {formatElapsedSince(lastCheckedAt, nowTick)}
           </p>
           {errorMsg && (
-            <p className="text-xs font-bold text-[var(--warning)]">{errorMsg}</p>
+            <p className="text-[13px] font-bold text-[var(--warning)]">{errorMsg}</p>
           )}
         </div>
 
@@ -383,7 +383,7 @@ export const PendingApproval: React.FC<PendingApprovalProps> = ({
           <button
             type="button"
             onClick={onLogout}
-            className="inline-flex items-center justify-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--danger)] transition-colors cursor-pointer py-[var(--space-1)] px-[var(--space-3)]"
+            className="inline-flex items-center justify-center gap-[var(--space-2)] text-[13px] font-bold text-[var(--text-secondary)] hover:text-[var(--danger)] transition-colors cursor-pointer py-[var(--space-1)] px-[var(--space-3)]"
           >
             <LogOut size={14} />
             <span>تسجيل الخروج</span>

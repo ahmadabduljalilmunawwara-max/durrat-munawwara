@@ -275,7 +275,7 @@ export function UsersManagement() {
                     onClick={() => setEditingUserId(null)}
                     className="p-[var(--space-2)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] border border-[var(--border)] rounded-lg hover:bg-[var(--surface)] transition-colors cursor-pointer"
                   >
-                    <span className="text-[10px] font-bold">إلغاء</span>
+                    <span className="text-[13px] font-bold">إلغاء</span>
                   </button>
                 </div>
               ) : (
@@ -284,7 +284,7 @@ export function UsersManagement() {
                     {u.displayName || u.email || 'مستخدم'}
                   </h3>
                   {!isAccountActive && (
-                    <span className="text-[10px] bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300 border border-red-200 dark:border-red-800 px-[var(--space-2)] py-[var(--space-1)] rounded-full font-extrabold">
+                    <span className="text-[13px] bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300 border border-red-200 dark:border-red-800 px-[var(--space-2)] py-[var(--space-1)] rounded-full font-extrabold">
                       معطّل
                     </span>
                   )}
@@ -310,7 +310,7 @@ export function UsersManagement() {
                     value={u.role}
                     onChange={(e) => handleRoleUpdate(u.id, e.target.value as UserRole)}
                     disabled={isSaving}
-                    className={`text-[10px] px-[var(--space-2)] py-[var(--space-1)] rounded-full font-bold bg-[var(--surface)] border border-[var(--border)] focus:ring-2 focus:ring-blue-500/20 outline-none cursor-pointer hover:border-[var(--primary)] transition-all font-sans disabled:opacity-50 ${
+                    className={`text-[13px] px-[var(--space-2)] py-[var(--space-1)] rounded-full font-bold bg-[var(--surface)] border border-[var(--border)] focus:ring-2 focus:ring-blue-500/20 outline-none cursor-pointer hover:border-[var(--primary)] transition-all font-sans disabled:opacity-50 ${
                       u.role === 'pending'
                         ? 'text-[var(--gold-text)] border-amber-300 dark:border-amber-700'
                         : u.role === 'rejected'
@@ -325,7 +325,7 @@ export function UsersManagement() {
                   </select>
                 ) : (
                   <span
-                    className={`text-[10px] px-[var(--space-3)] py-[var(--space-1)] rounded-full font-bold ${
+                    className={`text-[13px] px-[var(--space-3)] py-[var(--space-1)] rounded-full font-bold ${
                       u.role === 'general_manager'
                         ? 'bg-amber-100 text-[#B45309] dark:bg-amber-900/40 dark:text-[#FBBF24]'
                         : u.role === 'supervisor'
@@ -351,7 +351,7 @@ export function UsersManagement() {
               </div>
             </div>
 
-            <div className="flex items-center gap-[var(--space-2)] mb-[var(--space-1)] text-xs">
+            <div className="flex items-center gap-[var(--space-2)] mb-[var(--space-1)] text-[13px]">
               <span className="font-semibold text-[var(--text-secondary)]">
                 يظهر في السند:{' '}
                 {sanitizeReceiptName(u.receiptName) ? (
@@ -378,17 +378,17 @@ export function UsersManagement() {
             </div>
 
             <div className="flex items-center gap-[var(--space-2)] flex-wrap">
-              <span dir="ltr" className="text-[11px] font-bold text-[var(--text-muted)] tracking-wide">
+              <span dir="ltr" className="text-[13px] font-bold text-[var(--text-muted)] tracking-wide">
                 {u.email || '—'}
               </span>
-              <span className="text-[var(--text-muted)] text-xs font-bold">·</span>
-              <span className="text-[10px] bg-blue-50 dark:bg-blue-950/40 text-[var(--primary)] px-[var(--space-2)] py-[var(--space-1)] rounded-full font-bold">
+              <span className="text-[var(--text-muted)] text-[13px] font-bold">·</span>
+              <span className="text-[13px] bg-blue-50 dark:bg-blue-950/40 text-[var(--primary)] px-[var(--space-2)] py-[var(--space-1)] rounded-full font-bold">
                 Google Auth
               </span>
               {formattedUpdateDate && (
                 <>
-                  <span className="text-[var(--text-muted)] text-xs font-bold">·</span>
-                  <span className="text-[10px] text-[var(--text-muted)] font-medium border-b border-[var(--border)]">
+                  <span className="text-[var(--text-muted)] text-[13px] font-bold">·</span>
+                  <span className="text-[13px] text-[var(--text-muted)] font-medium border-b border-[var(--border)]">
                     تحديث: {formattedUpdateDate}
                   </span>
                 </>
@@ -405,7 +405,7 @@ export function UsersManagement() {
                     onChange={(e) => handleWorkerVoucherAccessToggle(u.id, e.target.checked)}
                     className="w-4 h-4 rounded accent-[var(--primary)] cursor-pointer disabled:opacity-50"
                   />
-                  <span className="text-xs font-bold text-[var(--text)]">سندات نقل العمال</span>
+                  <span className="text-[13px] font-bold text-[var(--text)]">سندات نقل العمال</span>
                 </label>
               </div>
             )}
@@ -418,7 +418,7 @@ export function UsersManagement() {
               type="button"
               disabled={isSaving}
               onClick={() => handleActiveToggle(u.id, !isAccountActive)}
-              className={`px-[var(--space-4)] py-[var(--space-2)] min-h-[42px] rounded-xl font-bold text-xs inline-flex items-center gap-[var(--space-2)] border transition-all cursor-pointer disabled:opacity-50 ${
+              className={`px-[var(--space-4)] py-[var(--space-2)] min-h-[42px] rounded-xl font-bold text-[13px] inline-flex items-center gap-[var(--space-2)] border transition-all cursor-pointer disabled:opacity-50 ${
                 isAccountActive
                   ? 'bg-red-50 dark:bg-red-950/40 text-[var(--danger)] border-red-200 dark:border-red-800 hover:bg-red-100 dark:hover:bg-red-950/70'
                   : 'bg-emerald-50 dark:bg-emerald-950/40 text-[var(--success)] border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-950/70'
@@ -448,13 +448,13 @@ export function UsersManagement() {
       <div className="grid grid-cols-2 md:grid-cols-5 gap-[var(--space-4)]">
         <div className="bg-[var(--surface)] p-[var(--space-4)] lg:p-[var(--space-6)] rounded-2xl border border-[var(--border)] shadow-2xs transition-all hover:shadow-sm">
           <div className="flex items-center gap-[var(--space-3)] mb-[var(--space-3)]">
-            <div className="w-8 h-8 bg-[var(--navy)] text-white rounded-xl flex items-center justify-center">
+            <div className="w-8 h-8 bg-[var(--navy)] dark:bg-slate-700 dark:ring-1 dark:ring-slate-500/60 text-white rounded-xl flex items-center justify-center">
               <Users size={16} />
             </div>
-            <span className="text-xs font-bold text-[var(--text-secondary)]">الإجمالي</span>
+            <span className="text-[13px] font-bold text-[var(--text-secondary)]">الإجمالي</span>
           </div>
           <div className="text-3xl font-extrabold text-[var(--text)] tabular-nums">{stats.total}</div>
-          <div className="text-xs font-medium text-[var(--text-muted)] mt-[var(--space-1)]">مستخدم مسجل</div>
+          <div className="text-[13px] font-medium text-[var(--text-muted)] mt-[var(--space-1)]">مستخدم مسجل</div>
         </div>
 
         <div className="bg-[var(--surface)] p-[var(--space-4)] lg:p-[var(--space-6)] rounded-2xl border border-[var(--border)] shadow-2xs transition-all hover:shadow-sm">
@@ -462,21 +462,21 @@ export function UsersManagement() {
             <div className="w-8 h-8 bg-[var(--gold)] text-[#0F172A] rounded-xl flex items-center justify-center">
               <Crown size={16} />
             </div>
-            <span className="text-xs font-bold text-[var(--gold-text)]">المدراء</span>
+            <span className="text-[13px] font-bold text-[var(--gold-text)]">المدراء</span>
           </div>
           <div className="text-3xl font-extrabold text-[var(--text)] tabular-nums">{stats.gm}</div>
-          <div className="text-xs font-medium text-[var(--text-muted)] mt-[var(--space-1)]">مدير عام</div>
+          <div className="text-[13px] font-medium text-[var(--text-muted)] mt-[var(--space-1)]">مدير عام</div>
         </div>
 
         <div className="bg-[var(--surface)] p-[var(--space-4)] lg:p-[var(--space-6)] rounded-2xl border border-[var(--border)] shadow-2xs transition-all hover:shadow-sm">
           <div className="flex items-center gap-[var(--space-3)] mb-[var(--space-3)]">
-            <div className="w-8 h-8 bg-[var(--navy)] text-[var(--gold)] rounded-xl flex items-center justify-center">
+            <div className="w-8 h-8 bg-[var(--navy)] dark:bg-slate-700 dark:ring-1 dark:ring-slate-500/60 text-[var(--gold)] rounded-xl flex items-center justify-center">
               <UserCog size={16} />
             </div>
-            <span className="text-xs font-bold text-[var(--primary)]">المشرفين</span>
+            <span className="text-[13px] font-bold text-[var(--primary)]">المشرفين</span>
           </div>
           <div className="text-3xl font-extrabold text-[var(--text)] tabular-nums">{stats.supervisor}</div>
-          <div className="text-xs font-medium text-[var(--text-muted)] mt-[var(--space-1)]">مشرف نشط</div>
+          <div className="text-[13px] font-medium text-[var(--text-muted)] mt-[var(--space-1)]">مشرف نشط</div>
         </div>
 
         <div className="bg-[var(--surface)] p-[var(--space-4)] lg:p-[var(--space-6)] rounded-2xl border border-[var(--border)] shadow-2xs transition-all hover:shadow-sm">
@@ -484,10 +484,10 @@ export function UsersManagement() {
             <div className="w-8 h-8 bg-[var(--btn-primary)] text-white rounded-xl flex items-center justify-center">
               <UserCircle size={16} />
             </div>
-            <span className="text-xs font-bold text-[var(--primary)]">المدخلين</span>
+            <span className="text-[13px] font-bold text-[var(--primary)]">المدخلين</span>
           </div>
           <div className="text-3xl font-extrabold text-[var(--text)] tabular-nums">{stats.dataEntry}</div>
-          <div className="text-xs font-medium text-[var(--text-muted)] mt-[var(--space-1)]">مدخل بيانات</div>
+          <div className="text-[13px] font-medium text-[var(--text-muted)] mt-[var(--space-1)]">مدخل بيانات</div>
         </div>
 
         <div className="bg-[var(--surface)] p-[var(--space-4)] lg:p-[var(--space-6)] rounded-2xl border border-amber-300 dark:border-amber-800/80 shadow-2xs transition-all hover:shadow-sm">
@@ -495,10 +495,10 @@ export function UsersManagement() {
             <div className="w-8 h-8 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-[var(--gold-text)] rounded-xl flex items-center justify-center">
               <UserPlus size={16} />
             </div>
-            <span className="text-xs font-bold text-[var(--gold-text)]">الانتظار</span>
+            <span className="text-[13px] font-bold text-[var(--gold-text)]">الانتظار</span>
           </div>
           <div className="text-3xl font-extrabold text-[var(--gold-text)] tabular-nums">{stats.pending}</div>
-          <div className="text-xs font-medium text-[var(--text-muted)] mt-[var(--space-1)]">بانتظار الموافقة</div>
+          <div className="text-[13px] font-medium text-[var(--text-muted)] mt-[var(--space-1)]">بانتظار الموافقة</div>
         </div>
       </div>
 
@@ -507,7 +507,7 @@ export function UsersManagement() {
         <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200/70 dark:border-blue-800 text-[var(--primary)] flex items-center justify-center shrink-0">
           <ShieldCheck size={20} />
         </div>
-        <div className="text-xs sm:text-sm font-semibold text-[var(--text-secondary)] leading-relaxed">
+        <div className="text-[13px] sm:text-sm font-semibold text-[var(--text-secondary)] leading-relaxed">
           <p className="font-extrabold text-[var(--text)] mb-0.5">
             الدخول المعتمد عبر حسابات Google فقط
           </p>
@@ -537,7 +537,7 @@ export function UsersManagement() {
             <div className="space-y-[var(--space-3)]">
               <div className="flex items-center gap-[var(--space-2)] px-[var(--space-1)] text-[var(--gold-text)]">
                 <UserPlus size={17} />
-                <span className="text-xs font-extrabold">بانتظار الموافقة ({pendingUsers.length})</span>
+                <span className="text-[13px] font-extrabold">بانتظار الموافقة ({pendingUsers.length})</span>
               </div>
               <div className="space-y-[var(--space-3)]">
                 {pendingUsers.map((u) => (
@@ -552,7 +552,7 @@ export function UsersManagement() {
               {(pendingUsers.length > 0 || disabledUsers.length > 0) && (
                 <div className="flex items-center gap-[var(--space-2)] px-[var(--space-1)] text-[var(--text-secondary)] mt-[var(--space-2)]">
                   <User size={17} />
-                  <span className="text-xs font-extrabold">المستخدمون المفعّلون ({activeUsers.length})</span>
+                  <span className="text-[13px] font-extrabold">المستخدمون المفعّلون ({activeUsers.length})</span>
                 </div>
               )}
               <div className="space-y-[var(--space-3)]">
@@ -567,7 +567,7 @@ export function UsersManagement() {
             <div className="space-y-[var(--space-3)]">
               <div className="flex items-center gap-[var(--space-2)] px-[var(--space-1)] text-[var(--danger)] mt-[var(--space-2)]">
                 <Ban size={17} />
-                <span className="text-xs font-extrabold">الحسابات المعطّلة ({disabledUsers.length})</span>
+                <span className="text-[13px] font-extrabold">الحسابات المعطّلة ({disabledUsers.length})</span>
               </div>
               <div className="space-y-[var(--space-3)]">
                 {disabledUsers.map((u) => (
@@ -606,7 +606,7 @@ export function UsersManagement() {
                   <h4 className="text-sm font-black text-[var(--text)] truncate">
                     الاسم الظاهر في السند
                   </h4>
-                  <p className="text-[11px] font-bold text-[var(--text-muted)] truncate">
+                  <p className="text-[13px] font-bold text-[var(--text-muted)] truncate">
                     {receiptModalUser.displayName || receiptModalUser.email}
                   </p>
                 </div>
@@ -627,11 +627,11 @@ export function UsersManagement() {
                 <div className="flex items-center justify-between mb-[var(--space-2)]">
                   <label
                     htmlFor="receipt-name-input"
-                    className="block text-xs font-bold text-[var(--text-secondary)]"
+                    className="block text-[13px] font-bold text-[var(--text-secondary)]"
                   >
                     الاسم الظاهر في السند
                   </label>
-                  <span className="text-[11px] font-bold text-[var(--text-muted)] tabular-nums" dir="ltr">
+                  <span className="text-[13px] font-bold text-[var(--text-muted)] tabular-nums" dir="ltr">
                     {receiptNameInput.trim().length}/{MAX_RECEIPT_NAME_LENGTH}
                   </span>
                 </div>
@@ -645,7 +645,7 @@ export function UsersManagement() {
                   placeholder="مثال: أحمد عبدالجليل"
                   className="w-full px-[var(--space-4)] py-[var(--space-3)] bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl focus:bg-[var(--surface)] focus:ring-4 focus:ring-blue-500/10 focus:border-[var(--primary)] outline-none transition-all font-bold text-sm text-[var(--text)]"
                 />
-                <p className="mt-[var(--space-2)] text-[11px] font-semibold text-[var(--text-muted)] leading-relaxed">
+                <p className="mt-[var(--space-2)] text-[13px] font-semibold text-[var(--text-muted)] leading-relaxed">
                   هذا الاسم سيُطبع في السندات التي يصدرها هذا المستخدم
                 </p>
               </div>
@@ -655,14 +655,14 @@ export function UsersManagement() {
                   type="button"
                   onClick={closeReceiptNameModal}
                   disabled={isSavingReceiptName}
-                  className="px-[var(--space-5)] py-[var(--space-2)] rounded-xl bg-[var(--surface-subtle)] hover:bg-[var(--border)] border border-[var(--border)] text-xs font-bold text-[var(--text-secondary)] transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-[var(--space-5)] py-[var(--space-2)] rounded-xl bg-[var(--surface-subtle)] hover:bg-[var(--border)] border border-[var(--border)] text-[13px] font-bold text-[var(--text-secondary)] transition-colors cursor-pointer disabled:opacity-50"
                 >
                   إلغاء
                 </button>
                 <button
                   type="submit"
                   disabled={isSavingReceiptName}
-                  className="px-[var(--space-5)] py-[var(--space-2)] rounded-xl bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white text-xs font-bold flex items-center gap-[var(--space-2)] transition-colors shadow-sm cursor-pointer disabled:opacity-60"
+                  className="px-[var(--space-5)] py-[var(--space-2)] rounded-xl bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white text-[13px] font-bold flex items-center gap-[var(--space-2)] transition-colors shadow-sm cursor-pointer disabled:opacity-60"
                 >
                   {isSavingReceiptName ? (
                     <Loader2 size={14} className="animate-spin" />

@@ -885,43 +885,32 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
   return (
     <div className="w-full space-y-[var(--space-3)]" dir="rtl">
       
-      {/* Top Header Card */}
-      <div className="bg-[var(--surface)] rounded-2xl border border-[var(--border)] shadow-2xs p-[var(--space-4)] lg:p-[var(--space-6)]">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-[var(--space-6)] pb-[var(--space-6)] border-b border-[var(--border)]">
-          <div className="flex items-center gap-[var(--space-4)]">
-            <div className="w-14 h-14 bg-[var(--navy)] rounded-2xl flex items-center justify-center text-[var(--gold)] shadow-lg ring-4 ring-blue-50 dark:ring-blue-950/50">
-              <Search size={28} />
-            </div>
-            <div>
-              <div className="flex items-center gap-[var(--space-3)]">
-                <h2 className="text-2xl font-black text-[var(--text)]">البحث والأرشيف الشامل</h2>
-                <span className="bg-emerald-50 dark:bg-emerald-950/40 text-[var(--success)] text-xs font-black px-[var(--space-3)] py-[var(--space-1)] rounded-full border border-emerald-200 dark:border-emerald-800/70 flex items-center gap-[var(--space-2)]">
-                  <span className="w-2 h-2 rounded-full bg-[var(--success)] animate-pulse"></span>
-                  تحديث لحظي
-                </span>
-              </div>
-              <p className="text-xs text-[var(--text-secondary)] font-bold mt-[var(--space-1)]">
-                استعراض وتصفية السجلات، وتوليد كشوفات وتقارير PDF الشهرية والموسمية
-              </p>
-            </div>
+      {/* Compact Single-Row Action & Season Card (no duplicated page title) */}
+      <div className="bg-[var(--surface)] rounded-2xl border border-[var(--border)] shadow-2xs p-[var(--space-4)] sm:p-[var(--space-5)]">
+        <div className="flex flex-wrap items-center justify-between gap-[var(--space-3)] pb-[var(--space-4)] border-b border-[var(--border)]">
+          <div className="flex flex-wrap items-center gap-[var(--space-2)]">
+            <span className="bg-emerald-50 dark:bg-emerald-950/40 text-[var(--success)] text-[13px] font-black px-[var(--space-3)] py-[var(--space-1)] rounded-full border border-emerald-200 dark:border-emerald-800/70 flex items-center gap-[var(--space-2)]">
+              <span className="w-2 h-2 rounded-full bg-[var(--success)] animate-pulse"></span>
+              تحديث لحظي
+            </span>
           </div>
 
           {/* Action Buttons for Managers */}
-          <div className="flex flex-wrap items-center gap-[var(--space-3)]">
+          <div className="flex flex-wrap items-center gap-[var(--space-2)] sm:gap-[var(--space-3)]">
             <button
               onClick={() => setIsReportModalOpen(true)}
-              className="flex items-center gap-[var(--space-2)] px-[var(--space-6)] py-[var(--space-3)] bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white rounded-2xl font-black text-sm transition-all shadow-lg hover:scale-[1.02] active:scale-[0.98]"
+              className="flex items-center gap-[var(--space-2)] px-[var(--space-4)] sm:px-[var(--space-5)] py-2.5 bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white rounded-xl font-black text-[13px] sm:text-sm transition-all shadow-sm"
             >
-              <FileText size={18} />
+              <FileText size={17} />
               <span>توليد كشف وتقارير PDF</span>
-              <Sparkles size={16} className="text-[var(--gold)]" />
+              <Sparkles size={15} className="text-[var(--gold)]" />
             </button>
 
             {activeFilteredVouchers.length > 0 && (
               <button
                 onClick={printOfficeReport}
                 disabled={isPrinting === '__bulk_office__'}
-                className="flex items-center gap-[var(--space-2)] px-[var(--space-5)] py-[var(--space-3)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] rounded-2xl font-bold text-sm hover:bg-blue-50/40 dark:hover:bg-blue-950/30 transition-all border border-[var(--border)] disabled:opacity-60 cursor-pointer"
+                className="flex items-center gap-[var(--space-2)] px-[var(--space-4)] py-2.5 bg-[var(--surface-subtle)] text-[var(--text-secondary)] rounded-xl font-bold text-[13px] sm:text-sm hover:bg-blue-50/40 dark:hover:bg-blue-950/30 transition-all border border-[var(--border)] disabled:opacity-60 cursor-pointer"
                 title="طباعة كشف مجمع للحافلات المستعرضة"
               >
                 {isPrinting === '__bulk_office__' ? <Loader2 size={16} className="animate-spin" /> : <Printer size={16} />}
@@ -932,7 +921,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
         </div>
 
         {printAlert?.voucherId === '__bulk_office__' && (
-          <div className="mt-[var(--space-4)] p-[var(--space-3)] rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 flex flex-wrap items-center justify-between gap-[var(--space-3)] text-xs">
+          <div className="mt-[var(--space-4)] p-[var(--space-3)] rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 flex flex-wrap items-center justify-between gap-[var(--space-3)] text-[13px]">
             <div className="flex items-center gap-2 font-bold text-[var(--gold-text)]">
               <AlertCircle size={16} className="shrink-0" />
               <span>{printAlert.msg}</span>
@@ -953,17 +942,17 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
 
         {/* Season Selector Tabs */}
         <div className="mt-[var(--space-6)] flex flex-wrap items-center gap-[var(--space-2)]">
-          <div className="text-xs font-black text-[var(--text-secondary)] ml-[var(--space-2)]">الموسم:</div>
+          <div className="text-[13px] font-black text-[var(--text-secondary)] ml-[var(--space-2)]">الموسم:</div>
           <button
             onClick={() => setSelectedSeason('1448')}
-            className={`px-[var(--space-4)] py-[var(--space-2)] rounded-xl text-xs font-black transition-all flex items-center gap-[var(--space-2)] ${
+            className={`px-[var(--space-4)] py-[var(--space-2)] rounded-xl text-[13px] font-black transition-all flex items-center gap-[var(--space-2)] ${
               selectedSeason === '1448'
                 ? 'bg-[var(--btn-primary)] text-white shadow-md'
                 : 'bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:bg-blue-50/40 dark:hover:bg-blue-950/30 border border-[var(--border)]'
             }`}
           >
             <span>موسم 1448 هـ (الحالي)</span>
-            <span className={`px-[var(--space-2)] py-[var(--space-1)] rounded-full text-[11px] font-black tabular-nums ${
+            <span className={`px-[var(--space-2)] py-[var(--space-1)] rounded-full text-[13px] font-black tabular-nums ${
               selectedSeason === '1448' ? 'bg-blue-900 text-white' : 'bg-[var(--surface)] text-[var(--text)] border border-[var(--border)]'
             }`}>
               {countSeason1448}
@@ -972,14 +961,14 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
 
           <button
             onClick={() => setSelectedSeason('1447')}
-            className={`px-[var(--space-4)] py-[var(--space-2)] rounded-xl text-xs font-black transition-all flex items-center gap-[var(--space-2)] ${
+            className={`px-[var(--space-4)] py-[var(--space-2)] rounded-xl text-[13px] font-black transition-all flex items-center gap-[var(--space-2)] ${
               selectedSeason === '1447'
                 ? 'bg-[var(--gold)] text-[#0F172A] shadow-md'
                 : 'bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:bg-amber-50/40 dark:hover:bg-amber-950/30 border border-[var(--border)]'
             }`}
           >
             <span>موسم 1447 هـ (المؤرشف)</span>
-            <span className={`px-[var(--space-2)] py-[var(--space-1)] rounded-full text-[11px] font-black tabular-nums ${
+            <span className={`px-[var(--space-2)] py-[var(--space-1)] rounded-full text-[13px] font-black tabular-nums ${
               selectedSeason === '1447' ? 'bg-[#0F172A]/15 text-[#0F172A]' : 'bg-[var(--surface)] text-[var(--text)] border border-[var(--border)]'
             }`}>
               {countSeason1447}
@@ -988,21 +977,21 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
 
           <button
             onClick={() => setSelectedSeason('all')}
-            className={`px-[var(--space-4)] py-[var(--space-2)] rounded-xl text-xs font-black transition-all flex items-center gap-[var(--space-2)] ${
+            className={`px-[var(--space-4)] py-[var(--space-2)] rounded-xl text-[13px] font-black transition-all flex items-center gap-[var(--space-2)] ${
               selectedSeason === 'all'
-                ? 'bg-[var(--navy)] text-white shadow-md'
+                ? 'bg-[var(--navy)] dark:bg-slate-100 text-white dark:text-slate-900 shadow-md'
                 : 'bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:bg-[var(--surface)] border border-[var(--border)]'
             }`}
           >
             <span>جميع المواسم</span>
-            <span className={`px-[var(--space-2)] py-[var(--space-1)] rounded-full text-[11px] font-black tabular-nums ${
-              selectedSeason === 'all' ? 'bg-slate-700 text-white' : 'bg-[var(--surface)] text-[var(--text)] border border-[var(--border)]'
+            <span className={`px-[var(--space-2)] py-[var(--space-1)] rounded-full text-[13px] leading-none font-black tabular-nums ${
+              selectedSeason === 'all' ? 'bg-slate-700 text-white dark:bg-slate-900/15 dark:text-slate-900' : 'bg-[var(--surface)] text-[var(--text)] border border-[var(--border)]'
             }`}>
               {nonCancelledVouchers.length}
             </span>
           </button>
 
-          <label className="mr-auto inline-flex items-center gap-[var(--space-2)] px-[var(--space-4)] py-[var(--space-2)] rounded-xl text-xs font-black border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:bg-red-50/40 dark:hover:bg-red-950/30 cursor-pointer select-none transition-colors">
+          <label className="mr-auto inline-flex items-center gap-[var(--space-2)] px-[var(--space-4)] py-[var(--space-2)] rounded-xl text-[13px] font-black border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:bg-red-50/40 dark:hover:bg-red-950/30 cursor-pointer select-none transition-colors">
             <input
               type="checkbox"
               checked={showCancelled}
@@ -1011,7 +1000,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
             />
             <span>إظهار الملغاة</span>
             {cancelledCount > 0 && (
-              <span className="px-[var(--space-2)] py-0.5 rounded-full text-[11px] font-black tabular-nums bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800">
+              <span className="px-[var(--space-2)] py-0.5 rounded-full text-[13px] font-black tabular-nums bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800">
                 {cancelledCount}
               </span>
             )}
@@ -1074,9 +1063,11 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
         {/* Secondary Date Inputs if Custom Selected */}
         {selectedPeriod === 'custom_month' && (
           <div className="mt-[var(--space-3)] p-[var(--space-4)] bg-blue-50/50 dark:bg-blue-950/30 rounded-2xl border border-blue-200 dark:border-blue-800/70 flex items-center gap-[var(--space-4)] animate-in fade-in">
-            <span className="text-xs font-black text-[var(--primary)]">اختر الشهر والسنة:</span>
+            <span className="text-[13px] font-black text-[var(--primary)]">اختر الشهر والسنة:</span>
             <input
               type="month"
+              dir="ltr"
+              lang="en-GB"
               value={customMonth}
               onChange={(e) => setCustomMonth(e.target.value)}
               className="px-[var(--space-4)] py-[var(--space-2)] rounded-xl bg-[var(--surface)] border border-[var(--border)] font-bold text-sm text-[var(--text)] outline-none tabular-nums"
@@ -1087,21 +1078,25 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
         {selectedPeriod === 'custom_range' && (
           <div className="mt-[var(--space-3)] p-[var(--space-4)] bg-blue-50/50 dark:bg-blue-950/30 rounded-2xl border border-blue-200 dark:border-blue-800/70 flex flex-wrap items-center gap-[var(--space-4)] animate-in fade-in">
             <div className="flex items-center gap-[var(--space-2)]">
-              <span className="text-xs font-black text-[var(--primary)]">من تاريخ:</span>
+              <span className="text-[13px] font-black text-[var(--primary)]">من تاريخ:</span>
               <input
                 type="date"
+                dir="ltr"
+                lang="en-GB"
                 value={customStartDate}
                 onChange={(e) => setCustomStartDate(e.target.value)}
-                className="px-[var(--space-3)] py-[var(--space-2)] rounded-xl bg-[var(--surface)] border border-[var(--border)] font-bold text-xs text-[var(--text)] outline-none tabular-nums"
+                className="px-[var(--space-3)] py-[var(--space-2)] rounded-xl bg-[var(--surface)] border border-[var(--border)] font-bold text-[13px] text-[var(--text)] outline-none tabular-nums"
               />
             </div>
             <div className="flex items-center gap-[var(--space-2)]">
-              <span className="text-xs font-black text-[var(--primary)]">إلى تاريخ:</span>
+              <span className="text-[13px] font-black text-[var(--primary)]">إلى تاريخ:</span>
               <input
                 type="date"
+                dir="ltr"
+                lang="en-GB"
                 value={customEndDate}
                 onChange={(e) => setCustomEndDate(e.target.value)}
-                className="px-[var(--space-3)] py-[var(--space-2)] rounded-xl bg-[var(--surface)] border border-[var(--border)] font-bold text-xs text-[var(--text)] outline-none tabular-nums"
+                className="px-[var(--space-3)] py-[var(--space-2)] rounded-xl bg-[var(--surface)] border border-[var(--border)] font-bold text-[13px] text-[var(--text)] outline-none tabular-nums"
               />
             </div>
           </div>
@@ -1114,7 +1109,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
               <FileText size={20} />
             </div>
             <div>
-              <p className="text-xs font-bold text-[var(--text-secondary)]">السندات المفلترة</p>
+              <p className="text-[13px] font-bold text-[var(--text-secondary)]">السندات المفلترة</p>
               <p className="text-xl font-black text-[var(--text)] leading-tight tabular-nums">{metrics.vouchersCount}</p>
             </div>
           </div>
@@ -1124,7 +1119,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
               <Bus size={20} />
             </div>
             <div>
-              <p className="text-xs font-bold text-[var(--text-secondary)]">إجمالي الحافلات</p>
+              <p className="text-[13px] font-bold text-[var(--text-secondary)]">إجمالي الحافلات</p>
               <p className="text-xl font-black text-[var(--text)] leading-tight tabular-nums">{metrics.totalBuses}</p>
             </div>
           </div>
@@ -1134,7 +1129,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
               <UserCheck size={20} />
             </div>
             <div>
-              <p className="text-xs font-bold text-[var(--text-secondary)]">إجمالي الحجاج</p>
+              <p className="text-[13px] font-bold text-[var(--text-secondary)]">إجمالي الحجاج</p>
               <p className="text-xl font-black text-[var(--text)] leading-tight tabular-nums">{metrics.totalPilgrims}</p>
             </div>
           </div>
@@ -1144,7 +1139,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
               <Building2 size={20} />
             </div>
             <div>
-              <p className="text-xs font-bold text-[var(--text-secondary)]">الجهات المستفيدة</p>
+              <p className="text-[13px] font-bold text-[var(--text-secondary)]">الجهات المستفيدة</p>
               <p className="text-xl font-black text-[var(--text)] leading-tight tabular-nums">{metrics.organizationsCount}</p>
             </div>
           </div>
@@ -1158,12 +1153,12 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
           <div className="flex flex-wrap items-center gap-[var(--space-3)]">
             <div className="flex items-center gap-[var(--space-2)]">
               <History size={16} className="text-[var(--primary)]" />
-              <span className="text-xs font-black text-[var(--text)]">سجلات السندات والعمليات</span>
-              <span className="text-xs font-bold text-[var(--primary)] bg-blue-50 dark:bg-blue-950/50 px-[var(--space-3)] py-[var(--space-1)] rounded-full border border-blue-200/80 dark:border-blue-800/70 mr-[var(--space-2)] tabular-nums">
+              <span className="text-[13px] font-black text-[var(--text)]">سجلات السندات والعمليات</span>
+              <span className="text-[13px] font-bold text-[var(--primary)] bg-blue-50 dark:bg-blue-950/50 px-[var(--space-3)] py-[var(--space-1)] rounded-full border border-blue-200/80 dark:border-blue-800/70 mr-[var(--space-2)] tabular-nums">
                 {filteredVouchers.length} سند
               </span>
             </div>
-            <label className="inline-flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] cursor-pointer select-none">
+            <label className="inline-flex items-center gap-[var(--space-2)] text-[13px] font-bold text-[var(--text-secondary)] cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={printTwoCopies}
@@ -1175,7 +1170,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
           </div>
 
           {totalPages > 1 && (
-            <div className="flex items-center gap-[var(--space-2)] text-xs font-bold text-[var(--text-secondary)] tabular-nums">
+            <div className="flex items-center gap-[var(--space-2)] text-[13px] font-bold text-[var(--text-secondary)] tabular-nums">
               <span>صفحة {currentPage} من {totalPages}</span>
               <div className="flex items-center gap-[var(--space-2)] mr-[var(--space-2)]">
                 <button
@@ -1209,7 +1204,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
               <History size={36} className="text-[var(--text-muted)]" />
             </div>
             <p className="font-bold text-base text-[var(--text)]">لا توجد سندات مطابقة لمعايير البحث</p>
-            <p className="text-xs text-[var(--text-secondary)] mt-[var(--space-1)]">جرب تغيير الموسم أو الفترة الزمنية أو إزالة مصطلح البحث</p>
+            <p className="text-[13px] text-[var(--text-secondary)] mt-[var(--space-1)]">جرب تغيير الموسم أو الفترة الزمنية أو إزالة مصطلح البحث</p>
           </div>
         ) : (
           <div className="divide-y divide-[var(--border)]">
@@ -1230,26 +1225,26 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                       </span>
 
                       {cancelled && (
-                        <span className="px-[var(--space-2)] py-[var(--space-1)] rounded-xl text-[11px] font-black bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-300/80 dark:border-red-800">
+                        <span className="px-[var(--space-2)] py-[var(--space-1)] rounded-xl text-[13px] font-black bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-300/80 dark:border-red-800">
                           ملغي
                         </span>
                       )}
 
                       {v.approvalNumber && (
-                        <span className="flex items-center gap-[var(--space-1)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] border border-[var(--border)] px-[var(--space-3)] py-[var(--space-1)] rounded-xl text-xs font-bold tabular-nums">
+                        <span className="flex items-center gap-[var(--space-1)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] border border-[var(--border)] px-[var(--space-3)] py-[var(--space-1)] rounded-xl text-[13px] font-bold tabular-nums">
                           اعتماد: {v.approvalNumber}
                         </span>
                       )}
 
                       {v.organization && (
-                        <span className="flex items-center gap-[var(--space-1)] bg-blue-50/70 dark:bg-blue-950/40 text-[var(--primary)] px-[var(--space-3)] py-[var(--space-1)] rounded-xl text-xs font-bold border border-blue-200/70 dark:border-blue-800/60">
+                        <span className="flex items-center gap-[var(--space-1)] bg-blue-50/70 dark:bg-blue-950/40 text-[var(--primary)] px-[var(--space-3)] py-[var(--space-1)] rounded-xl text-[13px] font-bold border border-blue-200/70 dark:border-blue-800/60">
                           <Building2 size={13} />
                           {v.organization}
                         </span>
                       )}
 
                       {v.hajjSeason && (
-                        <span className={`px-[var(--space-3)] py-[var(--space-1)] rounded-xl text-xs font-black tabular-nums ${
+                        <span className={`px-[var(--space-3)] py-[var(--space-1)] rounded-xl text-[13px] font-black tabular-nums ${
                           v.hajjSeason === '1448'
                             ? 'bg-blue-100 dark:bg-blue-950/60 text-[#1D4ED8] dark:text-[#93C5FD]'
                             : 'bg-amber-100 dark:bg-amber-950/60 text-[var(--gold-text)]'
@@ -1259,12 +1254,12 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                       )}
 
                       {!cancelled && v.archived === true && (
-                        <span className="px-[var(--space-2)] py-[var(--space-1)] rounded-xl text-[11px] font-black bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300/70 dark:border-amber-800">
+                        <span className="px-[var(--space-2)] py-[var(--space-1)] rounded-xl text-[13px] font-black bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300/70 dark:border-amber-800">
                           مؤرشف
                         </span>
                       )}
 
-                      <span className="flex items-center gap-[var(--space-2)] bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-secondary)] px-[var(--space-3)] py-[var(--space-1)] rounded-xl text-xs font-bold mr-auto tabular-nums">
+                      <span className="flex items-center gap-[var(--space-2)] bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-secondary)] px-[var(--space-3)] py-[var(--space-1)] rounded-xl text-[13px] font-bold mr-auto tabular-nums">
                         <Calendar size={13} className="text-[var(--text-muted)]" />
                         {v.customDate || (v.timestamp ? format(new Date(v.timestamp), 'yyyy/MM/dd | HH:mm') : '-')}
                       </span>
@@ -1276,7 +1271,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-[var(--space-2)]">
                             <Bus size={14} className="text-[var(--primary)]" />
-                            <span className="text-xs font-black text-[var(--text-secondary)] tabular-nums">الحافلات المسجلة ({v.buses.length})</span>
+                            <span className="text-[13px] font-black text-[var(--text-secondary)] tabular-nums">الحافلات المسجلة ({v.buses.length})</span>
                           </div>
                           {v.buses.length > 8 && (
                             <div className="flex items-center gap-[var(--space-2)]">
@@ -1291,7 +1286,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                               >
                                 <ChevronRight size={12} />
                               </button>
-                              <span className="text-[11px] font-bold text-[var(--text-secondary)] tabular-nums">
+                              <span className="text-[13px] font-bold text-[var(--text-secondary)] tabular-nums">
                                 {(busPages[v.id] || 1)} / {Math.ceil(v.buses.length / 8)}
                               </span>
                               <button
@@ -1313,13 +1308,13 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[var(--space-2)]">
                           {v.buses.slice(((busPages[v.id] || 1) - 1) * 8, (busPages[v.id] || 1) * 8).map((bus: any, idx: number) => (
                             <div key={idx} className="bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl p-[var(--space-2)] flex items-center gap-[var(--space-3)]">
-                              <div className="w-7 h-7 bg-[var(--navy)] rounded-lg flex items-center justify-center text-white text-[11px] font-black shrink-0 tabular-nums">
+                              <div className="min-w-8 h-8 px-1.5 bg-[var(--navy)] dark:bg-slate-700 dark:ring-1 dark:ring-slate-500/70 rounded-lg flex items-center justify-center text-white text-[13px] font-black shrink-0 tabular-nums">
                                 {bus.busNumber}
                               </div>
                               <div className="min-w-0">
-                                <p className="text-xs font-bold text-[var(--text)] truncate">{bus.driverName || 'سائق غير محدد'}</p>
+                                <p className="text-[13px] font-bold text-[var(--text)] truncate">{bus.driverName || 'سائق غير محدد'}</p>
                                 {bus.driverPhone && (
-                                  <p className="text-[11px] text-[var(--text-secondary)] tabular-nums">{bus.driverPhone}</p>
+                                  <p className="text-[13px] text-[var(--text-secondary)] tabular-nums">{bus.driverPhone}</p>
                                 )}
                               </div>
                             </div>
@@ -1329,18 +1324,18 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                     ) : (
                       <div className="flex items-center gap-[var(--space-4)] bg-[var(--surface-subtle)] p-[var(--space-3)] rounded-2xl border border-[var(--border)]">
                         <div className="w-12 h-12 bg-[var(--surface)] rounded-xl border border-[var(--border)] flex flex-col items-center justify-center shrink-0">
-                          <span className="text-[9px] text-[var(--text-muted)] font-bold">حافلة</span>
+                          <span className="text-[13px] text-[var(--text-muted)] font-bold">حافلة</span>
                           <span className="text-base font-black text-[var(--text)] tabular-nums">{v.busNumber || '-'}</span>
                         </div>
                         <div>
                           <p className="text-sm font-bold text-[var(--text)]">{v.driverName || 'سائق غير محدد'}</p>
-                          <p className="text-xs text-[var(--text-secondary)] tabular-nums">{v.driverPhone || 'بدون هاتف'}</p>
+                          <p className="text-[13px] text-[var(--text-secondary)] tabular-nums">{v.driverPhone || 'بدون هاتف'}</p>
                         </div>
                       </div>
                     )}
 
                     {/* Meta tags & Route */}
-                    <div className="flex flex-wrap items-center gap-[var(--space-2)] text-xs font-bold">
+                    <div className="flex flex-wrap items-center gap-[var(--space-2)] text-[13px] font-bold">
                       {issuerName && (
                         <span className="bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-secondary)] px-[var(--space-3)] py-[var(--space-1)] rounded-lg">
                           أصدره: {issuerName}
@@ -1390,7 +1385,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                       )}
 
                       {v.notes && (
-                        <div className="w-full bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/70 text-[var(--gold-text)] p-[var(--space-2)] rounded-xl text-xs flex items-center gap-[var(--space-2)]">
+                        <div className="w-full bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/70 text-[var(--gold-text)] p-[var(--space-2)] rounded-xl text-[13px] flex items-center gap-[var(--space-2)]">
                           <ClipboardList size={14} className="text-[var(--gold)] shrink-0" />
                           <span className="truncate">{v.notes}</span>
                         </div>
@@ -1404,7 +1399,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                       <button
                         onClick={() => rePrint(v)}
                         disabled={isPrinting !== null}
-                        className={`px-[var(--space-4)] py-[var(--space-3)] rounded-xl font-bold text-xs transition-all flex items-center gap-[var(--space-2)] cursor-pointer ${
+                        className={`px-[var(--space-4)] py-[var(--space-3)] rounded-xl font-bold text-[13px] transition-all flex items-center gap-[var(--space-2)] cursor-pointer ${
                           isPrinting === v.id
                             ? 'bg-[var(--btn-primary)] text-white shadow-md'
                             : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--primary)] shadow-sm'
@@ -1422,7 +1417,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                         type="button"
                         onClick={() => handleLegacyExport(v)}
                         disabled={isLegacyExporting !== null}
-                        className="px-[var(--space-3)] py-[var(--space-1)] rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--primary)] text-[11px] font-bold transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-45"
+                        className="px-[var(--space-3)] py-[var(--space-1)] rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--primary)] text-[13px] font-bold transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-45"
                       >
                         {isLegacyExporting === v.id ? (
                           <Loader2 size={12} className="animate-spin" />
@@ -1475,11 +1470,11 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                         </div>
                       )}
                     </div>
-                    <p className="text-[10px] font-semibold text-[var(--text-muted)] max-w-[200px] text-left lg:text-center leading-relaxed">
+                    <p className="text-[13px] font-semibold text-[var(--text-muted)] max-w-[200px] text-left lg:text-center leading-relaxed">
                       اختر: الوجهة = حفظ كملف PDF، والهوامش = بلا، والرؤوس والتذييلات = معطّلة
                     </p>
                     {printAlert?.voucherId === v.id && (
-                      <div className="max-w-[240px] p-[var(--space-2)] rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 text-[11px] space-y-1.5">
+                      <div className="max-w-[240px] p-[var(--space-2)] rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 text-[13px] space-y-1.5">
                         <div className="flex items-start gap-1.5 font-bold text-[var(--gold-text)]">
                           <AlertCircle size={14} className="shrink-0 mt-0.5" />
                           <span>{printAlert.msg}</span>
@@ -1489,7 +1484,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                             href={printAlert.blobUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--btn-primary)] text-white font-bold text-[11px] hover:bg-[var(--btn-primary-hover)] transition-colors"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--btn-primary)] text-white font-bold text-[13px] hover:bg-[var(--btn-primary-hover)] transition-colors"
                           >
                             <ExternalLink size={12} />
                             <span>فتح السند في تبويب جديد</span>
@@ -1507,24 +1502,24 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
         {/* Bottom Pagination */}
         {totalPages > 1 && (
           <div className="px-[var(--space-6)] py-[var(--space-4)] bg-[var(--surface-subtle)] border-t border-[var(--border)] flex items-center justify-between gap-[var(--space-3)]">
-            <span className="text-xs font-bold text-[var(--text-secondary)]">
+            <span className="text-[13px] font-bold text-[var(--text-secondary)]">
               عرض {(currentPage - 1) * itemsPerPage + 1} - {Math.min(currentPage * itemsPerPage, filteredVouchers.length)} من إجمالي {filteredVouchers.length} سند
             </span>
             <div className="flex items-center gap-[var(--space-2)]">
               <button
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="px-[var(--space-3)] py-[var(--space-2)] rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs font-bold text-[var(--text-secondary)] disabled:opacity-30 hover:bg-[var(--surface-subtle)]"
+                className="px-[var(--space-3)] py-[var(--space-2)] rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[13px] font-bold text-[var(--text-secondary)] disabled:opacity-30 hover:bg-[var(--surface-subtle)]"
               >
                 السابق
               </button>
-              <span className="text-xs font-black text-[var(--text)] px-[var(--space-2)]">
+              <span className="text-[13px] font-black text-[var(--text)] px-[var(--space-2)]">
                 {currentPage} / {totalPages}
               </span>
               <button
                 onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="px-[var(--space-3)] py-[var(--space-2)] rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs font-bold text-[var(--text-secondary)] disabled:opacity-30 hover:bg-[var(--surface-subtle)]"
+                className="px-[var(--space-3)] py-[var(--space-2)] rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[13px] font-bold text-[var(--text-secondary)] disabled:opacity-30 hover:bg-[var(--surface-subtle)]"
               >
                 التالي
               </button>
@@ -1558,7 +1553,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                   </div>
                   <div>
                     <h3 className="text-xl font-black text-[var(--text)]">توليد كشوفات وتقارير PDF للإدارة</h3>
-                    <p className="text-xs text-[var(--text-muted)] font-bold mt-[var(--space-1)]">طباعة وتصدير كشوفات شهرية أو موسمية مفصلة</p>
+                    <p className="text-[13px] text-[var(--text-muted)] font-bold mt-[var(--space-1)]">طباعة وتصدير كشوفات شهرية أو موسمية مفصلة</p>
                   </div>
                 </div>
                 <button
@@ -1573,7 +1568,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
               <div className="mt-[var(--space-6)] space-y-[var(--space-5)] max-h-[65vh] overflow-y-auto px-[var(--space-1)]">
                 {/* 1. Select Report Type */}
                 <div>
-                  <label className="block text-xs font-black text-[var(--text-secondary)] mb-[var(--space-2)]">نوع الكشف والتقرير المطلوب:</label>
+                  <label className="block text-[13px] font-black text-[var(--text-secondary)] mb-[var(--space-2)]">نوع الكشف والتقرير المطلوب:</label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--space-4)]">
                     <button
                       type="button"
@@ -1587,7 +1582,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                       <Calendar className={reportType === 'monthly' ? 'text-[var(--primary)]' : 'text-[var(--text-muted)]'} size={20} />
                       <div>
                         <p className="font-black text-sm">كشف شهري شامل</p>
-                        <p className="text-[10px] text-[var(--text-muted)] font-bold mt-[var(--space-1)]">كشف لكافة السندات لشهر محدد</p>
+                        <p className="text-[13px] text-[var(--text-muted)] font-bold mt-[var(--space-1)]">كشف لكافة السندات لشهر محدد</p>
                       </div>
                     </button>
 
@@ -1603,7 +1598,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                       <Layers className={reportType === 'seasonal' ? 'text-[var(--primary)]' : 'text-[var(--text-muted)]'} size={20} />
                       <div>
                         <p className="font-black text-sm">كشف موسمي كامل</p>
-                        <p className="text-[10px] text-[var(--text-muted)] font-bold mt-[var(--space-1)]">موسم 1448 هـ أو 1447 هـ</p>
+                        <p className="text-[13px] text-[var(--text-muted)] font-bold mt-[var(--space-1)]">موسم 1448 هـ أو 1447 هـ</p>
                       </div>
                     </button>
 
@@ -1619,7 +1614,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                       <CalendarDays className={reportType === 'custom' ? 'text-[var(--primary)]' : 'text-[var(--text-muted)]'} size={20} />
                       <div>
                         <p className="font-black text-sm">كشف فترة مخصصة</p>
-                        <p className="text-[10px] text-[var(--text-muted)] font-bold mt-[var(--space-1)]">تحديد تاريخ البداية والنهاية</p>
+                        <p className="text-[13px] text-[var(--text-muted)] font-bold mt-[var(--space-1)]">تحديد تاريخ البداية والنهاية</p>
                       </div>
                     </button>
 
@@ -1635,7 +1630,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                       <Filter className={reportType === 'filtered' ? 'text-[var(--primary)]' : 'text-[var(--text-muted)]'} size={20} />
                       <div>
                         <p className="font-black text-sm">السجلات المفلترة حالياً</p>
-                        <p className="text-[10px] text-[var(--text-muted)] font-bold mt-[var(--space-1)]">({activeFilteredVouchers.length} سند معروض)</p>
+                        <p className="text-[13px] text-[var(--text-muted)] font-bold mt-[var(--space-1)]">({activeFilteredVouchers.length} سند معروض)</p>
                       </div>
                     </button>
                   </div>
@@ -1644,24 +1639,26 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                 {/* 2. Specific Period Inputs */}
                 {reportType === 'monthly' && (
                   <div className="bg-[var(--surface-subtle)] p-[var(--space-5)] rounded-2xl border border-[var(--border)]">
-                    <label className="block text-xs font-black text-[var(--text-secondary)] mb-[var(--space-2)]">تحديد الشهر والسنة للكشف:</label>
+                    <label className="block text-[13px] font-black text-[var(--text-secondary)] mb-[var(--space-2)]">تحديد الشهر والسنة للكشف:</label>
                     <input
                       type="month"
+                      dir="ltr"
+                      lang="en-GB"
                       value={reportMonth}
                       onChange={(e) => setReportMonth(e.target.value)}
-                      className="w-full px-[var(--space-4)] py-[var(--space-3)] bg-[var(--surface)] border border-[var(--border)] rounded-xl font-bold text-sm text-[var(--text)] outline-none focus:ring-4 focus:ring-blue-500/10"
+                      className="w-full px-[var(--space-4)] py-[var(--space-3)] bg-[var(--surface)] border border-[var(--border)] rounded-xl font-bold text-sm text-[var(--text)] outline-none focus:ring-4 focus:ring-blue-500/10 tabular-nums"
                     />
                   </div>
                 )}
 
                 {reportType === 'seasonal' && (
                   <div className="bg-[var(--surface-subtle)] p-[var(--space-5)] rounded-2xl border border-[var(--border)]">
-                    <label className="block text-xs font-black text-[var(--text-secondary)] mb-[var(--space-2)]">اختر موسم الحج:</label>
+                    <label className="block text-[13px] font-black text-[var(--text-secondary)] mb-[var(--space-2)]">اختر موسم الحج:</label>
                     <div className="grid grid-cols-2 gap-[var(--space-5)]">
                       <button
                         type="button"
                         onClick={() => setReportSeason('1448')}
-                        className={`p-[var(--space-3)] rounded-xl border font-black text-xs transition-all ${
+                        className={`p-[var(--space-3)] rounded-xl border font-black text-[13px] transition-all ${
                           reportSeason === '1448'
                             ? 'bg-[var(--btn-primary)] text-white border-[var(--btn-primary)] shadow-md'
                             : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]'
@@ -1672,7 +1669,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                       <button
                         type="button"
                         onClick={() => setReportSeason('1447')}
-                        className={`p-[var(--space-3)] rounded-xl border font-black text-xs transition-all ${
+                        className={`p-[var(--space-3)] rounded-xl border font-black text-[13px] transition-all ${
                           reportSeason === '1447'
                             ? 'bg-[var(--gold)] text-[#0F172A] border-[var(--gold)] shadow-md'
                             : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]'
@@ -1686,24 +1683,28 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
 
                 {reportType === 'custom' && (
                   <div className="bg-[var(--surface-subtle)] p-[var(--space-5)] rounded-2xl border border-[var(--border)] space-y-[var(--space-3)]">
-                    <label className="block text-xs font-black text-[var(--text-secondary)]">تحديد النطاق الزمني:</label>
+                    <label className="block text-[13px] font-black text-[var(--text-secondary)]">تحديد النطاق الزمني:</label>
                     <div className="grid grid-cols-2 gap-[var(--space-5)]">
                       <div>
-                        <span className="text-[10px] font-bold text-[var(--text-muted)] block mb-[var(--space-2)]">من تاريخ:</span>
+                        <span className="text-[13px] font-bold text-[var(--text-muted)] block mb-[var(--space-2)]">من تاريخ:</span>
                         <input
                           type="date"
+                          dir="ltr"
+                          lang="en-GB"
                           value={reportStartDate}
                           onChange={(e) => setReportStartDate(e.target.value)}
-                          className="w-full px-[var(--space-3)] py-[var(--space-3)] bg-[var(--surface)] border border-[var(--border)] rounded-xl font-bold text-xs text-[var(--text)] outline-none"
+                          className="w-full px-[var(--space-3)] py-[var(--space-3)] bg-[var(--surface)] border border-[var(--border)] rounded-xl font-bold text-[13px] text-[var(--text)] outline-none tabular-nums"
                         />
                       </div>
                       <div>
-                        <span className="text-[10px] font-bold text-[var(--text-muted)] block mb-[var(--space-2)]">إلى تاريخ:</span>
+                        <span className="text-[13px] font-bold text-[var(--text-muted)] block mb-[var(--space-2)]">إلى تاريخ:</span>
                         <input
                           type="date"
+                          dir="ltr"
+                          lang="en-GB"
                           value={reportEndDate}
                           onChange={(e) => setReportEndDate(e.target.value)}
-                          className="w-full px-[var(--space-3)] py-[var(--space-3)] bg-[var(--surface)] border border-[var(--border)] rounded-xl font-bold text-xs text-[var(--text)] outline-none"
+                          className="w-full px-[var(--space-3)] py-[var(--space-3)] bg-[var(--surface)] border border-[var(--border)] rounded-xl font-bold text-[13px] text-[var(--text)] outline-none tabular-nums"
                         />
                       </div>
                     </div>
@@ -1712,7 +1713,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
 
                 {/* 3. Custom Report Title (Optional) */}
                 <div>
-                  <label className="block text-xs font-black text-[var(--text-secondary)] mb-[var(--space-2)]">عنوان الكشف (اختياري - يترك فارغاً للعنوان التلقائي):</label>
+                  <label className="block text-[13px] font-black text-[var(--text-secondary)] mb-[var(--space-2)]">عنوان الكشف (اختياري - يترك فارغاً للعنوان التلقائي):</label>
                   <input
                     type="text"
                     value={reportTitleCustom}
@@ -1724,7 +1725,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
 
                 {/* 4. Report Signer / Issued By */}
                 <div>
-                  <label className="block text-xs font-black text-[var(--text-secondary)] mb-[var(--space-2)]">اسم المشرف / المدير المعتمد المُصدِر للتقرير:</label>
+                  <label className="block text-[13px] font-black text-[var(--text-secondary)] mb-[var(--space-2)]">اسم المشرف / المدير المعتمد المُصدِر للتقرير:</label>
                   <input
                     type="text"
                     value={reportSigner}
@@ -1753,7 +1754,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                 <button
                   onClick={() => handleGenerateStatement(true)}
                   disabled={isGeneratingReport}
-                  className="py-[var(--space-4)] px-[var(--space-6)] bg-[var(--navy)] text-white font-black text-sm rounded-2xl hover:opacity-90 transition-all flex items-center justify-center gap-[var(--space-2)] disabled:opacity-50"
+                  className="py-[var(--space-4)] px-[var(--space-6)] bg-[var(--navy)] dark:bg-slate-700 dark:border dark:border-slate-500/70 text-white font-black text-sm rounded-2xl hover:opacity-90 transition-all flex items-center justify-center gap-[var(--space-2)] disabled:opacity-50"
                 >
                   <Download size={18} />
                   <span>تنزيل كملف</span>
@@ -1797,7 +1798,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                   </div>
                   <div>
                     <h3 className="text-xl font-black text-[var(--text)]">تعديل بيانات السند #{voucherToEdit.voucherNumber}</h3>
-                    <p className="text-[10px] text-[var(--text-muted)] font-bold uppercase tracking-widest mt-[var(--space-1)]">تحديث السجلات المخزنة في النظام</p>
+                    <p className="text-[13px] text-[var(--text-muted)] font-bold uppercase tracking-widest mt-[var(--space-1)]">تحديث السجلات المخزنة في النظام</p>
                   </div>
                 </div>
                 <button 
@@ -1812,7 +1813,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                 <div className="p-[var(--space-4)] lg:p-[var(--space-6)] bg-[var(--surface-subtle)] rounded-[2rem] border border-[var(--border)] space-y-[var(--space-5)]">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-[var(--space-5)] md:gap-[var(--space-6)]">
                     <div>
-                      <label className="block text-xs font-black text-[var(--text-secondary)] mb-[var(--space-2)]">اسم المندوب (المستلم)</label>
+                      <label className="block text-[13px] font-black text-[var(--text-secondary)] mb-[var(--space-2)]">اسم المندوب (المستلم)</label>
                       <input
                         type="text"
                         value={voucherToEdit.receiverName || ''}
@@ -1821,7 +1822,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-black text-[var(--text-secondary)] mb-[var(--space-2)]">رقم جوال المستلم</label>
+                      <label className="block text-[13px] font-black text-[var(--text-secondary)] mb-[var(--space-2)]">رقم جوال المستلم</label>
                       <input
                         type="text"
                         value={voucherToEdit.receiverMobile || ''}
@@ -1833,7 +1834,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-[var(--space-5)] md:gap-[var(--space-6)]">
                     <div>
-                      <label className="block text-xs font-black text-[var(--text-secondary)] mb-[var(--space-2)]">رقم هوية المستلم</label>
+                      <label className="block text-[13px] font-black text-[var(--text-secondary)] mb-[var(--space-2)]">رقم هوية المستلم</label>
                       <input
                         type="text"
                         value={voucherToEdit.receiverId || ''}
@@ -1843,7 +1844,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-black text-[var(--text-secondary)] mb-[var(--space-2)]">رقم المكتب</label>
+                      <label className="block text-[13px] font-black text-[var(--text-secondary)] mb-[var(--space-2)]">رقم المكتب</label>
                       <input
                         type="text"
                         value={voucherToEdit.delegateNumber || ''}
@@ -1856,7 +1857,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-[var(--space-5)] md:gap-[var(--space-6)]">
                     <div>
-                      <label className="block text-xs font-black text-[var(--text-secondary)] mb-[var(--space-2)]">المؤسسة / الجهة</label>
+                      <label className="block text-[13px] font-black text-[var(--text-secondary)] mb-[var(--space-2)]">المؤسسة / الجهة</label>
                       <input
                         type="text"
                         value={voucherToEdit.organization || ''}
@@ -1865,7 +1866,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-black text-[var(--text-secondary)] mb-[var(--space-2)]">رقم الاعتماد</label>
+                      <label className="block text-[13px] font-black text-[var(--text-secondary)] mb-[var(--space-2)]">رقم الاعتماد</label>
                       <input
                         type="text"
                         value={voucherToEdit.approvalNumber || ''}
@@ -1877,7 +1878,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-[var(--space-5)] md:gap-[var(--space-6)]">
                     <div>
-                      <label className="block text-xs font-black text-[var(--text-secondary)] mb-[var(--space-2)]">عدد الحجاج</label>
+                      <label className="block text-[13px] font-black text-[var(--text-secondary)] mb-[var(--space-2)]">عدد الحجاج</label>
                       <input
                         type="number"
                         value={voucherToEdit.pilgrimsCount || ''}
@@ -1886,7 +1887,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-black text-[var(--text-secondary)] mb-[var(--space-2)]">عدد التذاكر</label>
+                      <label className="block text-[13px] font-black text-[var(--text-secondary)] mb-[var(--space-2)]">عدد التذاكر</label>
                       <input
                         type="number"
                         value={voucherToEdit.ticketsCount || ''}
@@ -1897,7 +1898,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                   </div>
 
                   <div>
-                    <label className="block text-xs font-black text-[var(--text-secondary)] mb-[var(--space-2)]">الملاحظات</label>
+                    <label className="block text-[13px] font-black text-[var(--text-secondary)] mb-[var(--space-2)]">الملاحظات</label>
                     <textarea
                       value={voucherToEdit.notes || ''}
                       onChange={(e) => setVoucherToEdit({ ...voucherToEdit, notes: e.target.value })}
@@ -1909,11 +1910,11 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                   {/* Buses Management inside Edit Modal */}
                   <div className="pt-[var(--space-4)] border-t border-[var(--border)] space-y-[var(--space-3)]">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-black text-[var(--text-secondary)] flex items-center gap-1.5">
+                      <label className="text-[13px] font-black text-[var(--text-secondary)] flex items-center gap-1.5">
                         <Bus size={15} className="text-[var(--primary)]" />
                         <span>الحافلات المسجّلة في السند ({Array.isArray(voucherToEdit.buses) ? voucherToEdit.buses.length : 0})</span>
                       </label>
-                      <span className="text-[11px] font-bold text-[var(--text-muted)]">
+                      <span className="text-[13px] font-bold text-[var(--text-muted)]">
                         الحافلة المحذوفة تُحرَّر تلقائياً عند الحفظ
                       </span>
                     </div>
@@ -1939,7 +1940,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                         type="button"
                         onClick={handleAddBusToEdit}
                         disabled={editBusChecking}
-                        className="px-[var(--space-4)] py-[var(--space-2)] rounded-xl bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white font-black text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                        className="px-[var(--space-4)] py-[var(--space-2)] rounded-xl bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white font-black text-[13px] flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
                       >
                         {editBusChecking ? (
                           <Loader2 size={15} className="animate-spin" />
@@ -1951,7 +1952,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                     </div>
 
                     {editBusError && (
-                      <div className="p-[var(--space-3)] rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-300 dark:border-red-800 text-xs font-bold text-red-700 dark:text-red-300 flex items-start gap-2">
+                      <div className="p-[var(--space-3)] rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-300 dark:border-red-800 text-[13px] font-bold text-red-700 dark:text-red-300 flex items-start gap-2">
                         <AlertCircle size={15} className="shrink-0 mt-0.5" />
                         <span>{editBusError}</span>
                       </div>
@@ -1964,10 +1965,10 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                           className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--surface)] border border-[var(--border)]"
                         >
                           <div className="min-w-0">
-                            <p className="text-xs font-black text-[var(--text)] tabular-nums">
+                            <p className="text-[13px] font-black text-[var(--text)] tabular-nums">
                               حافلة {busItem.busNumber}
                             </p>
-                            <p className="text-[11px] font-semibold text-[var(--text-secondary)] truncate">
+                            <p className="text-[13px] font-semibold text-[var(--text-secondary)] truncate">
                               {busItem.driverName || 'سائق غير محدد'}
                             </p>
                           </div>
@@ -1986,7 +1987,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                 </div>
 
                 {editSaveError && (
-                  <div className="p-[var(--space-3)] rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-300 dark:border-red-800 text-xs font-bold text-red-700 dark:text-red-300 flex items-start gap-2">
+                  <div className="p-[var(--space-3)] rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-300 dark:border-red-800 text-[13px] font-bold text-red-700 dark:text-red-300 flex items-start gap-2">
                     <AlertCircle size={16} className="shrink-0 mt-0.5" />
                     <span>{editSaveError}</span>
                   </div>

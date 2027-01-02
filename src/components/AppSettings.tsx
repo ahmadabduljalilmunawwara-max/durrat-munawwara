@@ -1105,52 +1105,40 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
 
   return (
     <div className="w-full space-y-[var(--space-4)] pb-6" dir="rtl">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-[var(--space-4)] bg-[var(--surface)] p-[var(--space-4)] lg:p-[var(--space-6)] rounded-2xl border border-[var(--border)] shadow-2xs relative overflow-hidden">
-        <div className="flex items-center gap-[var(--space-4)]">
-          <div className="w-11 h-11 bg-[var(--navy)] text-white rounded-2xl flex items-center justify-center shadow-sm">
-            <Settings size={20} className="text-[var(--gold)]" />
-          </div>
-          <div>
-            <h2 className="text-lg font-extrabold text-[var(--text)]">إعدادات التطبيق العامة</h2>
-            <p className="text-xs text-[var(--text-secondary)] font-semibold mt-[var(--space-1)]">
-              إدارة إعدادات التطبيق
-            </p>
-          </div>
-        </div>
-        <span className="px-[var(--space-3)] py-[var(--space-1)] rounded-full bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-[var(--primary)] text-xs font-black">
-          صلاحية المدير العام
-        </span>
-      </div>
-
-      {/* Sub-Tabs Navigation Bar */}
+      {/* Compact Single-Row Sub-Tabs Navigation Bar */}
       <div
         role="tablist"
         aria-label="تبويبات إعدادات التطبيق"
-        className="bg-[var(--surface)] p-[var(--space-2)] rounded-2xl border border-[var(--border)] shadow-2xs flex flex-wrap items-center gap-[var(--space-2)]"
+        className="bg-[var(--surface)] p-[var(--space-2)] rounded-2xl border border-[var(--border)] shadow-2xs flex flex-wrap items-center justify-between gap-[var(--space-2)]"
       >
-        {SETTINGS_TABS.map((tab) => {
-          const isActive = activeSubTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => setActiveSubTab(tab.id)}
-              className={`flex items-center gap-[var(--space-2)] px-[var(--space-4)] py-[var(--space-2.5)] rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
-                isActive
-                  ? 'bg-[var(--btn-primary)] text-white shadow-sm'
-                  : 'bg-transparent text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]'
-              }`}
-            >
-              <span className={isActive ? 'text-[var(--gold)]' : 'text-[var(--text-muted)]'}>
-                {tab.icon}
-              </span>
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
+        <div className="flex flex-wrap items-center gap-[var(--space-2)]">
+          {SETTINGS_TABS.map((tab) => {
+            const isActive = activeSubTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveSubTab(tab.id)}
+                className={`flex items-center gap-[var(--space-2)] px-[var(--space-4)] py-[var(--space-2.5)] rounded-xl text-[13px] sm:text-sm font-extrabold transition-all cursor-pointer ${
+                  isActive
+                    ? 'bg-[var(--btn-primary)] text-white shadow-sm'
+                    : 'bg-transparent text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]'
+                }`}
+              >
+                <span className={isActive ? 'text-[var(--gold)]' : 'text-[var(--text-muted)]'}>
+                  {tab.icon}
+                </span>
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <span className="px-[var(--space-3)] py-[var(--space-1)] rounded-full bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-[var(--primary)] text-[13px] font-black whitespace-nowrap">
+          صلاحية المدير العام
+        </span>
       </div>
 
       {/* Global Save / Error Status Banner */}
@@ -1190,14 +1178,14 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[var(--space-3)]">
                 <div>
                   <label className="block text-sm font-black text-[var(--text)]">رقم السند القادم</label>
-                  <p className="text-xs text-[var(--text-secondary)] font-semibold mt-0.5">
+                  <p className="text-[13px] text-[var(--text-secondary)] font-semibold mt-0.5">
                     يُقرأ مباشرة من عدّاد السندات الذري (<span dir="ltr">counters/vouchers.last + 1</span>) ولا يُعدّل مع الحفظ العادي.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleOpenCounterModal}
-                  className="px-[var(--space-4)] py-[var(--space-2)] bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-950/60 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-800 rounded-xl text-xs font-black flex items-center gap-[var(--space-2)] transition-colors cursor-pointer shrink-0 self-start sm:self-center"
+                  className="px-[var(--space-4)] py-[var(--space-2)] bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-950/60 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-800 rounded-xl text-[13px] font-black flex items-center gap-[var(--space-2)] transition-colors cursor-pointer shrink-0 self-start sm:self-center"
                 >
                   <Edit3 size={15} />
                   <span>تعديل</span>
@@ -1218,7 +1206,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                   className="w-full pr-[var(--space-12)] pl-[var(--space-4)] py-[var(--space-3)] bg-[var(--surface)] rounded-2xl border border-[var(--border)] font-black text-base text-[var(--text)] tabular-nums text-right cursor-not-allowed opacity-90 outline-none"
                 />
               </div>
-              <p className="text-xs text-[var(--text-muted)] font-semibold">
+              <p className="text-[13px] text-[var(--text-muted)] font-semibold">
                 {counterLast !== null
                   ? `آخر رقم سند مُصدر في العدّاد: ${counterLast}`
                   : 'العدّاد غير مهيّأ بعد — سيتم الترقيم تلقائياً بدءاً من أكبر سند موجود عند أول إصدار أو عند التعديل.'}
@@ -1244,11 +1232,11 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                     placeholder="1448"
                     className="flex-1 px-[var(--space-4)] py-[var(--space-3)] bg-[var(--surface)] rounded-xl border border-[var(--border)] focus:border-[var(--primary)] outline-none font-black text-sm text-[var(--text)] tabular-nums text-right"
                   />
-                  <span className="px-[var(--space-3)] py-[var(--space-2.5)] rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-[var(--primary)] font-black text-xs whitespace-nowrap">
+                  <span className="px-[var(--space-3)] py-[var(--space-2.5)] rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-[var(--primary)] font-black text-[13px] whitespace-nowrap">
                     موسم حج {normalizeActiveSeason(activeSeason)}هـ
                   </span>
                 </div>
-                <p className="text-xs text-[var(--text-secondary)] font-medium">
+                <p className="text-[13px] text-[var(--text-secondary)] font-medium">
                   يُستخدم في شريط النظام العلوي وشاشة إصدار السندات الجديدة ونافذة الترحيب.
                 </p>
               </div>
@@ -1259,7 +1247,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                     <Calendar size={17} className="text-[var(--gold-text)]" />
                     <span className="text-sm font-black text-[var(--text)]">تصحيح التاريخ الهجري</span>
                   </div>
-                  <span className="text-xs font-black text-[var(--primary)] tabular-nums" dir="ltr">
+                  <span className="text-[13px] font-black text-[var(--primary)] tabular-nums" dir="ltr">
                     {hijriOffsetDays > 0 ? `+${hijriOffsetDays}` : hijriOffsetDays} يوم
                   </span>
                 </div>
@@ -1274,7 +1262,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                         key={offsetVal}
                         type="button"
                         onClick={() => setHijriOffsetDays(offsetVal)}
-                        className={`py-[var(--space-2.5)] rounded-xl border text-xs font-black tabular-nums transition-all cursor-pointer ${
+                        className={`py-[var(--space-2.5)] rounded-xl border text-[13px] font-black tabular-nums transition-all cursor-pointer ${
                           selected
                             ? 'bg-[var(--btn-primary)] text-white border-[var(--btn-primary)] shadow-xs'
                             : 'bg-[var(--surface)] text-[var(--text)] border-[var(--border)] hover:border-[var(--primary)]'
@@ -1286,7 +1274,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                   })}
                 </div>
 
-                <p className="text-xs text-[var(--text-secondary)] font-semibold">
+                <p className="text-[13px] text-[var(--text-secondary)] font-semibold">
                   المعاينة الحالية في التطبيق والسندات:{' '}
                   <span className="text-[var(--text)] font-black">{adjustedHijriPreview}</span>
                 </p>
@@ -1299,7 +1287,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                 <Building2 size={17} className="text-[var(--primary)]" />
                 <div>
                   <h3 className="text-sm font-black text-[var(--text)]">بيانات الشركة في تذييل السند المطبوع</h3>
-                  <p className="text-xs text-[var(--text-secondary)] font-medium">
+                  <p className="text-[13px] text-[var(--text-secondary)] font-medium">
                     تظهر في منتصف التذييل السفلي عند طباعة أي سند أو كشف.
                   </p>
                 </div>
@@ -1307,7 +1295,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-[var(--space-4)]">
                 <div className="md:col-span-3">
-                  <label htmlFor="company-address-input" className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-1.5)]">
+                  <label htmlFor="company-address-input" className="block text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-1.5)]">
                     عنوان الشركة
                   </label>
                   <input
@@ -1322,7 +1310,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                 </div>
 
                 <div className="md:col-span-2">
-                  <label htmlFor="company-website-input" className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-1.5)]">
+                  <label htmlFor="company-website-input" className="block text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-1.5)]">
                     الموقع الإلكتروني
                   </label>
                   <input
@@ -1338,7 +1326,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                 </div>
 
                 <div>
-                  <label htmlFor="company-phone-input" className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-1.5)]">
+                  <label htmlFor="company-phone-input" className="block text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-1.5)]">
                     هاتف الشركة (اختياري)
                   </label>
                   <input
@@ -1362,7 +1350,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                   <MessageSquareText size={17} className="text-[var(--primary)]" />
                   <div>
                     <h3 className="text-sm font-black text-[var(--text)]">رسالة الترحيب للمستخدمين</h3>
-                    <p className="text-xs text-[var(--text-secondary)] font-medium">
+                    <p className="text-[13px] text-[var(--text-secondary)] font-medium">
                       تُعاد إظهار الرسالة لجميع المستخدمين تلقائياً عند كل حفظ يُعدّل نصها (الإصدار الحالي: #{savedWelcomeVersion}).
                     </p>
                   </div>
@@ -1375,7 +1363,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                     onChange={(e) => setWelcomeEnabled(e.target.checked)}
                     className="w-4 h-4 accent-[var(--primary)] cursor-pointer"
                   />
-                  <span className="text-xs font-black text-[var(--text)]">
+                  <span className="text-[13px] font-black text-[var(--text)]">
                     {welcomeEnabled ? 'مفعّلة' : 'معطّلة'}
                   </span>
                 </label>
@@ -1383,7 +1371,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-[var(--space-4)]">
                 <div className="sm:col-span-2">
-                  <label htmlFor="welcome-title-input" className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-1.5)]">
+                  <label htmlFor="welcome-title-input" className="block text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-1.5)]">
                     عنوان رسالة الترحيب
                   </label>
                   <input
@@ -1399,45 +1387,72 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
 
                 <div>
                   <div className="flex items-center justify-between mb-[var(--space-1.5)]">
-                    <label htmlFor="welcome-expiry-input" className="text-xs font-bold text-[var(--text-secondary)]">
+                    <label htmlFor="welcome-expiry-input" className="text-[13px] font-bold text-[var(--text-secondary)]">
                       تاريخ انتهاء اختياري
                     </label>
                     {welcomeExpiresAt && (
                       <button
                         type="button"
                         onClick={() => setWelcomeExpiresAt('')}
-                        className="text-[11px] font-bold text-[var(--danger)] hover:underline cursor-pointer"
+                        className="text-[13px] font-bold text-[var(--danger)] hover:underline cursor-pointer"
                       >
                         مسح
                       </button>
                     )}
                   </div>
-                  <input
-                    id="welcome-expiry-input"
-                    type="date"
-                    value={welcomeExpiresAt}
-                    onChange={(e) => setWelcomeExpiresAt(e.target.value)}
-                    className="w-full px-[var(--space-3)] py-[var(--space-3)] bg-[var(--surface)] rounded-xl border border-[var(--border)] focus:border-[var(--primary)] outline-none font-bold text-xs text-[var(--text)] tabular-nums"
-                  />
+                  <div className="relative">
+                    <div
+                      dir="ltr"
+                      className="w-full px-[var(--space-3)] py-[var(--space-3)] bg-[var(--surface)] rounded-xl border border-[var(--border)] focus-within:border-[var(--primary)] font-bold text-[13px] tabular-nums flex items-center justify-between gap-2"
+                    >
+                      <span
+                        className={
+                          welcomeExpiresAt ? 'text-[var(--text)]' : 'text-[var(--text-muted)]'
+                        }
+                      >
+                        {welcomeExpiresAt && /^\d{4}-\d{2}-\d{2}$/.test(welcomeExpiresAt)
+                          ? `${welcomeExpiresAt.slice(8, 10)}/${welcomeExpiresAt.slice(5, 7)}/${welcomeExpiresAt.slice(0, 4)}`
+                          : 'DD/MM/YYYY'}
+                      </span>
+                      <Calendar size={16} className="text-[var(--text-muted)] shrink-0" />
+                    </div>
+                    <input
+                      id="welcome-expiry-input"
+                      type="date"
+                      dir="ltr"
+                      lang="en-GB"
+                      aria-label="تاريخ انتهاء اختياري (يوم/شهر/سنة)"
+                      value={welcomeExpiresAt}
+                      onChange={(e) => setWelcomeExpiresAt(e.target.value)}
+                      onClick={(e) => {
+                        try {
+                          (e.currentTarget as HTMLInputElement).showPicker?.();
+                        } catch {
+                          // fallback to native behavior
+                        }
+                      }}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                  </div>
                 </div>
               </div>
 
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-[var(--space-1.5)]">
-                  <label htmlFor="welcome-message-input" className="text-xs font-bold text-[var(--text-secondary)]">
+                  <label htmlFor="welcome-message-input" className="text-[13px] font-bold text-[var(--text-secondary)]">
                     نص الرسالة (يدعم المتغير <span dir="ltr" className="font-mono text-[var(--primary)]">{'{الاسم}'}</span>)
                   </label>
                   <div className="flex items-center gap-[var(--space-3)]">
                     <button
                       type="button"
                       onClick={insertNameVariableIntoWelcome}
-                      className="text-[11px] font-black text-[var(--primary)] bg-blue-50 dark:bg-blue-950/40 px-2.5 py-1 rounded-lg border border-blue-200 dark:border-blue-800 hover:bg-blue-100/70 transition-colors cursor-pointer"
+                      className="text-[13px] font-black text-[var(--primary)] bg-blue-50 dark:bg-blue-950/40 px-2.5 py-1 rounded-lg border border-blue-200 dark:border-blue-800 hover:bg-blue-100/70 transition-colors cursor-pointer"
                     >
                       + إدراج {'{الاسم}'}
                     </button>
                     <span
                       dir="ltr"
-                      className={`text-xs font-mono font-bold tabular-nums ${
+                      className={`text-[13px] font-mono font-bold tabular-nums ${
                         welcomeMessage.length >= WELCOME_MESSAGE_MAX_LENGTH
                           ? 'text-[var(--danger)]'
                           : 'text-[var(--text-muted)]'
@@ -1460,15 +1475,15 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
               {/* Live Welcome Message Preview */}
               <div className="p-[var(--space-4)] rounded-2xl bg-[var(--surface)] border border-blue-200/80 dark:border-blue-900/70 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-black text-[var(--primary)]">معاينة حية للرسالة:</span>
-                  <span className="text-[11px] font-semibold text-[var(--text-muted)]">
+                  <span className="text-[13px] font-black text-[var(--primary)]">معاينة حية للرسالة:</span>
+                  <span className="text-[13px] font-semibold text-[var(--text-muted)]">
                     الاسم الظاهر في السند: {previewUserDisplayName}
                   </span>
                 </div>
                 <p className="text-sm font-extrabold text-[var(--text)]">
                   {welcomeTitle.trim() || DEFAULT_WELCOME_TITLE}
                 </p>
-                <p className="text-xs font-semibold text-[var(--text-secondary)] leading-relaxed whitespace-pre-line">
+                <p className="text-[13px] font-semibold text-[var(--text-secondary)] leading-relaxed whitespace-pre-line">
                   {formattedWelcomePreview}
                 </p>
               </div>
@@ -1505,14 +1520,14 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                   </div>
                 </div>
                 <div className="flex flex-col justify-end">
-                  <p className="text-xs text-[var(--text-secondary)] font-semibold leading-relaxed">
+                  <p className="text-[13px] text-[var(--text-secondary)] font-semibold leading-relaxed">
                     حدد عدد نسخ السند التي سيتم طباعتها تلقائياً عند الحفظ (من {MIN_PRINT_COPIES} إلى {MAX_PRINT_COPIES} نسخ)، مع تحديد عنوان كل نسخة ليُطبع أعلى السند.
                   </p>
                 </div>
               </div>
 
               <div className="pt-[var(--space-4)] border-t border-[var(--border)] space-y-[var(--space-3)]">
-                <span className="block text-xs font-black text-[var(--text)]">
+                <span className="block text-[13px] font-black text-[var(--text)]">
                   عناوين النسخ المطبوعة (تُطبع أعلى كل نسخة):
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[var(--space-3)]">
@@ -1520,7 +1535,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                     <div key={idx}>
                       <label
                         htmlFor={`copy-label-${idx}`}
-                        className="block text-[11px] font-bold text-[var(--text-secondary)] mb-1"
+                        className="block text-[13px] font-bold text-[var(--text-secondary)] mb-1"
                       >
                         عنوان النسخة {idx + 1}
                       </label>
@@ -1531,7 +1546,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                         value={printCopyLabels[idx] ?? DEFAULT_PRINT_COPY_LABELS[idx]}
                         onChange={(e) => handleCopyLabelChange(idx, e.target.value)}
                         placeholder={DEFAULT_PRINT_COPY_LABELS[idx]}
-                        className="w-full px-[var(--space-3)] py-[var(--space-2.5)] bg-[var(--surface)] rounded-xl border border-[var(--border)] focus:border-[var(--primary)] outline-none font-bold text-xs text-[var(--text)]"
+                        className="w-full px-[var(--space-3)] py-[var(--space-2.5)] bg-[var(--surface)] rounded-xl border border-[var(--border)] focus:border-[var(--primary)] outline-none font-bold text-[13px] text-[var(--text)]"
                       />
                     </div>
                   ))}
@@ -1546,7 +1561,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                   <label className="block text-sm font-black text-[var(--text)]">
                     هوامش طباعة السند (بالمليمتر — mm)
                   </label>
-                  <p className="text-xs text-[var(--text-secondary)] font-semibold mt-0.5">
+                  <p className="text-[13px] text-[var(--text-secondary)] font-semibold mt-0.5">
                     النطاق المسموح من {MIN_MARGIN_MM} إلى {MAX_MARGIN_MM} مم لكل جهة (الافتراضي 10 مم)، مع بقاء السند في صفحة A4 واحدة.
                   </p>
                 </div>
@@ -1554,7 +1569,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                   <button
                     type="button"
                     onClick={handleResetMarginsDefault}
-                    className="px-[var(--space-3)] py-[var(--space-2)] bg-[var(--surface)] hover:bg-slate-100 dark:hover:bg-slate-800 border border-[var(--border)] text-[var(--text)] rounded-xl text-xs font-bold flex items-center gap-[var(--space-1)] transition-colors cursor-pointer"
+                    className="px-[var(--space-3)] py-[var(--space-2)] bg-[var(--surface)] hover:bg-slate-100 dark:hover:bg-slate-800 border border-[var(--border)] text-[var(--text)] rounded-xl text-[13px] font-bold flex items-center gap-[var(--space-1)] transition-colors cursor-pointer"
                   >
                     <RotateCcw size={14} />
                     <span>استعادة الافتراضي</span>
@@ -1563,7 +1578,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                     type="button"
                     disabled={isTestPrinting || !layoutMetrics.isValid}
                     onClick={handlePrintTestPage}
-                    className="px-[var(--space-4)] py-[var(--space-2)] bg-[var(--navy)] hover:opacity-95 text-white rounded-xl text-xs font-black flex items-center gap-[var(--space-2)] transition-all cursor-pointer disabled:opacity-50"
+                    className="px-[var(--space-4)] py-[var(--space-2)] bg-[var(--navy)] dark:bg-slate-700 dark:border dark:border-slate-500/60 hover:opacity-95 text-white rounded-xl text-[13px] font-black flex items-center gap-[var(--space-2)] transition-all cursor-pointer disabled:opacity-50"
                   >
                     {isTestPrinting ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} className="text-[var(--gold)]" />}
                     <span>طباعة ورقة اختبار</span>
@@ -1573,7 +1588,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-[var(--space-4)]">
                 <div>
-                  <span className="block text-xs text-[var(--text-secondary)] mb-[var(--space-2)] text-center font-bold">
+                  <span className="block text-[13px] text-[var(--text-secondary)] mb-[var(--space-2)] text-center font-bold">
                     أعلى (مم)
                   </span>
                   <input
@@ -1587,7 +1602,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                   />
                 </div>
                 <div>
-                  <span className="block text-xs text-[var(--text-secondary)] mb-[var(--space-2)] text-center font-bold">
+                  <span className="block text-[13px] text-[var(--text-secondary)] mb-[var(--space-2)] text-center font-bold">
                     أسفل (مم)
                   </span>
                   <input
@@ -1601,7 +1616,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                   />
                 </div>
                 <div>
-                  <span className="block text-xs text-[var(--text-secondary)] mb-[var(--space-2)] text-center font-bold">
+                  <span className="block text-[13px] text-[var(--text-secondary)] mb-[var(--space-2)] text-center font-bold">
                     يمين (مم)
                   </span>
                   <input
@@ -1615,7 +1630,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                   />
                 </div>
                 <div>
-                  <span className="block text-xs text-[var(--text-secondary)] mb-[var(--space-2)] text-center font-bold">
+                  <span className="block text-[13px] text-[var(--text-secondary)] mb-[var(--space-2)] text-center font-bold">
                     يسار (مم)
                   </span>
                   <input
@@ -1631,7 +1646,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
               </div>
 
               {layoutMetrics.isValid ? (
-                <div className="p-[var(--space-3)] rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70 text-xs font-bold text-[var(--success)] flex items-center gap-[var(--space-2)]">
+                <div className="p-[var(--space-3)] rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70 text-[13px] font-bold text-[var(--success)] flex items-center gap-[var(--space-2)]">
                   <CheckCircle2 size={16} className="shrink-0" />
                   <span>
                     التخطيط صالح لصفحة A4 واحدة (296 مم) — ارتفاع صف الجدول المحسوب: {layoutMetrics.rowHeightMm} مم (بحد أدنى 6 مم، والحد الأقصى لمجموع الهامش العلوي + السفلي: {layoutMetrics.maxAllowedVerticalSumMm} مم).
@@ -1640,7 +1655,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
               ) : (
                 <div
                   role="alert"
-                  className="p-[var(--space-3)] rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/80 text-xs font-bold text-[var(--danger)] flex items-start gap-[var(--space-2)]"
+                  className="p-[var(--space-3)] rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/80 text-[13px] font-bold text-[var(--danger)] flex items-start gap-[var(--space-2)]"
                 >
                   <AlertCircle size={16} className="shrink-0 mt-0.5" />
                   <span>{layoutMetrics.errorMessage}</span>
@@ -1666,21 +1681,21 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                     <label className="block text-sm font-black text-[var(--text)]">
                       شعار شركة درة المنورة الرسمي
                     </label>
-                    <p className="text-xs text-[var(--text-secondary)] font-medium">
+                    <p className="text-[13px] text-[var(--text-secondary)] font-medium">
                       رفع ملف محلي فقط (PNG أو JPG أو WebP • بدون SVG • حد أقصى 1 ميجابايت • عرض لا يقل عن 600 بكسل)
                     </p>
                   </div>
                 </div>
                 {logoUrl && (
                   <div className="flex items-center gap-[var(--space-2)]">
-                    <span className="px-[var(--space-3)] py-[var(--space-1)] bg-emerald-50 dark:bg-emerald-950/40 text-[var(--success)] border border-emerald-200 dark:border-emerald-800/70 rounded-full text-xs font-bold flex items-center gap-[var(--space-1)]">
+                    <span className="px-[var(--space-3)] py-[var(--space-1)] bg-emerald-50 dark:bg-emerald-950/40 text-[var(--success)] border border-emerald-200 dark:border-emerald-800/70 rounded-full text-[13px] font-bold flex items-center gap-[var(--space-1)]">
                       <Check size={12} />
                       شعار مخصص
                     </span>
                     <button
                       type="button"
                       onClick={() => setResetBrandingTarget('logo')}
-                      className="px-[var(--space-3)] py-[var(--space-1.5)] bg-red-50 dark:bg-red-950/40 text-[var(--danger)] hover:bg-red-100 dark:hover:bg-red-950/60 rounded-xl text-xs font-bold transition-all border border-red-200 dark:border-red-800/70 flex items-center gap-[var(--space-1)] cursor-pointer"
+                      className="px-[var(--space-3)] py-[var(--space-1.5)] bg-red-50 dark:bg-red-950/40 text-[var(--danger)] hover:bg-red-100 dark:hover:bg-red-950/60 rounded-xl text-[13px] font-bold transition-all border border-red-200 dark:border-red-800/70 flex items-center gap-[var(--space-1)] cursor-pointer"
                     >
                       <RotateCcw size={13} />
                       <span>استعادة الشعار الافتراضي</span>
@@ -1690,7 +1705,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
               </div>
 
               {logoUrl && !logoHasTransparency && (
-                <div className="p-[var(--space-3)] rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs font-bold text-amber-900 dark:text-amber-100 flex items-start gap-[var(--space-2)]">
+                <div className="p-[var(--space-3)] rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-[13px] font-bold text-amber-900 dark:text-amber-100 flex items-start gap-[var(--space-2)]">
                   <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
                   <span>
                     تنبيه: الشعار المرفوع لا يحتوي على خلفية شفافة، وقد يظهر خلفه مربع أبيض في القائمة الجانبية أو السند المطبوع. يُنصح باستخدام PNG أو WebP بخلفية شفافة.
@@ -1699,7 +1714,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
               )}
 
               {logoUploadError && (
-                <div className="p-[var(--space-3)] rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-xs font-bold text-[var(--danger)] flex items-start gap-[var(--space-2)]">
+                <div className="p-[var(--space-3)] rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-[13px] font-bold text-[var(--danger)] flex items-start gap-[var(--space-2)]">
                   <AlertCircle size={16} className="shrink-0 mt-0.5" />
                   <span>{logoUploadError}</span>
                 </div>
@@ -1722,7 +1737,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                   ) : (
                     <Upload className="text-[var(--text-muted)] group-hover:text-[var(--primary)] transition-colors" size={18} />
                   )}
-                  <span className="text-xs font-black text-[var(--text-secondary)] group-hover:text-[var(--primary)] transition-colors">
+                  <span className="text-[13px] font-black text-[var(--text-secondary)] group-hover:text-[var(--primary)] transition-colors">
                     {isProcessingLogo ? 'جاري التحقق من الصورة ومعالجتها...' : 'اختر صورة الشعار الرئيسي (PNG / JPG / WebP)'}
                   </span>
                 </label>
@@ -1730,11 +1745,11 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
 
               {/* Live 3-Context Preview */}
               <div className="space-y-[var(--space-2)]">
-                <p className="text-xs font-black text-[var(--text-secondary)]">معاينة حية لمواضع ظهور الشعار الثلاثة:</p>
+                <p className="text-[13px] font-black text-[var(--text-secondary)]">معاينة حية لمواضع ظهور الشعار الثلاثة:</p>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-[var(--space-3)]">
                   {/* Context 1: Sidebar */}
                   <div className="bg-[var(--surface)] rounded-2xl border border-[var(--border)] p-[var(--space-3)] space-y-2">
-                    <span className="block text-[11px] font-black text-[var(--text-muted)]">1) القائمة الجانبية</span>
+                    <span className="block text-[13px] font-black text-[var(--text-muted)]">1) القائمة الجانبية</span>
                     <div className="p-2.5 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] flex items-center gap-2.5">
                       <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center p-1 border border-[var(--border)] shrink-0 overflow-hidden">
                         {logoUrl ? (
@@ -1744,15 +1759,15 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                         )}
                       </div>
                       <div className="min-w-0">
-                        <div className="text-xs font-black text-[var(--text)] truncate">درة المنورة</div>
-                        <div className="text-[10px] font-bold text-[var(--primary)] truncate">لنقل الحجاج والمعتمرين</div>
+                        <div className="text-[13px] font-black text-[var(--text)] truncate">درة المنورة</div>
+                        <div className="text-[13px] font-bold text-[var(--primary)] truncate">لنقل الحجاج والمعتمرين</div>
                       </div>
                     </div>
                   </div>
 
                   {/* Context 2: Login Screen */}
                   <div className="bg-[var(--surface)] rounded-2xl border border-[var(--border)] p-[var(--space-3)] space-y-2">
-                    <span className="block text-[11px] font-black text-[var(--text-muted)]">2) شاشة الدخول</span>
+                    <span className="block text-[13px] font-black text-[var(--text-muted)]">2) شاشة الدخول</span>
                     <div className="p-2.5 rounded-xl bg-gradient-to-b from-slate-100 to-white dark:from-slate-900 dark:to-slate-950 border border-[var(--border)] flex flex-col items-center justify-center gap-1.5">
                       <div className="w-16 h-16 rounded-full bg-white shadow-sm flex items-center justify-center p-1.5 border border-slate-200 overflow-hidden">
                         {logoUrl ? (
@@ -1761,16 +1776,16 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                           <CompanyLogo size="50px" src="/logo.png" />
                         )}
                       </div>
-                      <span className="text-[11px] font-black text-[var(--text)]">درة المنورة للنقل</span>
+                      <span className="text-[13px] font-black text-[var(--text)]">درة المنورة للنقل</span>
                     </div>
                   </div>
 
                   {/* Context 3: Voucher Header */}
                   <div className="bg-[var(--surface)] rounded-2xl border border-[var(--border)] p-[var(--space-3)] space-y-2">
-                    <span className="block text-[11px] font-black text-[var(--text-muted)]">3) ترويسة السند المطبوع</span>
+                    <span className="block text-[13px] font-black text-[var(--text-muted)]">3) ترويسة السند المطبوع</span>
                     <div className="p-2 rounded-xl bg-white text-slate-900 border-b-2 border-blue-700 grid grid-cols-3 items-center gap-1 min-h-[78px]">
                       <div className="text-right">
-                        <div className="text-[9px] font-bold leading-tight">شركة درة المنورة</div>
+                        <div className="text-[13px] font-bold leading-tight">شركة درة المنورة</div>
                         <div className="text-[7px] text-slate-500" dir="ltr">DMTC</div>
                       </div>
                       <div className="flex items-center justify-center">
@@ -1802,7 +1817,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                   <label className="block text-sm font-black text-[var(--text)]">
                     شعار عبارة (خدمة الحاج شرف لنا) وارتفاعه في السند
                   </label>
-                  <p className="text-xs text-[var(--text-secondary)] font-medium mt-0.5">
+                  <p className="text-[13px] text-[var(--text-secondary)] font-medium mt-0.5">
                     رفع ملف محلي فقط (PNG / JPG / WebP • بدون SVG • حد أقصى 1 ميجابايت • عرض ≥ 600 بكسل)
                   </p>
                 </div>
@@ -1810,7 +1825,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                   <button
                     type="button"
                     onClick={() => setResetBrandingTarget('slogan')}
-                    className="px-[var(--space-3)] py-[var(--space-1.5)] bg-red-50 dark:bg-red-950/40 text-[var(--danger)] hover:bg-red-100 dark:hover:bg-red-950/60 rounded-xl text-xs font-bold transition-all border border-red-200 dark:border-red-800/70 flex items-center gap-[var(--space-1)] cursor-pointer"
+                    className="px-[var(--space-3)] py-[var(--space-1.5)] bg-red-50 dark:bg-red-950/40 text-[var(--danger)] hover:bg-red-100 dark:hover:bg-red-950/60 rounded-xl text-[13px] font-bold transition-all border border-red-200 dark:border-red-800/70 flex items-center gap-[var(--space-1)] cursor-pointer"
                   >
                     <RotateCcw size={13} />
                     <span>استعادة الشعار الافتراضي</span>
@@ -1819,7 +1834,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
               </div>
 
               {sloganUrl && !sloganHasTransparency && (
-                <div className="p-[var(--space-3)] rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs font-bold text-amber-900 dark:text-amber-100 flex items-start gap-[var(--space-2)]">
+                <div className="p-[var(--space-3)] rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-[13px] font-bold text-amber-900 dark:text-amber-100 flex items-start gap-[var(--space-2)]">
                   <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
                   <span>
                     تنبيه: صورة عبارة «خدمة الحاج شرف لنا» لا تحتوي على خلفية شفافة، وقد يظهر خلفها مستطيل أبيض في ترويسة السند.
@@ -1828,7 +1843,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
               )}
 
               {sloganUploadError && (
-                <div className="p-[var(--space-3)] rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-xs font-bold text-[var(--danger)] flex items-start gap-[var(--space-2)]">
+                <div className="p-[var(--space-3)] rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-[13px] font-bold text-[var(--danger)] flex items-start gap-[var(--space-2)]">
                   <AlertCircle size={16} className="shrink-0 mt-0.5" />
                   <span>{sloganUploadError}</span>
                 </div>
@@ -1851,7 +1866,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                   ) : (
                     <Upload className="text-[var(--text-muted)] group-hover:text-[var(--primary)] transition-colors" size={18} />
                   )}
-                  <span className="text-xs font-black text-[var(--text-secondary)] group-hover:text-[var(--primary)] transition-colors">
+                  <span className="text-[13px] font-black text-[var(--text-secondary)] group-hover:text-[var(--primary)] transition-colors">
                     {isProcessingSlogan ? 'جاري التحقق من الصورة ومعالجتها...' : 'اختر صورة شعار «خدمة الحاج شرف لنا» (PNG / JPG / WebP)'}
                   </span>
                 </label>
@@ -1861,10 +1876,10 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
               <div className="p-[var(--space-4)] bg-[var(--surface)] rounded-2xl border border-[var(--border)] space-y-[var(--space-3)]">
                 <div className="flex flex-wrap items-center justify-between gap-[var(--space-3)]">
                   <div>
-                    <label htmlFor="slogan-height-range" className="block text-xs font-black text-[var(--text)]">
+                    <label htmlFor="slogan-height-range" className="block text-[13px] font-black text-[var(--text)]">
                       ارتفاع شعار «خدمة الحاج شرف لنا» في السند المطبوع
                     </label>
-                    <p className="text-[11px] text-[var(--text-secondary)] font-semibold">
+                    <p className="text-[13px] text-[var(--text-secondary)] font-semibold">
                       من {MIN_SLOGAN_HEIGHT_MM} إلى {MAX_SLOGAN_HEIGHT_MM} مم (الافتراضي {DEFAULT_SLOGAN_HEIGHT_MM} مم)
                     </p>
                   </div>
@@ -1875,9 +1890,9 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                       max={MAX_SLOGAN_HEIGHT_MM}
                       value={sloganHeightMm}
                       onChange={(e) => setSloganHeightMm(normalizeSloganHeightMm(e.target.value))}
-                      className="w-20 text-center py-1.5 bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl font-black text-xs text-[var(--text)] tabular-nums"
+                      className="w-20 text-center py-1.5 bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl font-black text-[13px] text-[var(--text)] tabular-nums"
                     />
-                    <span className="text-xs font-bold text-[var(--text-secondary)]">مم</span>
+                    <span className="text-[13px] font-bold text-[var(--text-secondary)]">مم</span>
                   </div>
                 </div>
                 <input
@@ -1892,7 +1907,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                 />
 
                 <div className="pt-2 flex flex-col items-center justify-center bg-white rounded-xl p-3 border border-slate-200">
-                  <span className="text-[11px] font-bold text-slate-500 mb-2">
+                  <span className="text-[13px] font-bold text-slate-500 mb-2">
                     معاينة ارتفاع الشعار ({sloganHeightMm} مم):
                   </span>
                   {sloganUrl ? (
@@ -1908,7 +1923,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                       className="px-4 rounded-xl border border-slate-300 bg-slate-50 flex flex-col items-center justify-center text-slate-900"
                     >
                       <span className="text-sm font-extrabold">خدمة الحاج شرف لنا</span>
-                      <span className="text-[10px] font-bold text-blue-700" dir="ltr">
+                      <span className="text-[13px] font-bold text-blue-700" dir="ltr">
                         DURRAT AL-MUNAWWARA
                       </span>
                     </div>
@@ -1933,7 +1948,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                   <h3 className="text-lg font-extrabold text-[var(--text)] leading-snug">
                     النسخ الاحتياطي والاسترجاع الآمن
                   </h3>
-                  <p className="text-xs text-[var(--text-secondary)] font-semibold mt-[var(--space-1)]">
+                  <p className="text-[13px] text-[var(--text-secondary)] font-semibold mt-[var(--space-1)]">
                     تصدير نسخة JSON نظيفة بدون جلسات أو أسرار، واسترجاع تدريجي عبر معاينة مسبقة
                   </p>
                 </div>
@@ -1943,7 +1958,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
             {/* Sensitive PII Warning */}
             <div className="p-[var(--space-4)] rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800/80 text-amber-950 dark:text-amber-100 flex items-start gap-[var(--space-3)]">
               <ShieldAlert size={20} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-              <div className="text-xs font-bold leading-relaxed">
+              <div className="text-[13px] font-bold leading-relaxed">
                 <p className="font-black">الملف يحوي بيانات شخصية (هويات وأرقام هواتف)، احفظه في مكان آمن.</p>
                 <p className="text-amber-800/90 dark:text-amber-200/80 mt-0.5 font-semibold">
                   يتم استبعاد الجلسات النشطة (active_sessions) وسجل التدقيق (auditLog) وكلمات المرور والرموز السرية تلقائياً من النسخة الاحتياطية.
@@ -1954,8 +1969,8 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
             {/* Export Button + Last Backup Timestamp */}
             <div className="p-[var(--space-4)] bg-[var(--surface-subtle)] rounded-2xl border border-[var(--border)] flex flex-col md:flex-row md:items-center justify-between gap-[var(--space-4)]">
               <div className="space-y-1">
-                <span className="block text-xs font-black text-[var(--text)]">آخر نسخة احتياطية مسجلة</span>
-                <p className="text-xs font-bold text-[var(--text-secondary)]">
+                <span className="block text-[13px] font-black text-[var(--text)]">آخر نسخة احتياطية مسجلة</span>
+                <p className="text-[13px] font-bold text-[var(--text-secondary)]">
                   {lastBackupAt
                     ? `${format(new Date(lastBackupAt), 'yyyy-MM-dd HH:mm')}${lastBackupByName ? ` • بواسطة: ${lastBackupByName}` : ''}`
                     : 'لم يتم تصدير أي نسخة احتياطية مسجلة بعد'}
@@ -1966,7 +1981,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                 type="button"
                 disabled={isExportingBackup}
                 onClick={handleExportBackup}
-                className="px-[var(--space-5)] py-[var(--space-3)] bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white rounded-xl font-black text-xs flex items-center justify-center gap-[var(--space-2)] transition-all cursor-pointer disabled:opacity-50 shrink-0"
+                className="px-[var(--space-5)] py-[var(--space-3)] bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white rounded-xl font-black text-[13px] flex items-center justify-center gap-[var(--space-2)] transition-all cursor-pointer disabled:opacity-50 shrink-0"
               >
                 {isExportingBackup ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} className="text-[var(--gold)]" />}
                 <span>تصدير نسخة احتياطية (JSON)</span>
@@ -1975,7 +1990,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
 
             {exportStatus.type && (
               <div
-                className={`p-[var(--space-3)] rounded-xl text-xs font-bold flex items-center gap-[var(--space-2)] ${
+                className={`p-[var(--space-3)] rounded-xl text-[13px] font-bold flex items-center gap-[var(--space-2)] ${
                   exportStatus.type === 'success'
                     ? 'bg-emerald-50 dark:bg-emerald-950/40 text-[var(--success)] border border-emerald-200 dark:border-emerald-800/70'
                     : 'bg-red-50 dark:bg-red-950/40 text-[var(--danger)] border border-red-200 dark:border-red-800/70'
@@ -1991,11 +2006,11 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[var(--space-3)]">
                 <div>
                   <h4 className="text-sm font-black text-[var(--text)]">معالج استيراد النسخة الاحتياطية</h4>
-                  <p className="text-xs text-[var(--text-secondary)] font-semibold">
+                  <p className="text-[13px] text-[var(--text-secondary)] font-semibold">
                     1) اختيار الملف والتحقق ← 2) معاينة بدون تنفيذ ← 3) اختيار الوضع والتأكيد ← 4) التنفيذ
                   </p>
                 </div>
-                <label className="px-[var(--space-4)] py-[var(--space-2.5)] bg-[var(--surface)] hover:bg-blue-50/40 dark:hover:bg-blue-950/20 border border-[var(--border)] hover:border-[var(--primary)] text-[var(--text)] rounded-xl font-black text-xs flex items-center justify-center gap-[var(--space-2)] transition-all cursor-pointer shrink-0">
+                <label className="px-[var(--space-4)] py-[var(--space-2.5)] bg-[var(--surface)] hover:bg-blue-50/40 dark:hover:bg-blue-950/20 border border-[var(--border)] hover:border-[var(--primary)] text-[var(--text)] rounded-xl font-black text-[13px] flex items-center justify-center gap-[var(--space-2)] transition-all cursor-pointer shrink-0">
                   <Upload size={15} className="text-[var(--gold-text)]" />
                   <span>{selectedBackupFileName ? 'تغيير ملف النسخة' : 'اختيار ملف نسخة (.json)'}</span>
                   <input type="file" accept=".json,application/json" onChange={handleSelectRestoreFile} className="hidden" />
@@ -2003,7 +2018,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
               </div>
 
               {selectedBackupFileName && (
-                <div className="text-xs font-bold text-[var(--text-secondary)] bg-[var(--surface)] px-3 py-2 rounded-xl border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+                <div className="text-[13px] font-bold text-[var(--text-secondary)] bg-[var(--surface)] px-3 py-2 rounded-xl border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
                   <span>الملف المحدد: {selectedBackupFileName}</span>
                   {parsedBackup?.exportedAt && (
                     <span className="text-[var(--text-muted)]" dir="ltr">
@@ -2014,7 +2029,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
               )}
 
               {parseError && (
-                <div className="p-[var(--space-3)] rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-xs font-bold text-[var(--danger)] flex items-start gap-[var(--space-2)]">
+                <div className="p-[var(--space-3)] rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-[13px] font-bold text-[var(--danger)] flex items-start gap-[var(--space-2)]">
                   <AlertCircle size={16} className="shrink-0 mt-0.5" />
                   <span>{parseError}</span>
                 </div>
@@ -2023,7 +2038,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
               {parsedBackup && (
                 <div className="space-y-[var(--space-4)]">
                   {parsedBackup.ignoredCollections.length > 0 && (
-                    <div className="p-[var(--space-3)] rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 text-xs font-bold text-[var(--primary)]">
+                    <div className="p-[var(--space-3)] rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 text-[13px] font-bold text-[var(--primary)]">
                       تم تجاهل مجموعات حساسة موجودة في الملف تلقائياً ({parsedBackup.ignoredCollections.join('، ')}) ولن يتم استيرادها.
                     </div>
                   )}
@@ -2034,12 +2049,12 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                       type="button"
                       disabled={isPreviewingRestore || isExecutingRestore}
                       onClick={handlePreviewRestore}
-                      className="px-[var(--space-4)] py-[var(--space-2.5)] bg-[var(--navy)] hover:opacity-95 text-white rounded-xl font-black text-xs flex items-center gap-[var(--space-2)] transition-all cursor-pointer disabled:opacity-50"
+                      className="px-[var(--space-4)] py-[var(--space-2.5)] bg-[var(--navy)] dark:bg-slate-700 dark:border dark:border-slate-500/60 hover:opacity-95 text-white rounded-xl font-black text-[13px] flex items-center gap-[var(--space-2)] transition-all cursor-pointer disabled:opacity-50"
                     >
                       {isPreviewingRestore ? <Loader2 size={15} className="animate-spin" /> : <Eye size={15} className="text-[var(--gold)]" />}
                       <span>معاينة بدون تنفيذ</span>
                     </button>
-                    <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                    <span className="text-[13px] font-semibold text-[var(--text-secondary)]">
                       يفحص السجلات والتعارضات المحتملة قبل أي كتابة على قاعدة البيانات.
                     </span>
                   </div>
@@ -2049,24 +2064,24 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-[var(--space-3)] text-center">
                         <div className="p-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)]">
                           <div className="text-lg font-black text-[var(--text)] tabular-nums">{previewReport.counts.vouchers}</div>
-                          <div className="text-[11px] font-bold text-[var(--text-secondary)]">السندات في الملف</div>
+                          <div className="text-[13px] font-bold text-[var(--text-secondary)]">السندات في الملف</div>
                         </div>
                         <div className="p-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)]">
                           <div className="text-lg font-black text-[var(--text)] tabular-nums">{previewReport.counts.buses}</div>
-                          <div className="text-[11px] font-bold text-[var(--text-secondary)]">الحافلات</div>
+                          <div className="text-[13px] font-bold text-[var(--text-secondary)]">الحافلات</div>
                         </div>
                         <div className="p-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)]">
                           <div className="text-lg font-black text-[var(--success)] tabular-nums">{previewReport.newVouchersCount}</div>
-                          <div className="text-[11px] font-bold text-[var(--text-secondary)]">سندات جديدة</div>
+                          <div className="text-[13px] font-bold text-[var(--text-secondary)]">سندات جديدة</div>
                         </div>
                         <div className="p-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)]">
                           <div className="text-lg font-black text-[var(--primary)] tabular-nums">{previewReport.existingVouchersCount}</div>
-                          <div className="text-[11px] font-bold text-[var(--text-secondary)]">سندات موجودة مسبقاً</div>
+                          <div className="text-[13px] font-bold text-[var(--text-secondary)]">سندات موجودة مسبقاً</div>
                         </div>
                       </div>
 
                       {previewReport.conflictingVouchers.length > 0 && (
-                        <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs space-y-1">
+                        <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-[13px] space-y-1">
                           <p className="font-black text-amber-900 dark:text-amber-100">
                             تعارضات في أرقام أو معرّفات السندات ({previewReport.conflictingVouchers.length}):
                           </p>
@@ -2085,7 +2100,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                           restoreMode === 'merge' ? previewReport.busConflictsMerge : previewReport.busConflictsReplace;
                         if (activeBusConflicts.length === 0) return null;
                         return (
-                          <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs space-y-1">
+                          <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-[13px] space-y-1">
                             <p className="font-black text-amber-900 dark:text-amber-100">
                               تنبيه تعارض حافلات نشطة في وضع «{restoreMode === 'merge' ? 'دمج' : 'استبدال'}» ({activeBusConflicts.length} حافلة):
                             </p>
@@ -2102,7 +2117,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
 
                       {/* Mode Selection */}
                       <div className="space-y-2 pt-2 border-t border-[var(--border)]">
-                        <span className="block text-xs font-black text-[var(--text)]">وضع الاستيراد:</span>
+                        <span className="block text-[13px] font-black text-[var(--text)]">وضع الاستيراد:</span>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <label
                             className={`p-3 rounded-xl border cursor-pointer flex items-start gap-2.5 transition-all ${
@@ -2119,8 +2134,8 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                               className="mt-1 accent-[var(--primary)]"
                             />
                             <div>
-                              <div className="text-xs font-black text-[var(--text)]">دمج (الافتراضي والأكثر أماناً)</div>
-                              <div className="text-[11px] font-semibold text-[var(--text-secondary)] mt-0.5">
+                              <div className="text-[13px] font-black text-[var(--text)]">دمج (الافتراضي والأكثر أماناً)</div>
+                              <div className="text-[13px] font-semibold text-[var(--text-secondary)] mt-0.5">
                                 يضيف السجلات الجديدة فقط ولا يكتب فوق السندات أو الإعدادات الموجودة حالياً.
                               </div>
                             </div>
@@ -2141,8 +2156,8 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                               className="mt-1 accent-[var(--danger)]"
                             />
                             <div>
-                              <div className="text-xs font-black text-[var(--danger)]">استبدال كامل</div>
-                              <div className="text-[11px] font-semibold text-[var(--text-secondary)] mt-0.5">
+                              <div className="text-[13px] font-black text-[var(--danger)]">استبدال كامل</div>
+                              <div className="text-[13px] font-semibold text-[var(--text-secondary)] mt-0.5">
                                 يستبدل السندات والحافلات والإعدادات بمحتوى النسخة ويحذف ما عداها.
                               </div>
                             </div>
@@ -2160,16 +2175,16 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                             className="mt-0.5 accent-[var(--danger)]"
                           />
                           <div>
-                            <span className="block text-xs font-black text-[var(--text)]">
+                            <span className="block text-[13px] font-black text-[var(--text)]">
                               استيراد أدوار المستخدمين وتفعيل الحسابات (app_users: {previewReport.counts.app_users} سجل)
                             </span>
-                            <span className="block text-[11px] font-semibold text-[var(--text-secondary)] mt-0.5">
+                            <span className="block text-[13px] font-semibold text-[var(--text-secondary)] mt-0.5">
                               معطّل افتراضياً لحماية صلاحيات الدخول الحالية.
                             </span>
                           </div>
                         </label>
                         {includeUserRoles && (
-                          <div className="p-2.5 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-[11px] font-bold text-[var(--danger)]">
+                          <div className="p-2.5 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-[13px] font-bold text-[var(--danger)]">
                             تحذير: تفعيل هذا الخيار سيستورد حسابات وأدوار المستخدمين من النسخة الاحتياطية (مع حذف أي أسرار)، وقد يؤثر على صلاحيات المستخدمين الحاليين.
                           </div>
                         )}
@@ -2177,7 +2192,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
 
                       {/* Confirmation word "استرجاع" */}
                       <div className="pt-2 border-t border-[var(--border)] space-y-3">
-                        <div className="text-xs font-bold text-[var(--text-secondary)]">
+                        <div className="text-[13px] font-bold text-[var(--text-secondary)]">
                           سيتم تنزيل نسخة احتياطية حية تلقائياً للوضع الحالي قبل تنفيذ أي تغيير، ثم إعادة بناء <span dir="ltr">busAssignments</span> وتحديث عدّاد السندات.
                         </div>
 
@@ -2187,13 +2202,13 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                             value={restoreConfirmWord}
                             onChange={(e) => setRestoreConfirmWord(e.target.value)}
                             placeholder='اكتب كلمة "استرجاع" للتأكيد'
-                            className="flex-1 px-4 py-2.5 bg-[var(--surface-subtle)] border border-[var(--border)] focus:border-[var(--primary)] rounded-xl text-xs font-black text-[var(--text)] outline-none"
+                            className="flex-1 px-4 py-2.5 bg-[var(--surface-subtle)] border border-[var(--border)] focus:border-[var(--primary)] rounded-xl text-[13px] font-black text-[var(--text)] outline-none"
                           />
                           <button
                             type="button"
                             disabled={isExecutingRestore || restoreConfirmWord.trim() !== 'استرجاع'}
                             onClick={handleExecuteRestore}
-                            className="px-5 py-2.5 bg-[var(--danger)] hover:opacity-95 text-white rounded-xl text-xs font-black flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-40 shrink-0"
+                            className="px-5 py-2.5 bg-[var(--danger)] hover:opacity-95 text-white rounded-xl text-[13px] font-black flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-40 shrink-0"
                           >
                             {isExecutingRestore ? <Loader2 size={15} className="animate-spin" /> : <Database size={15} />}
                             <span>تنفيذ الاسترجاع</span>
@@ -2205,7 +2220,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
 
                   {isExecutingRestore && restoreProgress && (
                     <div className="p-4 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 space-y-2">
-                      <div className="flex items-center justify-between text-xs font-black text-[var(--primary)]">
+                      <div className="flex items-center justify-between text-[13px] font-black text-[var(--primary)]">
                         <span>{restoreProgress.phase}</span>
                         {restoreProgress.totalOps > 0 && (
                           <span className="tabular-nums">
@@ -2228,14 +2243,14 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                   )}
 
                   {restoreExecError && (
-                    <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-xs font-bold text-[var(--danger)]">
+                    <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-[13px] font-bold text-[var(--danger)]">
                       {restoreExecError}
                     </div>
                   )}
 
                   {restoreResult && (
                     <div
-                      className={`p-4 rounded-2xl border text-xs space-y-2 ${
+                      className={`p-4 rounded-2xl border text-[13px] space-y-2 ${
                         restoreResult.stoppedOnError
                           ? 'bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-[var(--danger)]'
                           : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-[var(--success)]'
@@ -2292,7 +2307,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                   <label htmlFor="idle-timeout-input" className="block text-base font-extrabold text-[var(--text)]">
                     مهلة الخمول للخروج التلقائي (بالدقائق)
                   </label>
-                  <p className="text-xs text-[var(--text-secondary)] font-semibold mt-0.5">
+                  <p className="text-[13px] text-[var(--text-secondary)] font-semibold mt-0.5">
                     يتم تسجيل خروج المستخدم تلقائياً بعد هذه المدة من عدم النشاط مع تنبيه قبل الانتهاء بدقيقة وحفظ أي مسودة سند جارية.
                   </p>
                 </div>
@@ -2310,7 +2325,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                     onChange={(e) => setIdleTimeoutMinutes(normalizeIdleTimeoutMinutes(e.target.value))}
                     className="w-28 text-center py-[var(--space-3)] bg-[var(--surface)] rounded-xl border border-[var(--border)] focus:border-[var(--primary)] outline-none font-black text-base text-[var(--text)] tabular-nums"
                   />
-                  <span className="text-xs font-black text-[var(--text)]">دقيقة</span>
+                  <span className="text-[13px] font-black text-[var(--text)]">دقيقة</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-[var(--space-2)]">
                   {[15, 30, 60, 120].map((preset) => (
@@ -2318,7 +2333,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                       key={preset}
                       type="button"
                       onClick={() => setIdleTimeoutMinutes(preset)}
-                      className={`px-3 py-1.5 rounded-xl border text-xs font-black tabular-nums cursor-pointer transition-colors ${
+                      className={`px-3 py-1.5 rounded-xl border text-[13px] font-black tabular-nums cursor-pointer transition-colors ${
                         idleTimeoutMinutes === preset
                           ? 'bg-[var(--btn-primary)] text-white border-[var(--btn-primary)]'
                           : 'bg-[var(--surface)] text-[var(--text-secondary)] border-[var(--border)] hover:border-[var(--primary)]'
@@ -2329,7 +2344,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                   ))}
                 </div>
               </div>
-              <p className="text-xs text-[var(--text-muted)] font-semibold">
+              <p className="text-[13px] text-[var(--text-muted)] font-semibold">
                 النطاق المسموح من {MIN_IDLE_TIMEOUT_MINUTES} إلى {MAX_IDLE_TIMEOUT_MINUTES} دقيقة (الافتراضي {DEFAULT_IDLE_TIMEOUT_MINUTES} دقيقة).
               </p>
             </div>
@@ -2347,7 +2362,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                   </div>
                   <div>
                     <h3 className="text-sm font-black text-[var(--text)]">سجل تدقيق تغييرات الإعدادات (Audit Log)</h3>
-                    <p className="text-xs text-[var(--text-secondary)] font-semibold">
+                    <p className="text-[13px] text-[var(--text-secondary)] font-semibold">
                       يعرض آخر 15 عملية تعديل على الإعدادات أو العدّاد أو النسخ الاحتياطي
                     </p>
                   </div>
@@ -2358,27 +2373,27 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
               {showAuditHistory && (
                 <div className="mt-4 pt-4 border-t border-[var(--border)] space-y-2.5">
                   {auditEntries.length === 0 ? (
-                    <p className="text-xs font-bold text-[var(--text-muted)] text-center py-4">
+                    <p className="text-[13px] font-bold text-[var(--text-muted)] text-center py-4">
                       لا توجد عمليات مسجلة في سجل التدقيق حتى الآن.
                     </p>
                   ) : (
                     auditEntries.map((entry) => (
                       <div
                         key={entry.id}
-                        className="p-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] text-xs space-y-1"
+                        className="p-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] text-[13px] space-y-1"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-black text-[var(--text)]">{entry.summary}</span>
-                          <span className="text-[11px] font-bold text-[var(--text-muted)]" dir="ltr">
+                          <span className="text-[13px] font-bold text-[var(--text-muted)]" dir="ltr">
                             {formatAuditTimestamp(entry.createdAt)}
                           </span>
                         </div>
-                        <div className="text-[11px] font-bold text-[var(--text-secondary)]">
+                        <div className="text-[13px] font-bold text-[var(--text-secondary)]">
                           المنفّذ: {entry.performedByName || '—'}
                           {entry.reason ? ` • السبب: ${entry.reason}` : ''}
                         </div>
                         {Array.isArray(entry.changes) && entry.changes.length > 0 && (
-                          <div className="pt-1 space-y-0.5 text-[11px] text-[var(--text-secondary)]">
+                          <div className="pt-1 space-y-0.5 text-[13px] text-[var(--text-secondary)]">
                             {entry.changes.map((c, idx) => (
                               <div key={`${entry.id}-${idx}`}>
                                 • {c.label}: «{c.previousValue}» ← «{c.newValue}»
@@ -2404,7 +2419,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
               </div>
               <div>
                 <p className="text-sm font-black text-[var(--text)]">لديك تغييرات غير محفوظة</p>
-                <p className="text-xs font-bold text-[var(--primary)] tabular-nums">
+                <p className="text-[13px] font-bold text-[var(--primary)] tabular-nums">
                   {dirtyFieldsCount === 1
                     ? 'حقل واحد معدّل'
                     : dirtyFieldsCount === 2
@@ -2419,14 +2434,14 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                 type="button"
                 disabled={isSaving}
                 onClick={handleDiscardChanges}
-                className="flex-1 sm:flex-none px-[var(--space-5)] py-[var(--space-3)] bg-[var(--surface-subtle)] hover:bg-slate-200 dark:hover:bg-slate-800 text-[var(--text)] rounded-xl font-bold text-xs border border-[var(--border)] transition-colors cursor-pointer disabled:opacity-50"
+                className="flex-1 sm:flex-none px-[var(--space-5)] py-[var(--space-3)] bg-[var(--surface-subtle)] hover:bg-slate-200 dark:hover:bg-slate-800 text-[var(--text)] rounded-xl font-bold text-[13px] border border-[var(--border)] transition-colors cursor-pointer disabled:opacity-50"
               >
                 تجاهل التغييرات
               </button>
               <button
                 type="submit"
                 disabled={isSaving || !layoutMetrics.isValid}
-                className="flex-1 sm:flex-none px-[var(--space-6)] py-[var(--space-3)] bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white rounded-xl font-black text-xs flex items-center justify-center gap-[var(--space-2)] transition-all shadow-md disabled:opacity-50 cursor-pointer"
+                className="flex-1 sm:flex-none px-[var(--space-6)] py-[var(--space-3)] bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white rounded-xl font-black text-[13px] flex items-center justify-center gap-[var(--space-2)] transition-all shadow-md disabled:opacity-50 cursor-pointer"
               >
                 {isSaving ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} className="text-[var(--gold)]" />}
                 <span>حفظ</span>
@@ -2461,24 +2476,24 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
               </button>
             </div>
 
-            <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs font-black text-amber-900 dark:text-amber-100">
+            <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-[13px] font-black text-amber-900 dark:text-amber-100">
               تغيير هذا الرقم قد يسبب تكرار أرقام أو فجوات في السندات
             </div>
 
             {isCheckingCounterMax ? (
-              <div className="py-6 flex items-center justify-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
+              <div className="py-6 flex items-center justify-center gap-2 text-[13px] font-bold text-[var(--text-secondary)]">
                 <Loader2 size={16} className="animate-spin text-[var(--primary)]" />
                 <span>جاري التحقق من أعلى رقم سند موجود فعلاً...</span>
               </div>
             ) : (
               <form onSubmit={handleConfirmCounterOverride} className="space-y-4">
-                <div className="text-xs font-bold text-[var(--text-secondary)]">
+                <div className="text-[13px] font-bold text-[var(--text-secondary)]">
                   أكبر رقم سند موجود حالياً في قاعدة البيانات:{' '}
                   <span className="font-black text-[var(--text)] tabular-nums">{maxVoucherInDb}</span>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-black text-[var(--text)] mb-1.5">
+                  <label className="block text-[13px] font-black text-[var(--text)] mb-1.5">
                     رقم السند القادم الجديد
                   </label>
                   <input
@@ -2493,7 +2508,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                 </div>
 
                 <div>
-                  <label className="block text-xs font-black text-[var(--text)] mb-1.5">
+                  <label className="block text-[13px] font-black text-[var(--text)] mb-1.5">
                     سبب التعديل (5 أحرف على الأقل)
                   </label>
                   <textarea
@@ -2502,11 +2517,11 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                     value={counterReasonInput}
                     onChange={(e) => setCounterReasonInput(e.target.value)}
                     placeholder="اكتب سبب تعديل التسلسل الرقمي للسندات..."
-                    className="w-full px-4 py-2.5 bg-[var(--surface-subtle)] border border-[var(--border)] focus:border-[var(--primary)] rounded-xl font-semibold text-xs text-[var(--text)] min-h-[75px] outline-none"
+                    className="w-full px-4 py-2.5 bg-[var(--surface-subtle)] border border-[var(--border)] focus:border-[var(--primary)] rounded-xl font-semibold text-[13px] text-[var(--text)] min-h-[75px] outline-none"
                   />
                 </div>
 
-                <label className="flex items-start gap-2.5 cursor-pointer text-xs font-bold text-[var(--text)]">
+                <label className="flex items-start gap-2.5 cursor-pointer text-[13px] font-bold text-[var(--text)]">
                   <input
                     type="checkbox"
                     checked={counterConfirmed}
@@ -2517,7 +2532,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                 </label>
 
                 {counterModalError && (
-                  <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-xs font-bold text-[var(--danger)]">
+                  <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-[13px] font-bold text-[var(--danger)]">
                     {counterModalError}
                   </div>
                 )}
@@ -2526,14 +2541,14 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
                   <button
                     type="button"
                     onClick={() => setIsCounterModalOpen(false)}
-                    className="px-4 py-2.5 rounded-xl border border-[var(--border)] text-xs font-bold text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl border border-[var(--border)] text-[13px] font-bold text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
                   >
                     إلغاء
                   </button>
                   <button
                     type="submit"
                     disabled={isSavingCounter}
-                    className="px-5 py-2.5 rounded-xl bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white text-xs font-black flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="px-5 py-2.5 rounded-xl bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white text-[13px] font-black flex items-center gap-2 cursor-pointer disabled:opacity-50"
                   >
                     {isSavingCounter && <Loader2 size={14} className="animate-spin" />}
                     <span>تأكيد التعديل</span>
@@ -2554,7 +2569,7 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
         >
           <div className="bg-[var(--surface)] rounded-[2rem] max-w-sm w-full p-[var(--space-6)] border border-[var(--border)] shadow-2xl space-y-4">
             <h3 className="text-base font-black text-[var(--text)]">تأكيد استعادة الشعار الافتراضي</h3>
-            <p className="text-xs font-semibold text-[var(--text-secondary)] leading-relaxed">
+            <p className="text-[13px] font-semibold text-[var(--text-secondary)] leading-relaxed">
               {resetBrandingTarget === 'logo'
                 ? 'هل تريد استعادة شعار شركة درة المنورة الافتراضي وإزالة الشعار المخصص؟ (تُعتمد التغييرات بعد الضغط على حفظ).'
                 : 'هل تريد استعادة شعار «خدمة الحاج شرف لنا» الافتراضي وإزالة الصورة المخصصة؟'}
@@ -2563,14 +2578,14 @@ export function AppSettings({ onDirtyChange }: { onDirtyChange?: (isDirty: boole
               <button
                 type="button"
                 onClick={() => setResetBrandingTarget(null)}
-                className="px-4 py-2 rounded-xl border border-[var(--border)] text-xs font-bold text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-[var(--border)] text-[13px] font-bold text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] cursor-pointer"
               >
                 إلغاء
               </button>
               <button
                 type="button"
                 onClick={handleConfirmResetBranding}
-                className="px-4 py-2 rounded-xl bg-[var(--danger)] text-white text-xs font-black cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[var(--danger)] text-white text-[13px] font-black cursor-pointer"
               >
                 نعم، استعادة الافتراضي
               </button>

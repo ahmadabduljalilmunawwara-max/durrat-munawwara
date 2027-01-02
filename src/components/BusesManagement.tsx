@@ -244,7 +244,7 @@ const BusActionMenu: React.FC<BusActionMenuProps> = ({
                 setIsOpen(false);
                 onViewDetails(bus);
               }}
-              className="w-full flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-2)] rounded-xl text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-subtle)] focus:bg-[var(--surface-subtle)] outline-none transition-colors cursor-pointer text-right"
+              className="w-full flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-2)] rounded-xl text-[13px] font-bold text-[var(--text)] hover:bg-[var(--surface-subtle)] focus:bg-[var(--surface-subtle)] outline-none transition-colors cursor-pointer text-right"
             >
               <Eye size={14} className="text-[var(--primary)] shrink-0" />
               <span>عرض التفاصيل</span>
@@ -258,7 +258,7 @@ const BusActionMenu: React.FC<BusActionMenuProps> = ({
                   setIsOpen(false);
                   onOpenVoucher(voucherNum);
                 }}
-                className="w-full flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-2)] rounded-xl text-xs font-bold text-indigo-600 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 focus:bg-indigo-50 dark:focus:bg-indigo-950/50 outline-none transition-colors cursor-pointer text-right tabular-nums"
+                className="w-full flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-2)] rounded-xl text-[13px] font-bold text-indigo-600 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 focus:bg-indigo-50 dark:focus:bg-indigo-950/50 outline-none transition-colors cursor-pointer text-right tabular-nums"
               >
                 <FileText size={14} className="shrink-0" />
                 <span>فتح السند #{voucherNum}</span>
@@ -273,7 +273,7 @@ const BusActionMenu: React.FC<BusActionMenuProps> = ({
                   setIsOpen(false);
                   onEdit(bus);
                 }}
-                className="w-full flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-2)] rounded-xl text-xs font-bold text-[var(--text)] hover:bg-blue-50 dark:hover:bg-blue-950/40 hover:text-[var(--primary)] focus:bg-blue-50 dark:focus:bg-blue-950/40 outline-none transition-colors cursor-pointer text-right"
+                className="w-full flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-2)] rounded-xl text-[13px] font-bold text-[var(--text)] hover:bg-blue-50 dark:hover:bg-blue-950/40 hover:text-[var(--primary)] focus:bg-blue-50 dark:focus:bg-blue-950/40 outline-none transition-colors cursor-pointer text-right"
               >
                 <Edit2 size={14} className="text-[var(--primary)] shrink-0" />
                 <span>تعديل البيانات</span>
@@ -290,7 +290,7 @@ const BusActionMenu: React.FC<BusActionMenuProps> = ({
                   setIsOpen(false);
                   onRequestDelete(bus);
                 }}
-                className="w-full flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-2)] rounded-xl text-xs font-bold text-[var(--danger)] hover:bg-red-50 dark:hover:bg-red-950/50 focus:bg-red-50 dark:focus:bg-red-950/50 outline-none transition-colors cursor-pointer text-right"
+                className="w-full flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-2)] rounded-xl text-[13px] font-bold text-[var(--danger)] hover:bg-red-50 dark:hover:bg-red-950/50 focus:bg-red-50 dark:focus:bg-red-950/50 outline-none transition-colors cursor-pointer text-right"
               >
                 <Trash2 size={14} className="shrink-0" />
                 <span>حذف الحافلة</span>
@@ -299,7 +299,7 @@ const BusActionMenu: React.FC<BusActionMenuProps> = ({
               <div
                 role="menuitem"
                 aria-disabled="true"
-                className="w-full px-[var(--space-3)] py-[var(--space-2)] rounded-xl text-[11px] font-bold text-[var(--text-muted)] bg-[var(--surface-subtle)]/70 select-none text-right leading-snug"
+                className="w-full px-[var(--space-3)] py-[var(--space-2)] rounded-xl text-[13px] font-bold text-[var(--text-muted)] bg-[var(--surface-subtle)]/70 select-none text-right leading-snug"
               >
                 لا يمكن الحذف: الحافلة مرتبطة بسند
               </div>
@@ -343,13 +343,13 @@ const BusTableRow = React.memo<BusItemProps>(
                   ? 'bg-[var(--btn-primary)] text-white'
                   : isUsed
                   ? 'bg-[var(--primary)] text-white'
-                  : 'bg-[var(--navy)] text-white'
+                  : 'bg-[var(--navy)] dark:bg-slate-700 text-white dark:ring-1 dark:ring-slate-500/70'
               }`}
             >
               {bus.busNumber}
             </span>
             {bus.busType && bus.busType !== 'غير محدد' && (
-              <span className="text-[11px] font-bold px-[var(--space-2)] py-[2px] rounded-md bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-secondary)] max-w-[110px] truncate">
+              <span className="text-[13px] font-bold px-[var(--space-2)] py-[2px] rounded-md bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-secondary)] max-w-[110px] truncate">
                 {bus.busType}
               </span>
             )}
@@ -358,12 +358,12 @@ const BusTableRow = React.memo<BusItemProps>(
 
         <td className="px-[var(--space-4)] py-[var(--space-3)] whitespace-nowrap">
           {isUsed ? (
-            <span className="inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-1)] rounded-xl bg-blue-50 dark:bg-blue-950/50 text-[var(--primary)] border border-blue-200 dark:border-blue-800 text-xs font-bold">
+            <span className="inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-1)] rounded-xl bg-blue-50 dark:bg-blue-950/50 text-[var(--primary)] border border-blue-200 dark:border-blue-800 text-[13px] font-bold">
               <span className="w-2 h-2 rounded-full bg-[var(--primary)] shrink-0" />
               نشطة بالسندات
             </span>
           ) : (
-            <span className="inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-1)] rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-[var(--success)] border border-emerald-200 dark:border-emerald-800 text-xs font-bold">
+            <span className="inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-1)] rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-[var(--success)] border border-emerald-200 dark:border-emerald-800 text-[13px] font-bold">
               <span className="w-2 h-2 rounded-full bg-[var(--success)] shrink-0" />
               متاحة
             </span>
@@ -379,7 +379,7 @@ const BusTableRow = React.memo<BusItemProps>(
         <td className="px-[var(--space-4)] py-[var(--space-3)] whitespace-nowrap">
           <span
             dir="ltr"
-            className="text-xs font-bold text-[var(--text-secondary)] tabular-nums inline-block"
+            className="text-[13px] font-bold text-[var(--text-secondary)] tabular-nums inline-block"
           >
             {bus.driverPhone || '---'}
           </span>
@@ -394,18 +394,18 @@ const BusTableRow = React.memo<BusItemProps>(
                 onOpenVoucher?.(voucherNum);
               }}
               title={`فتح السند رقم ${voucherNum}`}
-              className="inline-flex items-center gap-[var(--space-1)] px-[var(--space-3)] py-[var(--space-1)] rounded-xl bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-extrabold tabular-nums transition-colors cursor-pointer"
+              className="inline-flex items-center gap-[var(--space-1)] px-[var(--space-3)] py-[var(--space-1)] rounded-xl bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[13px] font-extrabold tabular-nums transition-colors cursor-pointer"
             >
               <FileText size={13} className="shrink-0" />
               <span>#{voucherNum}</span>
             </button>
           ) : (
-            <span className="text-xs font-semibold text-[var(--text-muted)]">—</span>
+            <span className="text-[13px] font-semibold text-[var(--text-muted)]">—</span>
           )}
         </td>
 
         <td className="px-[var(--space-4)] py-[var(--space-3)] whitespace-nowrap">
-          <span className="text-xs font-medium text-[var(--text-muted)] tabular-nums">
+          <span className="text-[13px] font-medium text-[var(--text-muted)] tabular-nums">
             {updatedLabel}
           </span>
         </td>
@@ -445,7 +445,7 @@ const BusMobileCompactCard = React.memo<BusItemProps>(
                 ? 'bg-[var(--btn-primary)] text-white'
                 : isUsed
                 ? 'bg-[var(--primary)] text-white'
-                : 'bg-[var(--navy)] text-white'
+                : 'bg-[var(--navy)] dark:bg-slate-700 text-white dark:ring-1 dark:ring-slate-500/70'
             }`}
           >
             {bus.busNumber}
@@ -457,12 +457,12 @@ const BusMobileCompactCard = React.memo<BusItemProps>(
             </p>
             <div className="mt-[var(--space-1)]">
               {isUsed ? (
-                <span className="inline-flex items-center gap-1.5 px-[var(--space-2)] py-[2px] rounded-lg bg-blue-50 dark:bg-blue-950/50 text-[var(--primary)] border border-blue-200 dark:border-blue-800 text-[11px] font-bold">
+                <span className="inline-flex items-center gap-1.5 px-[var(--space-2)] py-[2px] rounded-lg bg-blue-50 dark:bg-blue-950/50 text-[var(--primary)] border border-blue-200 dark:border-blue-800 text-[13px] font-bold">
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)]" />
                   نشطة بالسندات
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-[var(--space-2)] py-[2px] rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-[var(--success)] border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold">
+                <span className="inline-flex items-center gap-1.5 px-[var(--space-2)] py-[2px] rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-[var(--success)] border border-emerald-200 dark:border-emerald-800 text-[13px] font-bold">
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--success)]" />
                   متاحة
                 </span>
@@ -510,24 +510,24 @@ const BusGridCard = React.memo<BusItemProps>(
                     ? 'bg-[var(--btn-primary)] text-white'
                     : isUsed
                     ? 'bg-[var(--primary)] text-white'
-                    : 'bg-[var(--navy)] text-white'
+                    : 'bg-[var(--navy)] dark:bg-slate-700 text-white dark:ring-1 dark:ring-slate-500/70'
                 }`}
               >
                 {bus.busNumber}
               </div>
-              <span className="text-[11px] font-bold px-[var(--space-2)] py-[var(--space-1)] rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-secondary)] truncate max-w-[120px]">
+              <span className="text-[13px] font-bold px-[var(--space-2)] py-[var(--space-1)] rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-secondary)] truncate max-w-[120px]">
                 {bus.busType || 'غير محدد'}
               </span>
             </div>
 
             <div className="flex items-center gap-[var(--space-2)] shrink-0">
               {isUsed ? (
-                <span className="inline-flex items-center gap-1.5 px-[var(--space-2)] py-[var(--space-1)] rounded-xl bg-blue-50 dark:bg-blue-950/50 text-[var(--primary)] border border-blue-200 dark:border-blue-800 text-[11px] font-bold">
+                <span className="inline-flex items-center gap-1.5 px-[var(--space-2)] py-[var(--space-1)] rounded-xl bg-blue-50 dark:bg-blue-950/50 text-[var(--primary)] border border-blue-200 dark:border-blue-800 text-[13px] font-bold">
                   <span className="w-2 h-2 rounded-full bg-[var(--primary)] shrink-0" />
                   نشطة بالسندات
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-[var(--space-2)] py-[var(--space-1)] rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-[var(--success)] border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold">
+                <span className="inline-flex items-center gap-1.5 px-[var(--space-2)] py-[var(--space-1)] rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-[var(--success)] border border-emerald-200 dark:border-emerald-800 text-[13px] font-bold">
                   <span className="w-2 h-2 rounded-full bg-[var(--success)] shrink-0" />
                   متاحة
                 </span>
@@ -557,7 +557,7 @@ const BusGridCard = React.memo<BusItemProps>(
                 <UserIcon size={16} />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-semibold text-[var(--text-muted)]">السائق الفعلي</p>
+                <p className="text-[13px] font-semibold text-[var(--text-muted)]">السائق الفعلي</p>
                 <p className="text-sm font-extrabold text-[var(--text)] truncate">{bus.driverName}</p>
               </div>
             </div>
@@ -573,7 +573,7 @@ const BusGridCard = React.memo<BusItemProps>(
                 <Phone size={16} />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-semibold text-[var(--text-muted)]">رقم الهاتف</p>
+                <p className="text-[13px] font-semibold text-[var(--text-muted)]">رقم الهاتف</p>
                 <p
                   dir="ltr"
                   className="text-sm font-bold text-[var(--text)] tabular-nums truncate text-right"
@@ -591,7 +591,7 @@ const BusGridCard = React.memo<BusItemProps>(
             isUsed ? 'border-blue-200/80 dark:border-blue-900/50' : 'border-[var(--border)]'
           }`}
         >
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-muted)] tabular-nums truncate">
+          <div className="flex items-center gap-1.5 text-[13px] font-medium text-[var(--text-muted)] tabular-nums truncate">
             <Clock size={12} className="shrink-0" />
             <span className="truncate">{updatedLabel}</span>
           </div>
@@ -604,7 +604,7 @@ const BusGridCard = React.memo<BusItemProps>(
                 onOpenVoucher?.(voucherNum);
               }}
               title={`فتح السند رقم ${voucherNum}`}
-              className="inline-flex items-center gap-1 px-[var(--space-2)] py-[var(--space-1)] rounded-lg bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[11px] font-extrabold tabular-nums shrink-0 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-[var(--space-2)] py-[var(--space-1)] rounded-lg bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[13px] font-extrabold tabular-nums shrink-0 transition-colors cursor-pointer"
             >
               <FileText size={12} className="shrink-0" />
               <span>سند #{voucherNum}</span>
@@ -1053,27 +1053,22 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
           editingBus ? 'border-[var(--primary)] ring-4 ring-blue-500/10' : 'border-[var(--border)]'
         }`}
       >
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-[var(--space-6)] mb-[var(--space-6)]">
-          <div className="flex items-center gap-[var(--space-4)]">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-[var(--space-3)] mb-[var(--space-4)]">
+          <div className="flex items-center gap-[var(--space-3)]">
             <div
-              className={`w-12 h-12 ${
-                editingBus ? 'bg-[var(--btn-primary)]' : 'bg-[var(--navy)]'
-              } rounded-2xl flex items-center justify-center text-white shadow-md shrink-0`}
+              className={`w-10 h-10 ${
+                editingBus ? 'bg-[var(--btn-primary)]' : 'bg-[var(--navy)] dark:bg-slate-700 dark:ring-1 dark:ring-slate-500/60'
+              } rounded-xl flex items-center justify-center text-white shadow-sm shrink-0`}
             >
               {editingBus ? (
-                <Edit2 size={22} className="text-[var(--gold)]" />
+                <Edit2 size={18} className="text-[var(--gold)]" />
               ) : (
-                <Plus size={22} className="text-[var(--gold)]" />
+                <Plus size={18} className="text-[var(--gold)]" />
               )}
             </div>
-            <div>
-              <h3 className="text-xl font-extrabold text-[var(--text)] leading-snug">
-                {editingBus ? 'تحرير بيانات الحافلة' : 'إضافة حافلة جديدة للنظام'}
-              </h3>
-              <p className="text-xs text-[var(--text-secondary)] font-semibold mt-[var(--space-1)]">
-                إدارة الأصول المركزية والمزامنة اللحظية
-              </p>
-            </div>
+            <h3 className="text-base sm:text-lg font-extrabold text-[var(--text)] leading-snug">
+              {editingBus ? 'تحرير بيانات الحافلة' : 'إضافة حافلة جديدة'}
+            </h3>
           </div>
 
           <div className="flex flex-wrap items-center gap-[var(--space-3)] w-full md:w-auto">
@@ -1090,7 +1085,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isImporting}
-              className="flex-1 md:flex-none flex items-center justify-center gap-[var(--space-2)] px-[var(--space-4)] py-[var(--space-3)] bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text)] rounded-xl font-bold text-xs hover:bg-blue-50/40 dark:hover:bg-blue-950/30 transition-all cursor-pointer"
+              className="flex-1 md:flex-none flex items-center justify-center gap-[var(--space-2)] px-[var(--space-4)] py-[var(--space-3)] bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text)] rounded-xl font-bold text-[13px] hover:bg-blue-50/40 dark:hover:bg-blue-950/30 transition-all cursor-pointer"
             >
               {isImporting ? (
                 <Loader2 className="animate-spin" size={16} />
@@ -1106,7 +1101,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
               type="button"
               onClick={handleExportExcel}
               disabled={buses.length === 0}
-              className="flex-1 md:flex-none flex items-center justify-center gap-[var(--space-2)] px-[var(--space-4)] py-[var(--space-3)] bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/70 text-[var(--primary)] rounded-xl font-bold text-xs hover:bg-blue-100 dark:hover:bg-blue-950/60 transition-all cursor-pointer disabled:opacity-40"
+              className="flex-1 md:flex-none flex items-center justify-center gap-[var(--space-2)] px-[var(--space-4)] py-[var(--space-3)] bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/70 text-[var(--primary)] rounded-xl font-bold text-[13px] hover:bg-blue-100 dark:hover:bg-blue-950/60 transition-all cursor-pointer disabled:opacity-40"
             >
               <Download size={16} />
               <span>تصدير</span>
@@ -1122,7 +1117,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                 setShowDeleteAllModal(true);
               }}
               disabled={buses.length === 0}
-              className="flex-1 md:flex-none flex items-center justify-center gap-[var(--space-2)] px-[var(--space-4)] py-[var(--space-3)] bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/70 text-[var(--danger)] rounded-xl font-bold text-xs hover:bg-red-100 dark:hover:bg-red-950/60 transition-all cursor-pointer disabled:opacity-40"
+              className="flex-1 md:flex-none flex items-center justify-center gap-[var(--space-2)] px-[var(--space-4)] py-[var(--space-3)] bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/70 text-[var(--danger)] rounded-xl font-bold text-[13px] hover:bg-red-100 dark:hover:bg-red-950/60 transition-all cursor-pointer disabled:opacity-40"
               title="مسح جميع الحافلات من الأسطول (يتطلب كتابة مسح للتأكيد)"
             >
               <Trash2 size={16} />
@@ -1138,7 +1133,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
               initial={{ opacity: 0, height: 0, y: -10 }}
               animate={{ opacity: 1, height: 'auto', y: 0 }}
               exit={{ opacity: 0, height: 0, y: -10 }}
-              className="mb-[var(--space-6)] p-[var(--space-4)] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 text-[var(--success)] rounded-2xl flex items-center justify-between gap-[var(--space-3)] text-xs font-bold shadow-2xs"
+              className="mb-[var(--space-6)] p-[var(--space-4)] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 text-[var(--success)] rounded-2xl flex items-center justify-between gap-[var(--space-3)] text-[13px] font-bold shadow-2xs"
             >
               <div className="flex items-center gap-[var(--space-3)]">
                 <CheckCircle2 size={18} className="shrink-0" />
@@ -1159,7 +1154,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
         <form onSubmit={handleSaveBus} className="space-y-[var(--space-5)]">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-[var(--space-5)]">
             <div className="group">
-              <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)] group-focus-within:text-[var(--primary)] transition-colors">
+              <label className="block text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-2)] group-focus-within:text-[var(--primary)] transition-colors">
                 رقم الحافلة
               </label>
               <div className="relative">
@@ -1179,7 +1174,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
             </div>
 
             <div className="group">
-              <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)] group-focus-within:text-[var(--primary)] transition-colors">
+              <label className="block text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-2)] group-focus-within:text-[var(--primary)] transition-colors">
                 نوع الحافلة
               </label>
               <div className="relative">
@@ -1198,7 +1193,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
             </div>
 
             <div className="group">
-              <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)] group-focus-within:text-[var(--primary)] transition-colors">
+              <label className="block text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-2)] group-focus-within:text-[var(--primary)] transition-colors">
                 اسم السائق الثابت
               </label>
               <div className="relative">
@@ -1218,7 +1213,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
             </div>
 
             <div className="group">
-              <label className="block text-xs font-bold text-[var(--text-secondary)] mb-[var(--space-2)] group-focus-within:text-[var(--primary)] transition-colors">
+              <label className="block text-[13px] font-bold text-[var(--text-secondary)] mb-[var(--space-2)] group-focus-within:text-[var(--primary)] transition-colors">
                 رقم الهاتف
               </label>
               <div className="relative">
@@ -1302,7 +1297,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
               <kbd
                 dir="ltr"
                 title="اضغط / للتركيز على البحث"
-                className="hidden sm:inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-[var(--surface)] border border-[var(--border)] text-[11px] font-mono font-bold text-[var(--text-muted)] shrink-0"
+                className="hidden sm:inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-[var(--surface)] border border-[var(--border)] text-[13px] font-mono font-bold text-[var(--text-muted)] shrink-0"
               >
                 /
               </kbd>
@@ -1320,7 +1315,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
               onClick={() => handleChangeViewMode('table')}
               aria-label="عرض جدول"
               aria-pressed={viewMode === 'table'}
-              className={`inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-2)] rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-2)] rounded-lg text-[13px] font-bold transition-colors cursor-pointer ${
                 viewMode === 'table'
                   ? 'bg-[var(--btn-primary)] text-white shadow-2xs'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text)]'
@@ -1335,7 +1330,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
               onClick={() => handleChangeViewMode('cards')}
               aria-label="عرض بطاقات"
               aria-pressed={viewMode === 'cards'}
-              className={`inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-2)] rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-2)] rounded-lg text-[13px] font-bold transition-colors cursor-pointer ${
                 viewMode === 'cards'
                   ? 'bg-[var(--btn-primary)] text-white shadow-2xs'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text)]'
@@ -1353,17 +1348,17 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
             <button
               type="button"
               onClick={() => setStatusFilter('all')}
-              className={`inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-2)] rounded-xl text-xs font-bold border transition-colors cursor-pointer tabular-nums ${
+              className={`inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-2)] rounded-xl text-[13px] font-bold border transition-colors cursor-pointer tabular-nums ${
                 statusFilter === 'all'
-                  ? 'bg-[var(--navy)] text-white border-[var(--navy)]'
+                  ? 'bg-[var(--navy)] dark:bg-slate-100 text-white dark:text-slate-900 border-[var(--navy)] dark:border-slate-100 shadow-xs'
                   : 'bg-[var(--surface-subtle)] text-[var(--text-secondary)] border-[var(--border)] hover:border-[var(--primary)]'
               }`}
             >
               <span>الكل</span>
               <span
-                className={`px-1.5 py-0.5 rounded-md text-[11px] font-extrabold ${
+                className={`px-1.5 py-0.5 rounded-md text-[13px] leading-none font-extrabold ${
                   statusFilter === 'all'
-                    ? 'bg-white/15 text-white'
+                    ? 'bg-white/20 text-white dark:bg-slate-900/15 dark:text-slate-900'
                     : 'bg-[var(--surface)] text-[var(--text)] border border-[var(--border)]'
                 }`}
               >
@@ -1374,7 +1369,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
             <button
               type="button"
               onClick={() => setStatusFilter('available')}
-              className={`inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-2)] rounded-xl text-xs font-bold border transition-colors cursor-pointer tabular-nums ${
+              className={`inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-2)] rounded-xl text-[13px] font-bold border transition-colors cursor-pointer tabular-nums ${
                 statusFilter === 'available'
                   ? 'bg-[var(--success)] text-white border-[var(--success)]'
                   : 'bg-emerald-50/70 dark:bg-emerald-950/30 text-[var(--success)] border-emerald-200 dark:border-emerald-800 hover:border-[var(--success)]'
@@ -1382,7 +1377,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
             >
               <span>متاحة</span>
               <span
-                className={`px-1.5 py-0.5 rounded-md text-[11px] font-extrabold ${
+                className={`px-1.5 py-0.5 rounded-md text-[13px] font-extrabold ${
                   statusFilter === 'available'
                     ? 'bg-white/20 text-white'
                     : 'bg-[var(--surface)] text-[var(--success)] border border-emerald-200 dark:border-emerald-800'
@@ -1395,7 +1390,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
             <button
               type="button"
               onClick={() => setStatusFilter('active')}
-              className={`inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-2)] rounded-xl text-xs font-bold border transition-colors cursor-pointer tabular-nums ${
+              className={`inline-flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-2)] rounded-xl text-[13px] font-bold border transition-colors cursor-pointer tabular-nums ${
                 statusFilter === 'active'
                   ? 'bg-[var(--primary)] text-white border-[var(--primary)]'
                   : 'bg-blue-50/80 dark:bg-blue-950/40 text-[var(--primary)] border-blue-200 dark:border-blue-800 hover:border-[var(--primary)]'
@@ -1403,7 +1398,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
             >
               <span>نشطة بالسندات</span>
               <span
-                className={`px-1.5 py-0.5 rounded-md text-[11px] font-extrabold ${
+                className={`px-1.5 py-0.5 rounded-md text-[13px] font-extrabold ${
                   statusFilter === 'active'
                     ? 'bg-white/20 text-white'
                     : 'bg-[var(--surface)] text-[var(--primary)] border border-blue-200 dark:border-blue-800'
@@ -1419,7 +1414,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                 aria-label="فلتر فئة الحافلة"
                 value={busTypeFilter}
                 onChange={(e) => setBusTypeFilter(e.target.value)}
-                className="px-[var(--space-3)] py-[var(--space-2)] bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl text-xs font-bold text-[var(--text)] focus:border-[var(--primary)] focus:ring-2 focus:ring-blue-500/15 outline-none cursor-pointer"
+                className="px-[var(--space-3)] py-[var(--space-2)] bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl text-[13px] font-bold text-[var(--text)] focus:border-[var(--primary)] focus:ring-2 focus:ring-blue-500/15 outline-none cursor-pointer"
               >
                 <option value="all">كل الفئات</option>
                 {busCategories.map((cat) => (
@@ -1434,7 +1429,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="inline-flex items-center gap-1.5 px-[var(--space-3)] py-[var(--space-2)] rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[var(--gold-text)] text-xs font-bold hover:bg-amber-100/80 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-[var(--space-3)] py-[var(--space-2)] rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[var(--gold-text)] text-[13px] font-bold hover:bg-amber-100/80 transition-colors cursor-pointer"
               >
                 <RotateCcw size={13} />
                 <span>مسح الفلاتر</span>
@@ -1443,7 +1438,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
           </div>
 
           {/* عدّاد النتائج الحي */}
-          <p className="text-xs font-bold text-[var(--text-secondary)] tabular-nums">
+          <p className="text-[13px] font-bold text-[var(--text-secondary)] tabular-nums">
             عرض <span className="text-[var(--primary)] font-extrabold">{filteredBuses.length}</span> من{' '}
             <span className="text-[var(--text)] font-extrabold">{counts.total}</span> حافلة
           </p>
@@ -1460,7 +1455,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                 <div className="overflow-auto max-h-[68vh]">
                   <table className="w-full text-right border-collapse">
                     <thead className="sticky top-0 z-20 bg-[var(--surface-subtle)] border-b border-[var(--border)] shadow-2xs">
-                      <tr className="text-[11px] font-extrabold text-[var(--text-secondary)]">
+                      <tr className="text-[13px] font-extrabold text-[var(--text-secondary)]">
                         <th className="px-[var(--space-4)] py-[var(--space-3)] whitespace-nowrap">
                           رقم الحافلة
                         </th>
@@ -1545,7 +1540,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                 onClick={() =>
                   setVisibleCount((prev) => Math.min(prev + BATCH_SIZE, filteredBuses.length))
                 }
-                className="px-[var(--space-6)] py-[var(--space-3)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] border border-[var(--border)] hover:border-[var(--primary)] rounded-xl text-xs font-extrabold text-[var(--primary)] shadow-2xs transition-colors cursor-pointer tabular-nums"
+                className="px-[var(--space-6)] py-[var(--space-3)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] border border-[var(--border)] hover:border-[var(--primary)] rounded-xl text-[13px] font-extrabold text-[var(--primary)] shadow-2xs transition-colors cursor-pointer tabular-nums"
               >
                 عرض المزيد ({Math.min(BATCH_SIZE, filteredBuses.length - visibleCount)} من المتبقي{' '}
                 {filteredBuses.length - visibleCount})
@@ -1562,14 +1557,14 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
           <h4 className="text-[var(--text)] font-extrabold text-base mb-[var(--space-2)]">
             لا توجد حافلات مطابقة
           </h4>
-          <p className="text-xs text-[var(--text-secondary)] font-medium max-w-xs mx-auto mb-[var(--space-5)]">
+          <p className="text-[13px] text-[var(--text-secondary)] font-medium max-w-xs mx-auto mb-[var(--space-5)]">
             لم يتم العثور على حافلات مطابقة للبحث أو الفلاتر المحددة حاليًا.
           </p>
           {hasActiveFilters && (
             <button
               type="button"
               onClick={clearAllFilters}
-              className="inline-flex items-center gap-[var(--space-2)] px-[var(--space-5)] py-[var(--space-3)] rounded-xl bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white text-xs font-bold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-[var(--space-2)] px-[var(--space-5)] py-[var(--space-3)] rounded-xl bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white text-[13px] font-bold transition-colors cursor-pointer"
             >
               <RotateCcw size={14} />
               <span>مسح الفلاتر</span>
@@ -1606,7 +1601,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                       <div className="flex items-center gap-[var(--space-3)]">
                         <div
                           className={`w-12 h-12 rounded-2xl flex items-center justify-center font-extrabold text-lg tabular-nums text-white shrink-0 ${
-                            isUsed ? 'bg-[var(--primary)]' : 'bg-[var(--navy)]'
+                            isUsed ? 'bg-[var(--primary)]' : 'bg-[var(--navy)] dark:bg-slate-700 dark:ring-1 dark:ring-slate-500/70'
                           }`}
                         >
                           {selectedBusDetails.busNumber}
@@ -1616,18 +1611,18 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                             <h3 className="text-lg font-extrabold text-[var(--text)]">
                               حافلة {selectedBusDetails.busNumber}
                             </h3>
-                            <span className="text-[11px] font-bold px-[var(--space-2)] py-[2px] rounded-md bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-secondary)]">
+                            <span className="text-[13px] font-bold px-[var(--space-2)] py-[2px] rounded-md bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-secondary)]">
                               {selectedBusDetails.busType || 'غير محدد'}
                             </span>
                           </div>
                           <div className="mt-[var(--space-1)]">
                             {isUsed ? (
-                              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--primary)]">
+                              <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--primary)]">
                                 <span className="w-2 h-2 rounded-full bg-[var(--primary)]" />
                                 نشطة بالسندات
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--success)]">
+                              <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--success)]">
                                 <span className="w-2 h-2 rounded-full bg-[var(--success)]" />
                                 متاحة
                               </span>
@@ -1648,7 +1643,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
 
                     <div className="space-y-[var(--space-3)] bg-[var(--surface-subtle)] border border-[var(--border)] rounded-2xl p-[var(--space-4)] text-sm">
                       <div className="flex items-center justify-between gap-[var(--space-3)]">
-                        <span className="text-xs font-bold text-[var(--text-muted)]">
+                        <span className="text-[13px] font-bold text-[var(--text-muted)]">
                           السائق الفعلي
                         </span>
                         <span className="font-extrabold text-[var(--text)]">
@@ -1657,7 +1652,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                       </div>
 
                       <div className="flex items-center justify-between gap-[var(--space-3)] pt-[var(--space-2)] border-t border-[var(--border)]">
-                        <span className="text-xs font-bold text-[var(--text-muted)]">
+                        <span className="text-[13px] font-bold text-[var(--text-muted)]">
                           رقم الهاتف
                         </span>
                         <span dir="ltr" className="font-bold text-[var(--text)] tabular-nums">
@@ -1666,7 +1661,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                       </div>
 
                       <div className="flex items-center justify-between gap-[var(--space-3)] pt-[var(--space-2)] border-t border-[var(--border)]">
-                        <span className="text-xs font-bold text-[var(--text-muted)]">
+                        <span className="text-[13px] font-bold text-[var(--text-muted)]">
                           فئة الحافلة
                         </span>
                         <span className="font-bold text-[var(--text)]">
@@ -1675,17 +1670,17 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                       </div>
 
                       <div className="flex items-center justify-between gap-[var(--space-3)] pt-[var(--space-2)] border-t border-[var(--border)]">
-                        <span className="text-xs font-bold text-[var(--text-muted)]">
+                        <span className="text-[13px] font-bold text-[var(--text-muted)]">
                           آخر تعديل
                         </span>
-                        <span className="text-xs font-bold text-[var(--text-secondary)] tabular-nums">
+                        <span className="text-[13px] font-bold text-[var(--text-secondary)] tabular-nums">
                           {formatBusUpdatedAt(selectedBusDetails.updatedAt)}
                         </span>
                       </div>
 
                       {isUsed && voucherNum && (
                         <div className="flex items-center justify-between gap-[var(--space-3)] pt-[var(--space-2)] border-t border-[var(--border)]">
-                          <span className="text-xs font-bold text-[var(--text-muted)]">
+                          <span className="text-[13px] font-bold text-[var(--text-muted)]">
                             سند النشاط
                           </span>
                           <button
@@ -1694,7 +1689,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                               setSelectedBusDetails(null);
                               onOpenVoucher?.(voucherNum);
                             }}
-                            className="inline-flex items-center gap-1 px-[var(--space-3)] py-[var(--space-1)] rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-extrabold tabular-nums cursor-pointer hover:bg-indigo-100"
+                            className="inline-flex items-center gap-1 px-[var(--space-3)] py-[var(--space-1)] rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[13px] font-extrabold tabular-nums cursor-pointer hover:bg-indigo-100"
                           >
                             <FileText size={13} />
                             <span>#{voucherNum}</span>
@@ -1713,7 +1708,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                               setSelectedBusDetails(null);
                               startEditBus(target);
                             }}
-                            className="flex-1 py-[var(--space-3)] px-[var(--space-4)] rounded-xl bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-[var(--space-2)] cursor-pointer"
+                            className="flex-1 py-[var(--space-3)] px-[var(--space-4)] rounded-xl bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-white text-[13px] font-bold flex items-center justify-center gap-[var(--space-2)] cursor-pointer"
                           >
                             <Edit2 size={15} />
                             <span>تعديل البيانات</span>
@@ -1725,14 +1720,14 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                               setSelectedBusDetails(null);
                               setBusToDelete(target);
                             }}
-                            className="py-[var(--space-3)] px-[var(--space-4)] rounded-xl bg-red-50 dark:bg-red-950/40 hover:bg-red-100 text-[var(--danger)] border border-red-200 dark:border-red-800 text-xs font-bold flex items-center justify-center gap-[var(--space-2)] cursor-pointer"
+                            className="py-[var(--space-3)] px-[var(--space-4)] rounded-xl bg-red-50 dark:bg-red-950/40 hover:bg-red-100 text-[var(--danger)] border border-red-200 dark:border-red-800 text-[13px] font-bold flex items-center justify-center gap-[var(--space-2)] cursor-pointer"
                           >
                             <Trash2 size={15} />
                             <span>حذف</span>
                           </button>
                         </>
                       ) : (
-                        <div className="w-full text-center py-[var(--space-2)] px-[var(--space-3)] rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] text-xs font-bold text-[var(--text-muted)]">
+                        <div className="w-full text-center py-[var(--space-2)] px-[var(--space-3)] rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] text-[13px] font-bold text-[var(--text-muted)]">
                           لا يمكن الحذف: الحافلة مرتبطة بسند
                         </div>
                       )}
@@ -1787,7 +1782,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                   type="button"
                   disabled={isDeletingSingle}
                   onClick={() => setBusToDelete(null)}
-                  className="flex-1 py-[var(--space-3)] rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text)] text-xs font-bold cursor-pointer"
+                  className="flex-1 py-[var(--space-3)] rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text)] text-[13px] font-bold cursor-pointer"
                 >
                   إلغاء
                 </button>
@@ -1795,7 +1790,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                   type="button"
                   disabled={isDeletingSingle}
                   onClick={() => void confirmDeleteSingleBus()}
-                  className="flex-1 py-[var(--space-3)] rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-bold flex items-center justify-center gap-[var(--space-2)] cursor-pointer disabled:opacity-60"
+                  className="flex-1 py-[var(--space-3)] rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-[13px] font-bold flex items-center justify-center gap-[var(--space-2)] cursor-pointer disabled:opacity-60"
                 >
                   {isDeletingSingle ? (
                     <Loader2 size={15} className="animate-spin" />
@@ -1832,7 +1827,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                     <h3 className="text-xl font-black text-[var(--text)] leading-tight">
                       مسح جميع الحافلات
                     </h3>
-                    <p className="text-xs font-bold text-[var(--text-muted)]">
+                    <p className="text-[13px] font-bold text-[var(--text-muted)]">
                       عملية حساسة تتطلب كتابة كلمة «مسح» للتأكيد
                     </p>
                   </div>
@@ -1853,7 +1848,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
 
               {/* Warning Notice */}
               <div className="space-y-[var(--space-3)] mb-[var(--space-6)]">
-                <div className="p-[var(--space-4)] bg-red-50/80 dark:bg-red-950/35 border border-red-200/80 dark:border-red-800/70 rounded-2xl flex items-start gap-[var(--space-3)] text-[var(--danger)] text-xs">
+                <div className="p-[var(--space-4)] bg-red-50/80 dark:bg-red-950/35 border border-red-200/80 dark:border-red-800/70 rounded-2xl flex items-start gap-[var(--space-3)] text-[var(--danger)] text-[13px]">
                   <AlertTriangle size={18} className="shrink-0 mt-[var(--space-1)]" />
                   <div>
                     <p className="font-black mb-[var(--space-1)]">تنبيه الحذف الكلي:</p>
@@ -1866,7 +1861,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                 </div>
 
                 {/* Safety Guarantee Notice */}
-                <div className="p-[var(--space-4)] bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/70 rounded-2xl flex items-start gap-[var(--space-3)] text-[var(--success)] text-xs">
+                <div className="p-[var(--space-4)] bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/70 rounded-2xl flex items-start gap-[var(--space-3)] text-[var(--success)] text-[13px]">
                   <CheckCircle2 size={18} className="shrink-0 mt-[var(--space-1)]" />
                   <div>
                     <p className="font-black mb-[var(--space-1)]">ضمان سلامة السجلات والسندات:</p>
@@ -1881,7 +1876,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
               {/* Text Confirmation Form */}
               <form onSubmit={handleDeleteAllBuses} className="space-y-[var(--space-5)]">
                 <div>
-                  <label className="block text-xs font-black text-[var(--text-secondary)] mb-[var(--space-2)]">
+                  <label className="block text-[13px] font-black text-[var(--text-secondary)] mb-[var(--space-2)]">
                     لتأكيد المسح النهائي، اكتب كلمة <span className="text-[var(--danger)]">«مسح»</span> في الحقل أدناه:
                   </label>
                   <input
@@ -1901,7 +1896,7 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                     <motion.p
                       initial={{ opacity: 0, y: -4 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="text-xs font-black text-[var(--danger)] flex items-center gap-[var(--space-2)] pt-[var(--space-2)]"
+                      className="text-[13px] font-black text-[var(--danger)] flex items-center gap-[var(--space-2)] pt-[var(--space-2)]"
                     >
                       <AlertTriangle size={14} className="shrink-0" />
                       <span>{deleteError}</span>
@@ -1918,14 +1913,14 @@ export function BusesManagement({ onOpenVoucher }: BusesManagementProps = {}) {
                       setDeleteError('');
                     }}
                     disabled={isDeletingAll}
-                    className="flex-1 py-[var(--space-3)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] border border-[var(--border)] hover:bg-[var(--surface)] rounded-xl font-black text-xs transition-all cursor-pointer"
+                    className="flex-1 py-[var(--space-3)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] border border-[var(--border)] hover:bg-[var(--surface)] rounded-xl font-black text-[13px] transition-all cursor-pointer"
                   >
                     إلغاء الأمر
                   </button>
                   <button
                     type="submit"
                     disabled={isDeletingAll || deleteConfirmText.trim() !== 'مسح'}
-                    className="flex-1 py-[var(--space-3)] bg-[#B91C1C] hover:bg-[#991B1B] text-white rounded-xl font-black text-xs shadow-lg transition-all flex items-center justify-center gap-[var(--space-2)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    className="flex-1 py-[var(--space-3)] bg-[#B91C1C] hover:bg-[#991B1B] text-white rounded-xl font-black text-[13px] shadow-lg transition-all flex items-center justify-center gap-[var(--space-2)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   >
                     {isDeletingAll ? (
                       <>
