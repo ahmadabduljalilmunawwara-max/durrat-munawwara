@@ -560,11 +560,11 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
   };
 
   const handleDriverPhoneChange = (rawVal: string) => {
+    markFieldTouched('driverPhone');
     setDriverPhone(normalizeSaudiMobile(rawVal, { finalize: false }));
   };
 
   const handleDriverPhoneBlur = () => {
-    markFieldTouched('driverPhone');
     setDriverPhone((prev) => normalizeSaudiMobile(prev, { finalize: true }));
   };
 
@@ -578,6 +578,13 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
   const clientNameError = isWorkers && !clientName.trim() ? 'اسم العميل / الشركة مطلوب' : null;
   const busesCountError = selectedBuses.length < 1 ? 'يجب إضافة حافلة واحدة على الأقل' : null;
   const driverPhoneWarning = validateDriverPhoneWarning(driverPhone);
+  const showDriverPhoneWarning = Boolean(
+    driverPhoneWarning &&
+      (touched.driverPhone ||
+        driverPhone.trim().length > 0 ||
+        busNumber.trim().length > 0 ||
+        selectedBuses.length > 0)
+  );
 
   const redErrors: { key: keyof typeof touched; message: string }[] = [];
   if (receiverNameError) redErrors.push({ key: 'receiverName', message: receiverNameError });
@@ -2206,7 +2213,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                       }
                     }}
                     className={`${
-                      driverPhoneWarning
+                      showDriverPhoneWarning
                         ? 'w-full px-[var(--space-4)] py-[var(--space-3)] bg-amber-50/40 dark:bg-amber-950/20 border border-amber-400 dark:border-amber-600 rounded-2xl focus:ring-4 focus:ring-amber-500/15 focus:border-amber-500 outline-none transition-all font-semibold text-[var(--text)] text-sm text-right tabular-nums'
                         : 'w-full px-[var(--space-4)] py-[var(--space-3)] bg-[var(--surface)] border border-[var(--border)] rounded-2xl focus:ring-4 focus:ring-blue-500/15 focus:border-[var(--primary)] outline-none transition-all font-semibold text-[var(--text)] text-sm text-right tabular-nums'
                     }`}
@@ -2214,7 +2221,7 @@ export function VoucherEntry({ mode = 'hajj' }: { mode?: 'hajj' | 'workers' } = 
                   />
                   <Phone size={15} className="absolute left-[var(--space-4)] top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
                 </div>
-                {driverPhoneWarning && (
+                {showDriverPhoneWarning && (
                   <p className="mt-1.5 text-[13px] font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1">
                     <AlertCircle size={13} className="shrink-0 text-amber-600 dark:text-amber-400" />
                     <span>{driverPhoneWarning}</span>

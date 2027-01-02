@@ -6,7 +6,7 @@ import {
   Search, History, Bus, FileText, Calendar, Printer, Loader2, Trash2, X, 
   ChevronLeft, ChevronRight, Edit2, Save, ClipboardList, Download, 
   Layers, Filter, CalendarDays, CheckCircle2, Building2, UserCheck, Sparkles,
-  AlertCircle, ExternalLink, FileDown, Archive, RotateCcw, PlusCircle, AlertTriangle, Ban
+  AlertCircle, ExternalLink, FileDown, Archive, RotateCcw, PlusCircle, AlertTriangle, Ban, Info
 } from 'lucide-react';
 import { generateVoucherPDF, exportVoucherLegacyPDF, generateBulkOfficePDF, generateStatementReportPDF } from '../lib/pdfGenerator';
 import { handleFirestoreError, OperationType } from '../lib/firebase';
@@ -49,6 +49,8 @@ import {
 type SeasonFilter = '1448' | '1447' | 'all';
 type PeriodFilter = 'all' | 'today' | 'week' | 'month' | 'custom_month' | 'custom_range';
 
+const PRINT_PDF_HINT = 'اختر: الوجهة = حفظ كملف PDF، والهوامش = بلا، والرؤوس والتذييلات = معطّلة';
+
 export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: string }) {
   const { user: authUser } = useAuth();
   // Raw Data and Real-time Stream
@@ -75,6 +77,7 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
   const [isUpdating, setIsUpdating] = useState(false);
   const [isPrinting, setIsPrinting] = useState<string | null>(null);
   const [isLegacyExporting, setIsLegacyExporting] = useState<string | null>(null);
+  const [openPrintHintId, setOpenPrintHintId] = useState<string | null>(null);
   const [printAlert, setPrintAlert] = useState<{
     voucherId: string;
     type: 'popup_blocked' | 'error';
@@ -1396,22 +1399,42 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                   {/* Actions Column */}
                   <div className="flex flex-col items-end gap-[var(--space-2)] shrink-0 border-t lg:border-t-0 pt-[var(--space-4)] lg:pt-0 border-[var(--border)]">
                     <div className="flex flex-wrap items-center lg:flex-col justify-end gap-[var(--space-2)] w-full lg:w-auto">
-                      <button
-                        onClick={() => rePrint(v)}
-                        disabled={isPrinting !== null}
-                        className={`px-[var(--space-4)] py-[var(--space-3)] rounded-xl font-bold text-[13px] transition-all flex items-center gap-[var(--space-2)] cursor-pointer ${
-                          isPrinting === v.id
-                            ? 'bg-[var(--btn-primary)] text-white shadow-md'
-                            : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--primary)] shadow-sm'
-                        }`}
-                      >
-                        {isPrinting === v.id ? (
-                          <Loader2 size={16} className="animate-spin" />
-                        ) : (
-                          <Printer size={16} />
-                        )}
-                        <span>طباعة / حفظ PDF</span>
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={() => rePrint(v)}
+                          disabled={isPrinting !== null}
+                          title={PRINT_PDF_HINT}
+                          className={`px-[var(--space-4)] py-[var(--space-3)] rounded-xl font-bold text-[13px] transition-all flex items-center gap-[var(--space-2)] cursor-pointer ${
+                            isPrinting === v.id
+                              ? 'bg-[var(--btn-primary)] text-white shadow-md'
+                              : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--primary)] shadow-sm'
+                          }`}
+                        >
+                          {isPrinting === v.id ? (
+                            <Loader2 size={16} className="animate-spin" />
+                          ) : (
+                            <Printer size={16} />
+                          )}
+                          <span>طباعة / حفظ PDF</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOpenPrintHintId((prev) => (prev === v.id ? null : v.id))
+                          }
+                          aria-expanded={openPrintHintId === v.id}
+                          aria-label="تعليمات الطباعة وحفظ PDF"
+                          title={PRINT_PDF_HINT}
+                          className={`lg:hidden p-2 rounded-xl border transition-colors cursor-pointer shrink-0 ${
+                            openPrintHintId === v.id
+                              ? 'bg-blue-50 dark:bg-blue-950/60 border-[var(--primary)] text-[var(--primary)]'
+                              : 'bg-[var(--surface-subtle)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--primary)] hover:border-[var(--primary)]'
+                          }`}
+                        >
+                          <Info size={16} />
+                        </button>
+                      </div>
 
                       <button
                         type="button"
@@ -1470,9 +1493,25 @@ export function VoucherSearch({ initialSearchTerm = '' }: { initialSearchTerm?: 
                         </div>
                       )}
                     </div>
-                    <p className="text-[13px] font-semibold text-[var(--text-muted)] max-w-[200px] text-left lg:text-center leading-relaxed">
-                      اختر: الوجهة = حفظ كملف PDF، والهوامش = بلا، والرؤوس والتذييلات = معطّلة
-                    </p>
+                    {openPrintHintId === v.id && (
+                      <div
+                        role="note"
+                        className="lg:hidden w-full p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800/80 text-[13px] font-bold text-[var(--text)] leading-relaxed flex items-start justify-between gap-2"
+                      >
+                        <div className="flex items-start gap-1.5">
+                          <Info size={15} className="text-[var(--primary)] shrink-0 mt-0.5" />
+                          <span>{PRINT_PDF_HINT}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setOpenPrintHintId(null)}
+                          aria-label="إغلاق التعليمات"
+                          className="text-[var(--text-muted)] hover:text-[var(--text)] shrink-0 cursor-pointer"
+                        >
+                          <X size={14} />
+                        </button>
+                      </div>
+                    )}
                     {printAlert?.voucherId === v.id && (
                       <div className="max-w-[240px] p-[var(--space-2)] rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 text-[13px] space-y-1.5">
                         <div className="flex items-start gap-1.5 font-bold text-[var(--gold-text)]">
